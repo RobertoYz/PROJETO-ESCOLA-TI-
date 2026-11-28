@@ -4,6 +4,17 @@
    Zero :root duplicado, zero !important, zero hex avulso.
    ========================================================================== */
 
+/* mobile-adaptive.css aplica "html, body { overflow-x: hidden }", o que transforma
+   o body em contêiner de rolagem e impede a barra lateral e o cabeçalho de ficarem
+   fixos (position: sticky). "clip" corta o excesso horizontal sem esse efeito.
+   Seletores com :root para vencer a regra sem !important. */
+@media (min-width: 901px) {
+    :root,
+    :root body {
+        overflow-x: clip;
+    }
+}
+
 .app-shell {
     display: flex;
     min-height: 100vh;

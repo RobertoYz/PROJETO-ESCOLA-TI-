@@ -1,36 +1,115 @@
-import { requisicaoApi } from '../servicos/api.js';
-import { obterUsuarioLogado, removerToken, limparDadosPendencia } from '../servicos/servicoAutenticacao.js';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js';
+import { requisicaoApi } from '../servicos/api.js?v=20261201';
+import { obterUsuarioLogado, removerToken, limparDadosPendencia } from '../servicos/servicoAutenticacao.js?v=20261201';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261201';
+import { inicializarTema } from '../componentes/tema.js?v=20261201';
 
-// Verificação de Autorização Global
+inicializarTema();
+
+// Somente o Administrador Global acessa esta página
 const usuarioLogado = obterUsuarioLogado();
 if (!usuarioLogado || usuarioLogado.perfil_acesso !== 'admin_global') {
-    alert('Acesso restrito ao Administrador Global.');
     window.location.replace('login.html');
 }
 
-// Inicializa Sidebar Global com aba de Governança ativa ('admin')
 inicializarSidebarGlobal('admin');
 
-const btnMobileMenu = document.getElementById('btnMobileMenu');
-if (btnMobileMenu) {
-    btnMobileMenu.addEventListener('click', () => {
-        const sidebar = document.getElementById('sidebar');
-        const backdrop = document.getElementById('sidebarBackdrop');
-        const isOpen = sidebar?.classList.toggle('mobile-open');
-        backdrop?.classList.toggle('active', Boolean(isOpen));
+const el = (id) => document.getElementById(id);
+
+/* ------------------------------------------------------------------ */
+/* Utilitários (tudo via DOM: nada vindo da API vira HTML)             */
+/* ------------------------------------------------------------------ */
+
+function criarElemento(tag, classe, texto) {
+    const no = document.createElement(tag);
+    if (classe) no.className = classe;
+    if (texto !== undefined && texto !== null) no.textContent = String(texto);
+    return no;
+}
+
+function criarIcone(classe) {
+    const i = document.createElement('i');
+    i.className = classe;
+    i.setAttribute('aria-hidden', 'true');
+    return i;
+}
+
+function criarBotao(classe, icone, rotulo) {
+    const botao = criarElemento('button', classe);
+    botao.type = 'button';
+    if (icone) botao.append(criarIcone(icone));
+    botao.append(criarElemento('span', null, rotulo));
+    return botao;
+}
+
+function exibirFeedback(mensagem, tipo = 'sucesso') {
+    const alerta = el('feedbackAdmin');
+    alerta.className = `alerta ${tipo === 'erro' ? 'alerta-erro' : 'alerta-sucesso'}`;
+    alerta.replaceChildren(
+        criarIcone(tipo === 'erro' ? 'ph-fill ph-warning-circle' : 'ph-fill ph-check-circle'),
+        criarElemento('span', null, mensagem)
+    );
+    alerta.hidden = false;
+    alerta.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+function linhaMensagem(tbody, colunas, mensagem, erro = false) {
+    const tr = criarElemento('tr');
+    const td = criarElemento('td', erro ? 'admin-celula-mensagem admin-erro' : 'admin-celula-mensagem', mensagem);
+    td.colSpan = colunas;
+    tr.append(td);
+    tbody.replaceChildren(tr);
+}
+
+function classeStatusRadar(status) {
+    const texto = String(status || '').toLowerCase();
+    if (texto.includes('online')) return 'selo selo-sucesso';
+    if (texto.includes('instável') || texto.includes('instavel')) return 'selo selo-aviso';
+    return 'selo selo-erro';
+}
+
+function classeStatusAgencia(status) {
+    return {
+        ativo: 'selo selo-sucesso',
+        suspenso: 'selo selo-erro',
+        pendente: 'selo selo-aviso',
+        cancelado: 'selo'
+    }[status] || 'selo';
+}
+
+const confirmacao = el('dialogoConfirmacaoAdmin');
+function confirmar({ titulo, texto, rotulo = 'Confirmar', perigo = false }) {
+    el('tituloConfirmacaoAdmin').textContent = titulo;
+    el('textoConfirmacaoAdmin').textContent = texto;
+    const botao = el('btnConfirmarAdmin');
+    botao.textContent = rotulo;
+    botao.className = `btn ${perigo ? 'btn-perigo' : 'btn-primario'}`;
+    confirmacao.showModal();
+    el('btnCancelarConfirmacaoAdmin').focus();
+    return new Promise((resolver) => {
+        const finalizar = (valor) => {
+            confirmacao.close();
+            botao.removeEventListener('click', aoConfirmar);
+            el('btnCancelarConfirmacaoAdmin').removeEventListener('click', aoCancelar);
+            confirmacao.removeEventListener('cancel', aoCancelar);
+            resolver(valor);
+        };
+        const aoConfirmar = () => finalizar(true);
+        const aoCancelar = () => finalizar(false);
+        botao.addEventListener('click', aoConfirmar);
+        el('btnCancelarConfirmacaoAdmin').addEventListener('click', aoCancelar);
+        confirmacao.addEventListener('cancel', aoCancelar);
     });
 }
 
-// Elementos da UI
-const adminUserInfo = document.getElementById('admin-user-info');
-const btnLogoutAdmin = document.getElementById('btn-logout-admin');
+/* ------------------------------------------------------------------ */
+/* Cabeçalho                                                           */
+/* ------------------------------------------------------------------ */
 
-if (adminUserInfo && usuarioLogado) {
-    adminUserInfo.textContent = `${usuarioLogado.name || 'Admin'} (${usuarioLogado.email})`;
+if (usuarioLogado) {
+    el('admin-user-info').textContent = usuarioLogado.name || usuarioLogado.email || 'Administrador';
 }
 
-btnLogoutAdmin?.addEventListener('click', () => {
+el('btn-logout-admin').addEventListener('click', () => {
     removerToken();
     limparDadosPendencia();
     sessionStorage.clear();
@@ -38,528 +117,377 @@ btnLogoutAdmin?.addEventListener('click', () => {
     window.location.replace('login.html');
 });
 
-// KPIs Elements
-const kpiTotalAgencias = document.getElementById('kpi-total-agencias');
-const kpiAgenciasStatus = document.getElementById('kpi-agencias-status');
-const kpiTotalUsuarios = document.getElementById('kpi-total-usuarios');
-const kpiUsuariosStatus = document.getElementById('kpi-usuarios-status');
-const kpiMrr = document.getElementById('kpi-mrr');
-const kpiPagamentos = document.getElementById('kpi-pagamentos');
-const kpiTotalEditais = document.getElementById('kpi-total-editais');
-const kpiEditaisAbertos = document.getElementById('kpi-editais-abertos');
+/* ------------------------------------------------------------------ */
+/* Indicadores                                                         */
+/* ------------------------------------------------------------------ */
 
-// Elementos de Radares
-const containerRadares = document.getElementById('container-radares');
-const selectSyncAlvo = document.getElementById('select-sync-alvo');
-const btnExecutarSyncAlvo = document.getElementById('btn-executar-sync-alvo');
-const chipsFiltroRadar = document.querySelectorAll('.chip-filtro-radar');
-
-// Modal de Detalhes do Radar
-const modalDetalhesRadar = document.getElementById('modal-detalhes-radar');
-const modalRadarSigla = document.getElementById('modal-radar-sigla');
-const modalRadarStatusBadge = document.getElementById('modal-radar-status-badge');
-const modalRadarOrgao = document.getElementById('modal-radar-orgao');
-const modalRadarRegiaoBadge = document.getElementById('modal-radar-regiao-badge');
-const modalRadarUfBadge = document.getElementById('modal-radar-uf-badge');
-const modalRadarTotalEditais = document.getElementById('modal-radar-total-editais');
-const modalRadarAbertos = document.getElementById('modal-radar-abertos');
-const modalRadarFechados = document.getElementById('modal-radar-fechados');
-const modalRadarLatencia = document.getElementById('modal-radar-latencia');
-const modalRadarUrl = document.getElementById('modal-radar-url');
-const modalRadarMetodo = document.getElementById('modal-radar-metodo');
-const modalRadarResiliencia = document.getElementById('modal-radar-resiliencia');
-const modalRadarUltimaSync = document.getElementById('modal-radar-ultima-sync');
-const modalRadarContagemEditais = document.getElementById('modal-radar-contagem-editais');
-const modalRadarEditaisLista = document.getElementById('modal-radar-editais-lista');
-const modalRadarLogWrap = document.getElementById('modal-radar-log-wrap');
-const modalRadarLogContent = document.getElementById('modal-radar-log-content');
-const btnSyncModalRadar = document.getElementById('btn-sync-modal-radar');
-const btnFecharModalRadar = document.getElementById('btn-fechar-modal-radar');
-const btnFecharModalRadar2 = document.getElementById('btn-fechar-modal-radar-2');
-
-let radarAtivoModal = null;
-let cacheRadares = [];
-
-// Elementos de Gestão de Empresas
-const inputBuscaAgencia = document.getElementById('input-busca-agencia');
-const selectStatusAgencia = document.getElementById('select-status-agencia');
-const btnFiltrarAgencias = document.getElementById('btn-filtrar-agencias');
-const tabelaAgenciasCorpo = document.getElementById('tabela-agencias-corpo');
-
-// Modal de Ajuste de Plano
-const modalAjustePlano = document.getElementById('modal-ajuste-plano');
-const modalAgenciaNome = document.getElementById('modal-agencia-nome');
-const modalAgenciaId = document.getElementById('modal-agencia-id');
-const modalSelectPlano = document.getElementById('modal-select-plano');
-const modalDiasExtras = document.getElementById('modal-dias-extras');
-const btnCancelarModal = document.getElementById('btn-cancelar-modal');
-const formAjustePlano = document.getElementById('form-ajuste-plano');
-
-/**
- * Carrega as métricas consolidadas do dashboard.
- */
 async function carregarDashboard() {
     try {
-        const resposta = await requisicaoApi('/admin/dashboard');
-        const dados = resposta.dados;
-
-        if (kpiTotalAgencias) kpiTotalAgencias.textContent = dados.agencias.total;
-        if (kpiAgenciasStatus) {
-            kpiAgenciasStatus.textContent = `${dados.agencias.status.ativas} ativas • ${dados.agencias.status.suspensas} suspensas • ${dados.agencias.status.pendentes} pendentes`;
-        }
-
-        if (kpiTotalUsuarios) kpiTotalUsuarios.textContent = dados.usuarios.total;
-        if (kpiUsuariosStatus) {
-            kpiUsuariosStatus.textContent = `${dados.usuarios.status.ativos} ativos • ${dados.usuarios.status.inativos} inativos`;
-        }
-
-        if (kpiMrr) {
-            kpiMrr.textContent = `R$ ${Number(dados.financeiro.mrr_estimado).toFixed(2).replace('.', ',')}`;
-        }
-        if (kpiPagamentos) {
-            kpiPagamentos.textContent = `${dados.financeiro.formas_pagamento.pix} PIX • ${dados.financeiro.formas_pagamento.card} Cartão`;
-        }
-
-        if (kpiTotalEditais) kpiTotalEditais.textContent = dados.editais.total;
-        if (kpiEditaisAbertos) {
-            kpiEditaisAbertos.textContent = `${dados.editais.abertos} com inscrições abertas`;
-        }
+        const { dados } = await requisicaoApi('/admin/dashboard');
+        el('kpi-total-agencias').textContent = dados.agencias.total;
+        el('kpi-agencias-status').textContent = `${dados.agencias.status.ativas} ativas · ${dados.agencias.status.suspensas} suspensas · ${dados.agencias.status.pendentes} pendentes`;
+        el('kpi-total-usuarios').textContent = dados.usuarios.total;
+        el('kpi-usuarios-status').textContent = `${dados.usuarios.status.ativos} ativos · ${dados.usuarios.status.inativos} inativos`;
+        el('kpi-mrr').textContent = Number(dados.financeiro.mrr_estimado || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        el('kpi-pagamentos').textContent = `${dados.financeiro.formas_pagamento.pix} PIX · ${dados.financeiro.formas_pagamento.card} cartão`;
+        el('kpi-total-editais').textContent = dados.editais.total;
+        el('kpi-editais-abertos').textContent = `${dados.editais.abertos} com inscrições abertas`;
     } catch (e) {
-        console.error('Erro ao carregar dashboard:', e);
+        console.error('Erro ao carregar indicadores:', e);
+        exibirFeedback(`Não foi possível carregar os indicadores: ${e.message}`, 'erro');
     }
 }
 
-/**
- * Carrega a saúde e status dos radares de editais.
- */
+/* ------------------------------------------------------------------ */
+/* Radares                                                             */
+/* ------------------------------------------------------------------ */
+
+const containerRadares = el('container-radares');
+let cacheRadares = [];
+let radarAtivoModal = null;
+
 async function carregarRadares(forcar = false) {
-    if (!containerRadares) return;
     try {
-        const endpoint = forcar ? '/admin/radares/status?refresh=1' : '/admin/radares/status';
-        const resposta = await requisicaoApi(endpoint);
+        const resposta = await requisicaoApi(forcar ? '/admin/radares/status?refresh=1' : '/admin/radares/status');
         cacheRadares = resposta.dados || [];
-
-        renderizarCardsRadares(cacheRadares);
+        aplicarFiltroRegiao();
     } catch (e) {
-        containerRadares.innerHTML = `<p style="color: #f87171;">Erro ao carregar radares: ${e.message}</p>`;
+        const erro = criarElemento('div', 'alerta alerta-erro');
+        erro.append(criarIcone('ph-fill ph-warning-circle'), criarElemento('span', null, `Erro ao carregar os radares: ${e.message}`));
+        containerRadares.replaceChildren(erro);
     }
 }
 
-/**
- * Renderiza os cards de radares no container.
- */
-function renderizarCardsRadares(radares) {
-    if (!containerRadares) return;
-    containerRadares.innerHTML = '';
+function criarCardRadar(radar) {
+    const card = criarElemento('article', 'cartao admin-radar');
 
-    if (!radares || radares.length === 0) {
-        containerRadares.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem;">Nenhum radar localizado para esta região.</p>`;
+    const topo = criarElemento('div', 'admin-radar-topo');
+    const titulo = criarElemento('div', 'pilha-sm');
+    const linha = criarElemento('div', 'linha');
+    linha.append(criarElemento('h3', 'admin-radar-titulo', radar.fonte), criarElemento('span', 'selo', radar.macro_regiao));
+    titulo.append(linha, criarElemento('span', 'texto-apoio', radar.orgao));
+    const status = criarElemento('span', classeStatusRadar(radar.status_servidor));
+    status.append(criarIcone('ph-fill ph-circle'), criarElemento('span', null, `${radar.status_servidor} · ${radar.latencia_ms}ms`));
+    topo.append(titulo, status);
+
+    const metricas = criarElemento('dl', 'admin-radar-metricas');
+    [['Editais', radar.total_editais], ['Abertos', radar.editais_abertos]].forEach(([rotulo, valor]) => {
+        const bloco = criarElemento('div');
+        bloco.append(criarElemento('dt', null, rotulo), criarElemento('dd', 'numerico', valor));
+        metricas.append(bloco);
+    });
+
+    const detalhes = criarElemento('p', 'texto-apoio', `${radar.regiao} · ${radar.metodo_extracao}`);
+
+    const rodape = criarElemento('div', 'admin-radar-rodape');
+    rodape.append(criarElemento('span', 'texto-apoio', `Última extração: ${radar.ultima_sincronizacao}`));
+    const acoes = criarElemento('div', 'linha');
+    const btnDetalhes = criarBotao('btn btn-sm', 'ph ph-magnifying-glass', 'Detalhes');
+    btnDetalhes.setAttribute('aria-label', `Detalhes do radar ${radar.fonte}`);
+    btnDetalhes.addEventListener('click', () => abrirModalDetalhesRadar(radar.fonte));
+    const btnSync = criarBotao('btn btn-sm', 'ph ph-arrows-clockwise', 'Sincronizar');
+    btnSync.setAttribute('aria-label', `Sincronizar o radar ${radar.fonte}`);
+    btnSync.addEventListener('click', () => dispararSincronizacao(radar.fonte, btnSync));
+    acoes.append(btnDetalhes, btnSync);
+    rodape.append(acoes);
+
+    card.append(topo, metricas, detalhes, rodape);
+    return card;
+}
+
+function renderizarCardsRadares(radares) {
+    if (!radares.length) {
+        containerRadares.replaceChildren(criarElemento('p', 'texto-apoio', 'Nenhum radar nesta região.'));
         return;
     }
-
-    radares.forEach((radar) => {
-        const card = document.createElement('div');
-        card.className = 'radar-card';
-        card.dataset.fonte = radar.fonte;
-        card.dataset.macroRegiao = radar.macro_regiao;
-
-        const statusClass = radar.status_servidor.toLowerCase().includes('online')
-            ? 'online'
-            : (radar.status_servidor.toLowerCase().includes('instável') ? 'instavel' : 'offline');
-
-        card.innerHTML = `
-            <div class="radar-card-top">
-                <div class="radar-card-title">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <h3>${radar.fonte}</h3>
-                        <span class="badge-macro-regiao">${radar.macro_regiao}</span>
-                    </div>
-                    <span>${radar.orgao}</span>
-                </div>
-                <span class="status-badge ${statusClass}">
-                    ● ${radar.status_servidor} (${radar.latencia_ms}ms)
-                </span>
-            </div>
-
-            <div class="radar-metrics">
-                <div>
-                    <span>Editais Totais</span>
-                    <strong>${radar.total_editais}</strong>
-                </div>
-                <div>
-                    <span>Em Aberto</span>
-                    <strong style="color: #34d399;">${radar.editais_abertos}</strong>
-                </div>
-            </div>
-
-            <div style="font-size: 0.78rem; color: var(--text-subtle); line-height: 1.4;">
-                <div><strong>Região:</strong> ${radar.regiao}</div>
-                <div><strong>Método:</strong> ${radar.metodo_extracao}</div>
-            </div>
-
-            <div class="radar-card-bottom">
-                <div class="radar-last-sync">
-                    Última extração: <strong>${radar.ultima_sincronizacao}</strong>
-                </div>
-                <div class="radar-card-acoes">
-                    <button type="button" class="btn-ver-detalhes" data-fonte="${radar.fonte}" title="Ver detalhes completos e editais capturados">
-                        🔍 Detalhes
-                    </button>
-                    <button type="button" class="btn-sync-radar" data-fonte="${radar.fonte}" title="Executar spider deste radar agora">
-                        ⚡ Sincronizar
-                    </button>
-                </div>
-            </div>
-        `;
-
-        // Clique no card abre modal de detalhes (se não clicou no botão de sync)
-        card.addEventListener('click', (e) => {
-            if (e.target.closest('.btn-sync-radar')) return;
-            abrirModalDetalhesRadar(radar.fonte);
-        });
-
-        // Botão específico de Sincronização
-        const btnSync = card.querySelector('.btn-sync-radar');
-        btnSync?.addEventListener('click', (e) => {
-            e.stopPropagation();
-            dispararSincronizacao(radar.fonte, btnSync);
-        });
-
-        containerRadares.appendChild(card);
-    });
+    containerRadares.replaceChildren(...radares.map(criarCardRadar));
 }
 
-/**
- * Filtro visual dos cards de radar via chips de região.
- */
-chipsFiltroRadar.forEach((chip) => {
-    chip.addEventListener('click', () => {
-        chipsFiltroRadar.forEach((c) => c.classList.remove('active'));
-        chip.classList.add('active');
+function aplicarFiltroRegiao() {
+    const ativo = document.querySelector('.chip-filtro-radar[aria-pressed="true"]');
+    const regiao = ativo?.dataset.regiao || 'TODAS';
+    renderizarCardsRadares(regiao === 'TODAS'
+        ? cacheRadares
+        : cacheRadares.filter((r) => String(r.macro_regiao).toLowerCase() === regiao.toLowerCase()));
+}
 
-        const regiao = chip.dataset.regiao;
-        if (regiao === 'TODAS') {
-            renderizarCardsRadares(cacheRadares);
-        } else {
-            const filtrados = cacheRadares.filter((r) => r.macro_regiao.toLowerCase() === regiao.toLowerCase());
-            renderizarCardsRadares(filtrados);
-        }
+document.querySelectorAll('.chip-filtro-radar').forEach((chip) => {
+    chip.addEventListener('click', () => {
+        document.querySelectorAll('.chip-filtro-radar').forEach((c) => c.setAttribute('aria-pressed', 'false'));
+        chip.setAttribute('aria-pressed', 'true');
+        aplicarFiltroRegiao();
     });
 });
 
-/**
- * Abre o Modal com Detalhes Completos do Radar.
- */
+const modalRadar = el('modal-detalhes-radar');
+
 async function abrirModalDetalhesRadar(fonte) {
-    if (!modalDetalhesRadar) return;
     radarAtivoModal = fonte;
-
-    // Reset de campos no modal
-    if (modalRadarSigla) modalRadarSigla.textContent = fonte;
-    if (modalRadarOrgao) modalRadarOrgao.textContent = 'Carregando dados oficiais...';
-    if (modalRadarStatusBadge) {
-        modalRadarStatusBadge.className = 'status-badge online';
-        modalRadarStatusBadge.textContent = 'Verificando...';
-    }
-    if (modalRadarEditaisLista) {
-        modalRadarEditaisLista.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 18px;">Buscando histórico do radar no banco...</td></tr>`;
-    }
-    if (modalRadarLogWrap) modalRadarLogWrap.hidden = true;
-
-    modalDetalhesRadar.hidden = false;
+    el('modal-radar-sigla').textContent = fonte;
+    el('modal-radar-orgao').textContent = 'Carregando…';
+    el('modal-radar-uf-badge').textContent = '';
+    const badge = el('modal-radar-status-badge');
+    badge.className = 'selo';
+    badge.textContent = 'Verificando…';
+    const lista = el('modal-radar-editais-lista');
+    linhaMensagem(lista, 5, 'Buscando os editais deste radar…');
+    el('modal-radar-log-wrap').hidden = true;
+    if (!modalRadar.open) modalRadar.showModal();
 
     try {
-        const resposta = await requisicaoApi(`/admin/radares/${encodeURIComponent(fonte)}/detalhes`);
-        const dados = resposta.dados;
+        const { dados } = await requisicaoApi(`/admin/radares/${encodeURIComponent(fonte)}/detalhes`);
+        el('modal-radar-sigla').textContent = dados.fonte;
+        el('modal-radar-orgao').textContent = dados.orgao;
+        el('modal-radar-regiao-badge').textContent = dados.macro_regiao;
+        el('modal-radar-uf-badge').textContent = dados.regiao ? `· ${dados.regiao}` : '';
+        badge.className = classeStatusRadar(dados.status_servidor);
+        badge.textContent = dados.status_servidor;
 
-        if (modalRadarSigla) modalRadarSigla.textContent = dados.fonte;
-        if (modalRadarOrgao) modalRadarOrgao.textContent = dados.orgao;
-        if (modalRadarRegiaoBadge) modalRadarRegiaoBadge.textContent = dados.macro_regiao;
-        if (modalRadarUfBadge) modalRadarUfBadge.textContent = dados.regiao;
+        el('modal-radar-total-editais').textContent = dados.total_editais;
+        el('modal-radar-abertos').textContent = dados.editais_abertos;
+        el('modal-radar-fechados').textContent = dados.editais_fechados;
+        el('modal-radar-latencia').textContent = `${dados.codigo_http ?? '200'} · ${dados.latencia_ms}ms`;
 
-        if (modalRadarStatusBadge) {
-            const statusClass = dados.status_servidor.toLowerCase().includes('online')
-                ? 'online'
-                : (dados.status_servidor.toLowerCase().includes('instável') ? 'instavel' : 'offline');
-            modalRadarStatusBadge.className = `status-badge ${statusClass}`;
-            modalRadarStatusBadge.textContent = `● ${dados.status_servidor}`;
+        const url = el('modal-radar-url');
+        url.href = /^https?:\/\//i.test(dados.url_portal || '') ? dados.url_portal : '#';
+        url.textContent = dados.url_portal || '—';
+        el('modal-radar-metodo').textContent = dados.metodo_extracao;
+        el('modal-radar-resiliencia').textContent = dados.resiliencia;
+        el('modal-radar-ultima-sync').textContent = dados.ultima_sincronizacao;
+
+        const editais = dados.ultimos_editais || [];
+        el('modal-radar-contagem-editais').textContent = `${editais.length} mais recentes`;
+        if (!editais.length) {
+            linhaMensagem(lista, 5, 'Nenhum edital capturado por este radar ainda.');
+            return;
         }
-
-        if (modalRadarTotalEditais) modalRadarTotalEditais.textContent = dados.total_editais;
-        if (modalRadarAbertos) modalRadarAbertos.textContent = dados.editais_abertos;
-        if (modalRadarFechados) modalRadarFechados.textContent = dados.editais_fechados;
-        if (modalRadarLatencia) modalRadarLatencia.textContent = `${dados.codigo_http ?? '200'} • ${dados.latencia_ms}ms`;
-
-        if (modalRadarUrl) {
-            modalRadarUrl.href = dados.url_portal;
-            modalRadarUrl.textContent = `${dados.url_portal} ↗`;
-        }
-
-        if (modalRadarMetodo) modalRadarMetodo.textContent = dados.metodo_extracao;
-        if (modalRadarResiliencia) modalRadarResiliencia.textContent = dados.resiliencia;
-        if (modalRadarUltimaSync) modalRadarUltimaSync.textContent = dados.ultima_sincronizacao;
-
-        // Renderizar lista de editais capturados
-        if (modalRadarEditaisLista) {
-            modalRadarEditaisLista.innerHTML = '';
-            const editais = dados.ultimos_editais || [];
-
-            if (modalRadarContagemEditais) {
-                modalRadarContagemEditais.textContent = `Exibindo os ${editais.length} editais mais recentes`;
+        lista.replaceChildren(...editais.map((edital) => {
+            const tr = criarElemento('tr');
+            const ativo = edital.status === 'active';
+            const celStatus = criarElemento('td');
+            celStatus.append(criarElemento('span', ativo ? 'selo selo-sucesso' : 'selo', ativo ? 'Aberto' : 'Encerrado'));
+            const celLink = criarElemento('td');
+            if (/^https?:\/\//i.test(edital.source_url || '')) {
+                const link = criarElemento('a', 'btn btn-sm');
+                link.href = edital.source_url;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.append(criarIcone('ph ph-arrow-square-out'), criarElemento('span', null, 'Abrir'));
+                link.setAttribute('aria-label', `Abrir página oficial de ${edital.title}`);
+                celLink.append(link);
             }
-
-            if (editais.length === 0) {
-                modalRadarEditaisLista.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 18px;">Nenhum edital cadastrado para este radar até o momento.</td></tr>`;
-            } else {
-                editais.forEach((edital) => {
-                    const tr = document.createElement('tr');
-                    const ehAtivo = edital.status === 'active';
-                    const linkUrl = edital.source_url || '#';
-
-                    tr.innerHTML = `
-                        <td style="color: var(--text-subtle); font-weight: 600;">#${edital.id}</td>
-                        <td style="max-width: 300px;">
-                            <strong style="color: #fff; display: block; font-size: 0.86rem; line-height: 1.3;">${edital.title}</strong>
-                        </td>
-                        <td>
-                            <span class="badge-status-agencia ${ehAtivo ? 'ativo' : 'suspenso'}">
-                                ${ehAtivo ? 'Aberto' : 'Encerrado'}
-                            </span>
-                        </td>
-                        <td style="font-size: 0.78rem; color: var(--text-muted);">
-                            ${edital.deadline ? new Date(edital.deadline).toLocaleDateString('pt-BR') : 'Contínuo / S.D.'}
-                        </td>
-                        <td>
-                            <a href="${linkUrl}" target="_blank" rel="noopener noreferrer" class="btn-acao btn-acao-plano" style="text-decoration: none;">
-                                Acessar ↗
-                            </a>
-                        </td>
-                    `;
-                    modalRadarEditaisLista.appendChild(tr);
-                });
-            }
-        }
+            tr.append(
+                criarElemento('td', 'numerico texto-apoio', `#${edital.id}`),
+                criarElemento('td', 'admin-celula-titulo', edital.title),
+                celStatus,
+                criarElemento('td', 'texto-apoio', edital.deadline ? new Date(edital.deadline).toLocaleDateString('pt-BR') : 'Contínuo'),
+                celLink
+            );
+            return tr;
+        }));
     } catch (e) {
-        if (modalRadarOrgao) modalRadarOrgao.textContent = `Erro ao carregar detalhes: ${e.message}`;
+        el('modal-radar-orgao').textContent = `Erro ao carregar detalhes: ${e.message}`;
+        linhaMensagem(lista, 5, 'Não foi possível carregar os editais.', true);
     }
 }
 
-// Fechamento do modal de detalhes do radar
-btnFecharModalRadar?.addEventListener('click', () => {
-    if (modalDetalhesRadar) modalDetalhesRadar.hidden = true;
-});
-btnFecharModalRadar2?.addEventListener('click', () => {
-    if (modalDetalhesRadar) modalDetalhesRadar.hidden = true;
-});
-
-// Sincronizar dentro do Modal do Radar
-btnSyncModalRadar?.addEventListener('click', async () => {
+el('btn-fechar-modal-radar').addEventListener('click', () => modalRadar.close());
+el('btn-fechar-modal-radar-2').addEventListener('click', () => modalRadar.close());
+el('btn-sync-modal-radar').addEventListener('click', async (e) => {
     if (!radarAtivoModal) return;
-    await dispararSincronizacao(radarAtivoModal, btnSyncModalRadar, true);
+    await dispararSincronizacao(radarAtivoModal, e.currentTarget, true);
     abrirModalDetalhesRadar(radarAtivoModal);
 });
 
-/**
- * Dispara a sincronização manual de um radar, região ou todos.
- */
-async function dispararSincronizacao(alvo, botao, manterModalAberto = false) {
-    if (botao && botao.disabled) return;
-    if (botao) botao.disabled = true;
-    const textoOriginal = botao ? botao.textContent : 'Sincronizar';
-    if (botao) botao.textContent = 'Extraindo...';
+async function dispararSincronizacao(alvo, botao, exibirLog = false) {
+    if (botao?.disabled) return;
+    const rotulo = botao?.querySelector('span');
+    const original = rotulo?.textContent;
+    if (botao) {
+        botao.disabled = true;
+        botao.setAttribute('aria-busy', 'true');
+        if (rotulo) rotulo.textContent = 'Sincronizando…';
+    }
 
     try {
-        const resposta = await requisicaoApi(`/admin/radares/${encodeURIComponent(alvo)}/sincronizar`, {
-            method: 'POST'
-        });
-
-        const duracao = resposta.dados.duracao_segundos;
-        const total = resposta.dados.total_editais_banco;
-        const log = resposta.dados.log_saida;
-
-        // Se o modal estiver aberto e houver log, exibe no box de log
-        if (manterModalAberto && modalRadarLogWrap && modalRadarLogContent && log) {
-            modalRadarLogContent.textContent = log;
-            modalRadarLogWrap.hidden = false;
+        const { dados } = await requisicaoApi(`/admin/radares/${encodeURIComponent(alvo)}/sincronizar`, { method: 'POST' });
+        if (exibirLog && dados.log_saida) {
+            el('modal-radar-log-content').textContent = dados.log_saida;
+            el('modal-radar-log-wrap').hidden = false;
         }
-
-        alert(`Sincronização de [${alvo}] concluída em ${duracao}s!\nTotal de editais no banco: ${total}`);
-
+        exibirFeedback(`Sincronização de ${alvo} concluída em ${dados.duracao_segundos}s. Total de editais no banco: ${dados.total_editais_banco}.`);
         carregarRadares(true);
         carregarDashboard();
     } catch (e) {
-        alert(`Erro na sincronização de [${alvo}]: ${e.message}`);
+        exibirFeedback(`Erro na sincronização de ${alvo}: ${e.message}`, 'erro');
     } finally {
         if (botao) {
             botao.disabled = false;
-            botao.textContent = textoOriginal;
+            botao.removeAttribute('aria-busy');
+            if (rotulo) rotulo.textContent = original;
         }
     }
 }
 
-// Sincronização Agrupada por Região / Seleção
-btnExecutarSyncAlvo?.addEventListener('click', () => {
-    const alvo = selectSyncAlvo ? selectSyncAlvo.value : 'TODOS';
-    dispararSincronizacao(alvo, btnExecutarSyncAlvo);
+el('btn-executar-sync-alvo').addEventListener('click', (e) => {
+    dispararSincronizacao(el('select-sync-alvo').value || 'TODOS', e.currentTarget);
 });
 
-/**
- * Carrega a lista de agências/empresas com filtros.
- */
-async function carregarAgencias() {
-    if (!tabelaAgenciasCorpo) return;
-    tabelaAgenciasCorpo.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 24px;">Buscando empresas...</td></tr>`;
+/* ------------------------------------------------------------------ */
+/* Consultorias                                                        */
+/* ------------------------------------------------------------------ */
 
+const tabelaAgencias = el('tabela-agencias-corpo');
+
+function criarLinhaAgencia(agencia) {
+    const tr = criarElemento('tr');
+    const ativa = agencia.status_pagamento === 'ativo';
+
+    const celNome = criarElemento('td');
+    celNome.append(criarElemento('strong', null, agencia.nome));
+
+    const celTitular = criarElemento('td');
+    celTitular.append(criarElemento('div', null, agencia.owner?.name || 'Sem titular'), criarElemento('small', 'texto-apoio', agencia.owner?.email || '—'));
+
+    const celStatus = criarElemento('td');
+    celStatus.append(criarElemento('span', classeStatusAgencia(agencia.status_pagamento), agencia.status_pagamento || '—'));
+
+    const celAcoes = criarElemento('td', 'admin-celula-acoes');
+    const btnStatus = criarBotao('btn btn-sm', ativa ? 'ph ph-pause-circle' : 'ph ph-play-circle', ativa ? 'Suspender' : 'Ativar');
+    btnStatus.addEventListener('click', () => alternarStatusAgencia(agencia, ativa ? 'suspenso' : 'ativo'));
+    const btnPlano = criarBotao('btn btn-sm', 'ph ph-sliders-horizontal', 'Plano');
+    btnPlano.addEventListener('click', () => abrirModalAjustePlano(agencia));
+    const btnExcluir = criarBotao('btn btn-sm btn-perigo-contorno', 'ph ph-trash', 'Excluir');
+    btnExcluir.addEventListener('click', () => excluirAgencia(agencia));
+    [btnStatus, btnPlano, btnExcluir].forEach((b) => b.setAttribute('aria-label', `${b.textContent.trim()} — ${agencia.nome}`));
+    celAcoes.append(btnStatus, btnPlano, btnExcluir);
+
+    tr.append(
+        criarElemento('td', 'numerico texto-apoio', `#${agencia.id}`),
+        celNome,
+        celTitular,
+        criarElemento('td', null, agencia.plano?.nome || '—'),
+        celStatus,
+        criarElemento('td', 'numerico', agencia.startups_count ?? 0),
+        celAcoes
+    );
+    return tr;
+}
+
+async function carregarAgencias() {
+    linhaMensagem(tabelaAgencias, 7, 'Buscando consultorias…');
     try {
-        const busca = inputBuscaAgencia?.value?.trim() || '';
-        const status = selectStatusAgencia?.value || '';
         const params = new URLSearchParams();
+        const busca = el('input-busca-agencia').value.trim();
+        const status = el('select-status-agencia').value;
         if (busca) params.append('busca', busca);
         if (status) params.append('status', status);
-
-        const resposta = await requisicaoApi(`/admin/agencias?${params.toString()}`);
-        const agencias = resposta.dados;
-
-        if (!agencias || agencias.length === 0) {
-            tabelaAgenciasCorpo.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 24px;">Nenhuma consultoria encontrada com esses filtros.</td></tr>`;
+        const { dados: agencias } = await requisicaoApi(`/admin/agencias?${params.toString()}`);
+        if (!agencias?.length) {
+            linhaMensagem(tabelaAgencias, 7, 'Nenhuma consultoria encontrada com esses filtros.');
             return;
         }
-
-        tabelaAgenciasCorpo.innerHTML = '';
-
-        agencias.forEach((agencia) => {
-            const tr = document.createElement('tr');
-            const ehAtiva = agencia.status_pagamento === 'ativo';
-
-            tr.innerHTML = `
-                <td style="color: var(--text-subtle); font-weight: 600;">#${agencia.id}</td>
-                <td>
-                    <strong style="color: #fff; font-size: 0.95rem;">${agencia.nome}</strong>
-                </td>
-                <td>
-                    <div>${agencia.owner?.name || 'Sem titular'}</div>
-                    <small style="color: var(--text-muted);">${agencia.owner?.email || '--'}</small>
-                </td>
-                <td>
-                    <span style="font-weight: 600;">Plano ${agencia.plano?.nome || 'N/A'}</span>
-                </td>
-                <td>
-                    <span class="badge-status-agencia ${agencia.status_pagamento}">
-                        ${agencia.status_pagamento}
-                    </span>
-                </td>
-                <td>
-                    <strong>${agencia.startups_count ?? 0}</strong> startups
-                </td>
-                <td class="acoes-td">
-                    <button class="btn-acao ${ehAtiva ? 'btn-acao-suspender' : 'btn-acao-ativar'}" data-id="${agencia.id}" data-action="toggle-status">
-                        ${ehAtiva ? 'Desativar' : 'Ligar Acesso'}
-                    </button>
-                    <button class="btn-acao btn-acao-plano" data-id="${agencia.id}" data-nome="${agencia.nome}" data-plano="${agencia.plano_id}" data-action="ajustar-plano">
-                        Plano
-                    </button>
-                    <button class="btn-acao btn-acao-excluir" data-id="${agencia.id}" data-nome="${agencia.nome}" data-action="excluir">
-                        Excluir
-                    </button>
-                </td>
-            `;
-
-            // Event Listeners das Ações
-            const btnToggle = tr.querySelector('[data-action="toggle-status"]');
-            btnToggle.addEventListener('click', () => toggleStatusAgencia(agencia.id, ehAtiva ? 'suspenso' : 'ativo'));
-
-            const btnPlano = tr.querySelector('[data-action="ajustar-plano"]');
-            btnPlano.addEventListener('click', () => abrirModalAjustePlano(agencia.id, agencia.nome, agencia.plano_id));
-
-            const btnExcluir = tr.querySelector('[data-action="excluir"]');
-            btnExcluir.addEventListener('click', () => excluirAgencia(agencia.id, agencia.nome));
-
-            tabelaAgenciasCorpo.appendChild(tr);
-        });
+        tabelaAgencias.replaceChildren(...agencias.map(criarLinhaAgencia));
     } catch (e) {
-        tabelaAgenciasCorpo.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #f87171; padding: 24px;">Erro ao carregar consultorias: ${e.message}</td></tr>`;
+        linhaMensagem(tabelaAgencias, 7, `Erro ao carregar consultorias: ${e.message}`, true);
     }
 }
 
-/**
- * Alterna status da agência (Ligar / Desligar).
- */
-async function toggleStatusAgencia(agenciaId, novoStatus) {
-    const acaoTexto = novoStatus === 'ativo' ? 'ativar e liberar o acesso de' : 'suspender e cortar o acesso de';
-    if (!confirm(`Deseja realmente ${acaoTexto} esta consultoria?`)) return;
-
+async function alternarStatusAgencia(agencia, novoStatus) {
+    const ok = await confirmar({
+        titulo: novoStatus === 'ativo' ? 'Ativar acesso?' : 'Suspender acesso?',
+        texto: novoStatus === 'ativo'
+            ? `A consultoria "${agencia.nome}" volta a acessar a plataforma.`
+            : `A consultoria "${agencia.nome}" e todos os usuários dela perdem o acesso até serem reativados.`,
+        rotulo: novoStatus === 'ativo' ? 'Ativar' : 'Suspender',
+        perigo: novoStatus !== 'ativo'
+    });
+    if (!ok) return;
     try {
-        await requisicaoApi(`/admin/agencias/${agenciaId}/status`, {
-            method: 'PATCH',
-            body: JSON.stringify({ status: novoStatus })
-        });
+        await requisicaoApi(`/admin/agencias/${encodeURIComponent(agencia.id)}/status`, { method: 'PATCH', body: JSON.stringify({ status: novoStatus }) });
+        exibirFeedback(`Status de "${agencia.nome}" atualizado.`);
         carregarAgencias();
         carregarDashboard();
     } catch (e) {
-        alert(`Erro ao alterar status: ${e.message}`);
+        exibirFeedback(`Erro ao alterar status: ${e.message}`, 'erro');
     }
 }
 
-/**
- * Exclui consultoria.
- */
-async function excluirAgencia(agenciaId, nome) {
-    if (!confirm(`ATENÇÃO: Deseja excluir permanentemente a consultoria "${nome}" e todos os seus recursos (startups, cards e membros)? Esta ação não pode ser desfeita.`)) return;
-
+async function excluirAgencia(agencia) {
+    const ok = await confirmar({
+        titulo: 'Excluir consultoria?',
+        texto: `"${agencia.nome}" e todos os dados dela (startups, cards e membros) serão apagados de vez. Não dá para desfazer.`,
+        rotulo: 'Excluir de vez',
+        perigo: true
+    });
+    if (!ok) return;
     try {
-        await requisicaoApi(`/admin/agencias/${agenciaId}`, {
-            method: 'DELETE'
-        });
-        alert(`Consultoria "${nome}" excluída com sucesso.`);
+        await requisicaoApi(`/admin/agencias/${encodeURIComponent(agencia.id)}`, { method: 'DELETE' });
+        exibirFeedback(`Consultoria "${agencia.nome}" excluída.`);
         carregarAgencias();
         carregarDashboard();
     } catch (e) {
-        alert(`Erro ao excluir consultoria: ${e.message}`);
+        exibirFeedback(`Erro ao excluir: ${e.message}`, 'erro');
     }
 }
 
-/**
- * Modal de Ajuste de Plano
- */
-function abrirModalAjustePlano(id, nome, planoId) {
-    if (!modalAjustePlano) return;
-    modalAgenciaId.value = id;
-    modalAgenciaNome.textContent = `Consultoria: ${nome}`;
-    if (planoId && modalSelectPlano) modalSelectPlano.value = planoId;
-    if (modalDiasExtras) modalDiasExtras.value = '';
-    modalAjustePlano.hidden = false;
+const modalPlano = el('modal-ajuste-plano');
+
+function abrirModalAjustePlano(agencia) {
+    el('modal-agencia-id').value = agencia.id;
+    el('modal-agencia-nome').textContent = agencia.nome;
+    if (agencia.plano_id) el('modal-select-plano').value = agencia.plano_id;
+    el('modal-dias-extras').value = '';
+    el('erroDiasExtras').textContent = '';
+    el('modal-dias-extras').removeAttribute('aria-invalid');
+    el('feedbackAjustePlano').hidden = true;
+    modalPlano.showModal();
 }
 
-btnCancelarModal?.addEventListener('click', () => {
-    if (modalAjustePlano) modalAjustePlano.hidden = true;
-});
+modalPlano.querySelectorAll('[data-fechar]').forEach((b) => b.addEventListener('click', () => modalPlano.close()));
 
-formAjustePlano?.addEventListener('submit', async (e) => {
+el('form-ajuste-plano').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const id = modalAgenciaId.value;
-    const plano_id = modalSelectPlano.value;
-    const dias_extras = modalDiasExtras.value ? Number(modalDiasExtras.value) : null;
+    const campoDias = el('modal-dias-extras');
+    const dias = campoDias.value === '' ? null : Number(campoDias.value);
+    if (dias !== null && (!Number.isInteger(dias) || dias < 0 || dias > 365)) {
+        el('erroDiasExtras').textContent = 'Use um número inteiro entre 0 e 365.';
+        campoDias.setAttribute('aria-invalid', 'true');
+        campoDias.focus();
+        return;
+    }
 
+    const botao = el('btn-confirmar-modal');
+    botao.disabled = true;
+    botao.setAttribute('aria-busy', 'true');
     try {
-        await requisicaoApi(`/admin/agencias/${id}/ajustar-plano`, {
+        await requisicaoApi(`/admin/agencias/${encodeURIComponent(el('modal-agencia-id').value)}/ajustar-plano`, {
             method: 'POST',
-            body: JSON.stringify({ plano_id, dias_extras })
+            body: JSON.stringify({ plano_id: el('modal-select-plano').value, dias_extras: dias })
         });
-        alert('Plano atualizado com sucesso!');
-        if (modalAjustePlano) modalAjustePlano.hidden = true;
+        modalPlano.close();
+        exibirFeedback('Plano atualizado.');
         carregarAgencias();
         carregarDashboard();
     } catch (erro) {
-        alert(`Erro ao ajustar plano: ${erro.message}`);
+        const alerta = el('feedbackAjustePlano');
+        alerta.replaceChildren(criarIcone('ph-fill ph-warning-circle'), criarElemento('span', null, `Erro ao ajustar o plano: ${erro.message}`));
+        alerta.hidden = false;
+    } finally {
+        botao.disabled = false;
+        botao.removeAttribute('aria-busy');
     }
 });
 
-btnFiltrarAgencias?.addEventListener('click', carregarAgencias);
-inputBuscaAgencia?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') carregarAgencias();
+el('formFiltrosAgencias').addEventListener('submit', (e) => {
+    e.preventDefault();
+    carregarAgencias();
 });
 
-// Inicialização
+/* ------------------------------------------------------------------ */
+/* Início                                                              */
+/* ------------------------------------------------------------------ */
+
 carregarDashboard();
 carregarRadares();
 carregarAgencias();

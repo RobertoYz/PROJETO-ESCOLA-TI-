@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#F4F6FB">
+    <title>Minha Assinatura — Anjo Nexus</title>
+    <script src="../scripts/componentes/tema-inicial.js?v=20261201"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261201">
+    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/tokens.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/base.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/componentes.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/layout.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/paginas-internas.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/mobile-adaptive.css?v=20261201">
+</head>
+
+<body>
+    <a class="pular-conteudo" href="#conteudo-principal">Pular para o conteúdo</a>
+
+    <div class="app-shell">
+        <aside class="sidebar collapsed" id="sidebar"></aside>
+
+        <div class="main-content">
+            <header class="top-navbar">
+                <div class="header-left-slot">
+                    <button id="btnMobileMenu" class="btn-abrir-menu-mobile" type="button" aria-label="Abrir menu de navegação">
+                        <i class="ph ph-list" aria-hidden="true"></i>
+                    </button>
+                    <div class="page-brand-context">
+                        <span class="brand-symbol-mini" aria-hidden="true">
+                            <i class="ph ph-credit-card" aria-hidden="true"></i>
+                        </span>
+                        <span class="page-brand-title">Minha Assinatura</span>
+                    </div>
+                    <button id="btnAlternarTema" class="btn btn-fantasma btn-icone" type="button" data-acao="alternar-tema" aria-label="Alternar tema">
+                        <i class="ph ph-moon" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div id="container-seletor-global"></div>
+            </header>
+
+            <main id="conteudo-principal" class="pagina">
+                <div class="pagina-cabecalho">
+                    <a class="btn btn-voltar" href="inicio.html" id="btn-voltar-assinatura">
+                        <i class="ph ph-arrow-left" aria-hidden="true"></i>
+                        <span>Voltar</span>
+                    </a>
+                    <div class="pagina-titulo-linha">
+                        <h1 class="pagina-titulo">Minha Assinatura</h1>
+                        <div class="pagina-acoes">
+                            <a href="selecionar-plano.html?modo=troca" class="btn btn-secundario" id="btnAcaoEscolherOutroPlanoAssinatura">
+                                <i class="ph ph-arrows-left-right" aria-hidden="true"></i>
+                                <span>Escolher outro plano</span>
+                            </a>
+                            <button type="button" class="btn btn-primario" id="btnAcaoRenovarAssinaturaPix" disabled>
+                                <i class="ph ph-arrows-clockwise" aria-hidden="true"></i>
+                                <span>Renovar assinatura</span>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="pagina-descricao">
+                        Consulte os detalhes do seu plano atual, forma de pagamento, datas do ciclo, cotas de startups e usuários e consumo mensal.
+                    </p>
+                </div>
+
+                <div class="pilha">
+                    <div id="feedbackMinhaAssinatura" class="alerta" role="status" hidden></div>
+
+                    <!-- Aviso de Downgrade Agendado -->
+                    <div id="avisoDowngrade" class="alerta alerta-aviso" hidden>
+                        <i class="ph-fill ph-calendar-blank" aria-hidden="true"></i>
+                        <div class="linha-entre" style="flex: 1;">
+                            <span id="resumoDowngrade"></span>
+                            <button type="button" class="btn btn-sm" id="cancelarDowngrade">Cancelar downgrade agendado</button>
+                        </div>
+                    </div>
+
+                    <!-- Aviso de Janela de Renovação / Carência -->
+                    <div id="assinaturaAvisoRenovacao" class="alerta alerta-info" hidden></div>
+
+                    <!-- Destaque do Plano Atual -->
+                    <section class="assinatura-destaque-plano" aria-label="Resumo do plano contratado">
+                        <div>
+                            <div class="assinatura-plano-tag">Plano contratado</div>
+                            <h2 class="assinatura-plano-titulo" id="assinaturaPlanoNome">Carregando…</h2>
+                        </div>
+                        <div class="assinatura-plano-valor" id="assinaturaPlanoPreco">R$ --,--/mês</div>
+                    </section>
+
+                    <!-- Métricas de Ciclo e Forma de Pagamento -->
+                    <section class="grade-metricas-4" aria-label="Informações do ciclo de cobrança">
+                        <div class="metrica-bloco">
+                            <span class="metrica-rotulo">Forma de pagamento atual</span>
+                            <div class="metrica-valor">
+                                <span class="selo selo-primario" id="assinaturaFormaPagamentoBadge">PIX</span>
+                            </div>
+                        </div>
+                        <div class="metrica-bloco">
+                            <span class="metrica-rotulo">Status do ciclo</span>
+                            <div class="metrica-valor">
+                                <span class="selo selo-sucesso" id="assinaturaStatusBadge">Ativa</span>
+                            </div>
+                        </div>
+                        <div class="metrica-bloco" id="assinaturaCardVencimento">
+                            <span class="metrica-rotulo">Vencimento do ciclo</span>
+                            <div class="metrica-valor" id="assinaturaDataVencimento">--/--/----</div>
+                        </div>
+                        <div class="metrica-bloco">
+                            <span class="metrica-rotulo">Próximo pagamento / repetição</span>
+                            <div class="metrica-valor" id="assinaturaDataRepeticao">--/--/----</div>
+                        </div>
+                    </section>
+
+                    <div class="grade-pagina-dupla">
+                        <!-- Coluna 1: Consumo do Plano -->
+                        <section class="cartao" aria-labelledby="titulo-consumo-plano">
+                            <div class="cartao-cabecalho">
+                                <div>
+                                    <h2 class="cartao-titulo" id="titulo-consumo-plano">Consumo e limites do plano</h2>
+                                    <p class="texto-apoio">Acompanhe o uso da carteira de startups, usuários da equipe, créditos de minutas e armazenamento.</p>
+                                </div>
+                            </div>
+
+                            <div class="pilha-sm">
+                                <div class="consumo-item">
+                                    <div class="linha-entre">
+                                        <span>Startups cadastradas</span>
+                                        <strong id="assinaturaUsoStartups">0 / 0</strong>
+                                    </div>
+                                    <div class="barra-progresso-trilho">
+                                        <div class="barra-progresso-preenchimento" id="barraUsoStartups" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+
+                                <div class="consumo-item">
+                                    <div class="linha-entre">
+                                        <span>Usuários na equipe</span>
+                                        <strong id="assinaturaUsoMembros">0 / 0</strong>
+                                    </div>
+                                    <div class="barra-progresso-trilho">
+                                        <div class="barra-progresso-preenchimento" id="barraUsoMembros" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+
+                                <div id="detalheConsumoPlano" class="pilha-sm"></div>
+                            </div>
+                        </section>
+
+                        <!-- Coluna 2: Atualizar Forma de Pagamento -->
+                        <section class="cartao" id="secaoFormaPagamentoAssinatura" aria-labelledby="titulo-forma-pagamento">
+                            <div class="cartao-cabecalho">
+                                <div>
+                                    <h2 class="cartao-titulo" id="titulo-forma-pagamento">Forma de pagamento</h2>
+                                    <p class="texto-apoio">Escolha como deseja realizar as próximas renovações do seu ciclo mensal (30 dias).</p>
+                                </div>
+                            </div>
+
+                            <div class="pilha">
+                                <div class="opcoes-metodo-grid" role="group" aria-label="Selecionar forma de pagamento">
+                                    <button type="button" class="opcao-metodo-card selecionado" id="btnOpcaoModalPix" data-forma="PIX" aria-pressed="true">
+                                        <i class="ph ph-qr-code" aria-hidden="true"></i>
+                                        <div>
+                                            <div>PIX</div>
+                                            <div class="texto-discreto">Conciliação imediata</div>
+                                        </div>
+                                    </button>
+                                    <button type="button" class="opcao-metodo-card" id="btnOpcaoModalCard" data-forma="CARD" aria-pressed="false">
+                                        <i class="ph ph-credit-card" aria-hidden="true"></i>
+                                        <div>
+                                            <div>Cartão de crédito</div>
+                                            <div class="texto-discreto">Processamento via AbacatePay</div>
+                                        </div>
+                                    </button>
+                                </div>
+
+                                <div class="acoes-formulario-rodape">
+                                    <button type="button" class="btn btn-primario" id="btnConfirmarTrocaFormaPagamento">
+                                        <i class="ph ph-check" aria-hidden="true"></i>
+                                        <span>Salvar forma de pagamento</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script type="module" src="../scripts/paginas/assinatura.js?v=20261201"></script>
+</body>
+
+</html>

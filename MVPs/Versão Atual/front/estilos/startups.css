@@ -1,0 +1,246 @@
+/* ==========================================================================
+   AnjoNexus — Minhas Startups (lista, edição e arquivos)
+   Requer: tokens.css, base.css, componentes.css, layout.css, paginas-internas.css
+   Zero :root duplicado, zero !important, zero hex avulso.
+   ========================================================================== */
+
+#secaoListaStartups[hidden],
+#secaoDetalhesStartup[hidden] {
+    display: none;
+}
+
+.startups-busca {
+    margin-bottom: var(--esp-5);
+}
+
+.startups-busca .entrada {
+    width: 100%;
+    min-height: var(--controle-lg);
+}
+
+.startups-busca .entrada::-webkit-search-cancel-button {
+    appearance: none;
+}
+
+#alertaListaStartups {
+    margin-bottom: var(--esp-5);
+}
+
+/* ------------------------------- Lista ---------------------------------- */
+.startups-lista {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-4);
+}
+
+.startups-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-4);
+    padding: var(--esp-5) var(--esp-6);
+    transition: border-color var(--duracao-rapida) var(--curva-padrao),
+                box-shadow var(--duracao-media) var(--curva-padrao);
+}
+
+.startups-card:hover,
+.startups-card:focus-within {
+    border-color: var(--cor-primaria-suave-borda);
+    box-shadow: var(--sombra-camada);
+}
+
+.startups-card-em-uso {
+    border-color: var(--cor-primaria);
+    box-shadow: var(--sombra-camada-ativa);
+}
+
+.startups-card-principal {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--esp-4);
+}
+
+.startups-card-textos {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--esp-2);
+    min-width: 0;
+}
+
+.startups-card-titulo {
+    font-size: var(--texto-lg);
+    font-weight: var(--peso-forte);
+    line-height: var(--altura-linha-titulo);
+}
+
+.startups-card-link {
+    color: var(--cor-texto);
+    text-decoration: none;
+}
+
+.startups-card-link:hover {
+    color: var(--cor-primaria-texto);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* O título cobre o card inteiro como área clicável */
+.startups-card {
+    position: relative;
+}
+
+.startups-card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+.startups-card-link:focus-visible {
+    outline: none;
+}
+
+.startups-card:has(.startups-card-link:focus-visible) {
+    outline: 2px solid var(--cor-foco);
+    outline-offset: 3px;
+}
+
+.startups-card-detalhes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-1) var(--esp-2);
+    color: var(--cor-texto-2);
+    font-size: var(--texto-sm);
+}
+
+.startups-separador {
+    color: var(--cor-texto-3);
+}
+
+.startups-card-rodape {
+    position: relative;
+    z-index: 1; /* acima do link que cobre o card */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-3);
+    flex-wrap: wrap;
+    padding-top: var(--esp-4);
+    border-top: 1px solid var(--cor-borda);
+}
+
+.startups-btn-opcoes {
+    min-height: var(--controle-md);
+    min-width: var(--controle-md);
+}
+
+/* Menu de opções (popover): posição definida pelo script */
+.startups-menu {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    color: var(--cor-texto);
+}
+
+.startups-menu[hidden] {
+    display: none;
+}
+
+.startups-menu .menu-item:disabled {
+    color: var(--cor-texto-3);
+    cursor: not-allowed;
+}
+
+.startups-menu .menu-item:disabled:hover {
+    background: transparent;
+}
+
+/* ------------------------------ Edição ---------------------------------- */
+#alertaFeedbackEdicao {
+    margin-bottom: var(--esp-5);
+}
+
+.startups-grade-endereco {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.startups-campo-duplo {
+    grid-column: span 2;
+}
+
+.startups-uf {
+    text-transform: uppercase;
+}
+
+.startups-pitch {
+    min-height: 9rem;
+    resize: vertical;
+}
+
+.startups-acoes-form {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding: var(--esp-4) 0;
+    background: var(--cor-fundo);
+    border-top: 1px solid var(--cor-borda);
+}
+
+.startups-zona-perigo {
+    margin-top: var(--esp-10);
+}
+
+/* ------------------------------ Arquivos -------------------------------- */
+.startups-arquivos {
+    display: flex;
+    flex-direction: column;
+    margin: 0 0 var(--esp-2);
+    padding: 0;
+    list-style: none;
+}
+
+.startups-arquivo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-4);
+    padding: var(--esp-3) 0;
+}
+
+.startups-arquivo + .startups-arquivo {
+    border-top: 1px solid var(--cor-borda);
+}
+
+.startups-arquivo-textos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-1);
+    min-width: 0;
+    color: var(--cor-texto);
+}
+
+#avisoArquivos[hidden] {
+    display: none;
+}
+
+/* ---------------------------- Responsivo -------------------------------- */
+@media (max-width: 900px) {
+    .startups-grade-endereco {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .startups-campo-duplo {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 768px) {
+    .startups-card {
+        padding: var(--esp-4);
+    }
+
+    .startups-arquivo {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

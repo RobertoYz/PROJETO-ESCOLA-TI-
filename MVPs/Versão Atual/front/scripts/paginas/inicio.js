@@ -5,14 +5,14 @@ import {
     obterUsuarioLogado,
     usuarioEhTitular,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js?v=20261128';
-import { inicializarTema } from '../componentes/tema.js?v=20261128';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261128';
+} from '../servicos/servicoAutenticacao.js?v=20261201';
+import { inicializarTema } from '../componentes/tema.js?v=20261201';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261201';
 import {
     inicializarSeletorGlobal,
     abrirModalEditarPerfil,
     abrirModalMinhaAssinatura
-} from '../componentes/seletorGlobalStartup.js?v=20261128';
+} from '../componentes/seletorGlobalStartup.js?v=20261201';
 
 inicializarTema();
 
@@ -61,14 +61,4 @@ inicializarSeletorGlobal('container-seletor-global', {
     onTrocarStartup: () => {
         atualizarContextoTela();
     }
-});
-
-document.getElementById('botao-perfil')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    abrirModalEditarPerfil();
-});
-
-document.getElementById('botao-assinatura')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    abrirModalMinhaAssinatura();
 });

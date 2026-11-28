@@ -2,9 +2,12 @@ import {
     usuarioEstaAutenticado,
     obterUsuarioLogado,
     removerToken
-} from '../servicos/servicoAutenticacao.js';
-import { criarNovaStartup, consultarDadosCnpj } from '../servicos/servicoStartups.js';
-import { exibirModalLimiteStartups } from '../componentes/seletorGlobalStartup.js';
+} from '../servicos/servicoAutenticacao.js?v=20261201';
+import { criarNovaStartup, consultarDadosCnpj } from '../servicos/servicoStartups.js?v=20261201';
+import { exibirModalLimiteStartups } from '../componentes/seletorGlobalStartup.js?v=20261201';
+import { inicializarTema } from '../componentes/tema.js?v=20261201';
+
+inicializarTema();
 
 if (!usuarioEstaAutenticado()) {
     window.location.href = 'login.html';
@@ -15,72 +18,99 @@ if (usuarioLogado?.perfil_acesso === 'admin_global') {
     window.location.replace('admin-dashboard.html');
 }
 
-const badgeConsultor = document.getElementById('consultor-identificacao');
-const nomeConsultorTopbar = document.getElementById('nome-consultor-topbar');
-const botaoSairSessao = document.getElementById('botao-sair-sessao');
+const el = (id) => document.getElementById(id);
 
-if (usuarioLogado && (usuarioLogado.name || usuarioLogado.email) && badgeConsultor && nomeConsultorTopbar) {
-    nomeConsultorTopbar.textContent = usuarioLogado.name || usuarioLogado.email;
-    badgeConsultor.hidden = false;
+// Volta para onde o usuário veio (Minhas Startups ou a escolha de startup do 1º acesso)
+const veioDeMinhasStartups = document.referrer.includes('minhas-startups.html');
+const destinoVoltar = veioDeMinhasStartups ? 'minhas-startups.html' : 'selecionar-startup.html';
+el('linkVoltarCadastro').href = destinoVoltar;
+el('linkCancelarCadastro').href = destinoVoltar;
+if (veioDeMinhasStartups) el('linkVoltarCadastro').querySelector('span').textContent = 'Voltar para Minhas Startups';
+
+if (usuarioLogado && (usuarioLogado.name || usuarioLogado.email)) {
+    el('nome-consultor-topbar').textContent = usuarioLogado.name || usuarioLogado.email;
+    el('consultor-identificacao').hidden = false;
 }
 
-if (botaoSairSessao) {
-    botaoSairSessao.addEventListener('click', () => {
-        removerToken();
-        window.location.href = 'login.html';
-    });
-}
+el('botao-sair-sessao').addEventListener('click', () => {
+    removerToken();
+    window.location.href = 'login.html';
+});
 
-const formulario = document.getElementById('formulario-cadastro-startup');
-const divMensagemErro = document.getElementById('mensagem-erro');
-const botaoConfirmar = document.getElementById('botao-confirmar');
-const campoCnpj = document.getElementById('campo-cnpj');
-const campoCep = document.getElementById('campo-cep');
-const botaoBuscarCnpj = document.getElementById('botao-buscar-cnpj');
-const avisoStatusCnpj = document.getElementById('aviso-status-cnpj');
+const formulario = el('formulario-cadastro-startup');
+const divMensagemErro = el('mensagem-erro');
+const botaoConfirmar = el('botao-confirmar');
+const campoCnpj = el('campo-cnpj');
+const campoRazao = el('campo-razao-social');
+const botaoBuscarCnpj = el('botao-buscar-cnpj');
+const avisoStatusCnpj = el('aviso-status-cnpj');
 
 let ultimoCnpjBuscado = '';
 
-function exibirErro(mensagem) {
-    divMensagemErro.textContent = mensagem;
+function criarIcone(classe) {
+    const i = document.createElement('i');
+    i.className = classe;
+    i.setAttribute('aria-hidden', 'true');
+    return i;
+}
+
+function exibirErroGeral(mensagem) {
+    divMensagemErro.replaceChildren(criarIcone('ph-fill ph-warning-circle'), Object.assign(document.createElement('span'), { textContent: mensagem }));
     divMensagemErro.hidden = false;
     divMensagemErro.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
+function definirErroCampo(campo, idErro, mensagem) {
+    el(idErro).textContent = mensagem || '';
+    if (mensagem) campo.setAttribute('aria-invalid', 'true');
+    else campo.removeAttribute('aria-invalid');
+}
+
+function exibirAvisoCnpj(mensagem, tipo) {
+    avisoStatusCnpj.className = `alerta ${tipo === 'sucesso' ? 'alerta-sucesso' : 'alerta-info'}`;
+    avisoStatusCnpj.replaceChildren(
+        criarIcone(tipo === 'sucesso' ? 'ph-fill ph-check-circle' : 'ph ph-spinner-gap'),
+        Object.assign(document.createElement('span'), { textContent: mensagem })
+    );
+    avisoStatusCnpj.hidden = false;
+}
+
 function formatarCnpj(valor) {
-    const digitos = valor.replace(/\D/g, '').slice(0, 14);
-    if (digitos.length <= 2) return digitos;
-    if (digitos.length <= 5) return `${digitos.slice(0, 2)}.${digitos.slice(2)}`;
-    if (digitos.length <= 8) return `${digitos.slice(0, 2)}.${digitos.slice(2, 5)}.${digitos.slice(5)}`;
-    if (digitos.length <= 12) return `${digitos.slice(0, 2)}.${digitos.slice(2, 5)}.${digitos.slice(5, 8)}/${digitos.slice(8)}`;
-    return `${digitos.slice(0, 2)}.${digitos.slice(2, 5)}.${digitos.slice(5, 8)}/${digitos.slice(8, 12)}-${digitos.slice(12, 14)}`;
+    const d = valor.replace(/\D/g, '').slice(0, 14);
+    if (d.length <= 2) return d;
+    if (d.length <= 5) return `${d.slice(0, 2)}.${d.slice(2)}`;
+    if (d.length <= 8) return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5)}`;
+    if (d.length <= 12) return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8)}`;
+    return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12, 14)}`;
 }
 
 function formatarCep(valor) {
-    const digitos = valor.replace(/\D/g, '').slice(0, 8);
-    if (digitos.length <= 5) return digitos;
-    return `${digitos.slice(0, 5)}-${digitos.slice(5)}`;
+    const d = valor.replace(/\D/g, '').slice(0, 8);
+    return d.length <= 5 ? d : `${d.slice(0, 5)}-${d.slice(5)}`;
 }
 
-// Máscara dinâmica de CNPJ
 campoCnpj.addEventListener('input', (e) => {
     e.target.value = formatarCnpj(e.target.value);
+    definirErroCampo(campoCnpj, 'erro-cnpj', '');
     const digitos = e.target.value.replace(/\D/g, '');
     if (digitos.length === 14 && digitos !== ultimoCnpjBuscado) {
         realizarBuscaCnpj(digitos);
     }
 });
 
-// Máscara dinâmica de CEP
-campoCep?.addEventListener('input', (e) => {
+el('campo-cep').addEventListener('input', (e) => {
     e.target.value = formatarCep(e.target.value);
 });
 
-// Ação do botão manual "Puxar Dados"
+campoRazao.addEventListener('input', () => {
+    if (campoRazao.value.trim()) definirErroCampo(campoRazao, 'erro-razao-social', '');
+});
+
 botaoBuscarCnpj.addEventListener('click', () => {
     const digitos = campoCnpj.value.replace(/\D/g, '');
     if (digitos.length !== 14) {
-        exibirErro('Digite um CNPJ válido com 14 dígitos antes de buscar.');
+        definirErroCampo(campoCnpj, 'erro-cnpj', 'Digite os 14 números do CNPJ antes de buscar.');
+        campoCnpj.focus();
         return;
     }
     realizarBuscaCnpj(digitos);
@@ -89,107 +119,102 @@ botaoBuscarCnpj.addEventListener('click', () => {
 async function realizarBuscaCnpj(cnpj) {
     ultimoCnpjBuscado = cnpj;
     divMensagemErro.hidden = true;
-    avisoStatusCnpj.style.display = '';
-    avisoStatusCnpj.className = 'aviso-status carregando';
-    avisoStatusCnpj.textContent = '⏳ Consultando Receita Federal e bases públicas...';
-
+    exibirAvisoCnpj('Consultando a Receita Federal…', 'info');
     botaoBuscarCnpj.disabled = true;
+    botaoBuscarCnpj.setAttribute('aria-busy', 'true');
 
     try {
         const resposta = await consultarDadosCnpj(cnpj);
         const dados = resposta.dados || resposta;
+        const preencher = (id, valor) => { if (valor) el(id).value = valor; };
 
-        // Preenchimento automático dos dados fiscais e cadastrais
-        if (dados.razao_social) {
-            document.getElementById('campo-razao-social').value = dados.razao_social;
-        }
-        if (dados.nome_fantasia) {
-            document.getElementById('campo-nome-fantasia').value = dados.nome_fantasia;
-        }
-        if (dados.data_abertura) {
-            document.getElementById('campo-data-abertura').value = dados.data_abertura;
-        }
-        if (dados.porte) {
-            document.getElementById('campo-porte').value = dados.porte;
-        }
-        if (dados.regime_tributario) {
-            document.getElementById('campo-regime-tributario').value = dados.regime_tributario;
-        }
-        if (dados.nicho_atuacao) {
-            document.getElementById('campo-nicho-atuacao').value = dados.nicho_atuacao;
-        }
+        preencher('campo-razao-social', dados.razao_social);
+        preencher('campo-nome-fantasia', dados.nome_fantasia);
+        preencher('campo-data-abertura', dados.data_abertura);
+        preencher('campo-porte', dados.porte);
+        preencher('campo-regime-tributario', dados.regime_tributario);
+        preencher('campo-nicho-atuacao', dados.nicho_atuacao);
 
-        // Endereço
         const end = dados.endereco || {};
-        if (end.cep) document.getElementById('campo-cep').value = end.cep;
-        if (end.logradouro) document.getElementById('campo-logradouro').value = end.logradouro;
-        if (end.numero) document.getElementById('campo-numero').value = end.numero;
-        if (end.bairro) document.getElementById('campo-bairro').value = end.bairro;
-        if (end.cidade) document.getElementById('campo-cidade').value = end.cidade;
-        if (end.estado) document.getElementById('campo-estado').value = end.estado;
+        preencher('campo-cep', end.cep);
+        preencher('campo-logradouro', end.logradouro);
+        preencher('campo-numero', end.numero);
+        preencher('campo-bairro', end.bairro);
+        preencher('campo-cidade', end.cidade);
+        preencher('campo-estado', end.estado);
 
-        avisoStatusCnpj.className = 'aviso-status sucesso';
-        avisoStatusCnpj.textContent = `✅ Dados de "${dados.razao_social || 'Empresa'}" carregados com sucesso!`;
-
-        // Foca no campo de Pitch / Nicho para o consultor preencher o essencial
-        document.getElementById('campo-pitch').focus();
+        if (dados.razao_social) definirErroCampo(campoRazao, 'erro-razao-social', '');
+        exibirAvisoCnpj(`Dados de "${dados.razao_social || 'empresa'}" preenchidos. Confira e complete o perfil de inovação.`, 'sucesso');
+        el('campo-pitch').focus({ preventScroll: true });
     } catch (erro) {
-        avisoStatusCnpj.className = 'aviso-status';
-        avisoStatusCnpj.style.display = 'none';
-        exibirErro(`Não foi possível auto-preencher: ${erro.message}`);
+        avisoStatusCnpj.hidden = true;
+        definirErroCampo(campoCnpj, 'erro-cnpj', `Não foi possível buscar os dados: ${erro.message}. Você pode preencher manualmente.`);
     } finally {
         botaoBuscarCnpj.disabled = false;
+        botaoBuscarCnpj.removeAttribute('aria-busy');
     }
 }
 
-// Submissão do Formulário
 formulario.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     divMensagemErro.hidden = true;
+    definirErroCampo(campoCnpj, 'erro-cnpj', '');
+    definirErroCampo(campoRazao, 'erro-razao-social', '');
 
     const cnpj = campoCnpj.value.trim();
-    const razaoSocial = document.getElementById('campo-razao-social').value.trim();
+    const razaoSocial = campoRazao.value.trim();
+    let primeiroErro = null;
 
-    if (!cnpj || !razaoSocial) {
-        exibirErro('Os campos CNPJ e Razão Social são obrigatórios.');
+    if (!cnpj) {
+        definirErroCampo(campoCnpj, 'erro-cnpj', 'Informe o CNPJ.');
+        primeiroErro = campoCnpj;
+    } else if (cnpj.replace(/\D/g, '').length !== 14) {
+        definirErroCampo(campoCnpj, 'erro-cnpj', 'O CNPJ precisa ter 14 números.');
+        primeiroErro = campoCnpj;
+    }
+    if (!razaoSocial) {
+        definirErroCampo(campoRazao, 'erro-razao-social', 'Informe a razão social.');
+        primeiroErro = primeiroErro || campoRazao;
+    }
+    if (primeiroErro) {
+        primeiroErro.focus();
         return;
     }
 
-    if (cnpj.replace(/\D/g, '').length !== 14) {
-        exibirErro('Informe um CNPJ válido com 14 dígitos.');
-        return;
-    }
-
+    const valor = (id) => el(id).value.trim() || null;
     const dadosStartup = {
-        cnpj: cnpj,
+        cnpj,
         razao_social: razaoSocial,
-        nome_fantasia: document.getElementById('campo-nome-fantasia').value.trim() || null,
-        data_abertura: document.getElementById('campo-data-abertura').value || null,
-        cep: document.getElementById('campo-cep').value.trim() || null,
-        logradouro: document.getElementById('campo-logradouro').value.trim() || null,
-        numero: document.getElementById('campo-numero').value.trim() || null,
-        bairro: document.getElementById('campo-bairro').value.trim() || null,
-        cidade: document.getElementById('campo-cidade').value.trim() || null,
-        estado: document.getElementById('campo-estado').value.trim().toUpperCase() || null,
-        porte: document.getElementById('campo-porte').value.trim() || null,
-        regime_tributario: document.getElementById('campo-regime-tributario').value.trim() || null,
-        nicho_atuacao: document.getElementById('campo-nicho-atuacao').value.trim() || null,
-        pitch: document.getElementById('campo-pitch').value.trim() || null
+        nome_fantasia: valor('campo-nome-fantasia'),
+        data_abertura: el('campo-data-abertura').value || null,
+        cep: valor('campo-cep'),
+        logradouro: valor('campo-logradouro'),
+        numero: valor('campo-numero'),
+        bairro: valor('campo-bairro'),
+        cidade: valor('campo-cidade'),
+        estado: el('campo-estado').value.trim().toUpperCase() || null,
+        porte: valor('campo-porte'),
+        regime_tributario: valor('campo-regime-tributario'),
+        nicho_atuacao: valor('campo-nicho-atuacao'),
+        pitch: valor('campo-pitch')
     };
 
+    const rotulo = botaoConfirmar.querySelector('span');
     botaoConfirmar.disabled = true;
-    botaoConfirmar.textContent = 'Gravando Startup...';
+    botaoConfirmar.setAttribute('aria-busy', 'true');
+    rotulo.textContent = 'Cadastrando…';
 
     try {
         await criarNovaStartup(dadosStartup);
-        window.location.href = 'selecionar-startup.html';
+        window.location.href = destinoVoltar;
     } catch (erro) {
         const codigoErro = erro?.dados?.code || erro?.dados?.codigo;
         if (erro?.status === 403 && codigoErro === 'LIMITE_STARTUPS_ATINGIDO') {
             exibirModalLimiteStartups(erro.dados || { message: erro.message });
         }
-        exibirErro(erro.message || 'Erro ao cadastrar startup.');
+        exibirErroGeral(erro.message || 'Erro ao cadastrar a startup.');
         botaoConfirmar.disabled = false;
-        botaoConfirmar.textContent = 'Concluir Cadastro da Startup';
+        botaoConfirmar.removeAttribute('aria-busy');
+        rotulo.textContent = 'Cadastrar startup';
     }
 });

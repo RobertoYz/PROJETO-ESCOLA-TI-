@@ -6,17 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#F4F6FB">
     <title>Minutas — Anjo Nexus</title>
-    <script src="../scripts/componentes/tema-inicial.js?v=20261128"></script>
+    <script src="../scripts/componentes/tema-inicial.js?v=20261201"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261128">
-    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261128">
-    <link rel="stylesheet" href="../estilos/tokens.css?v=20261128">
-    <link rel="stylesheet" href="../estilos/base.css?v=20261128">
-    <link rel="stylesheet" href="../estilos/componentes.css?v=20261128">
-    <link rel="stylesheet" href="../estilos/layout.css?v=20261128">
-    <link rel="stylesheet" href="../estilos/mobile-adaptive.css?v=20261128">
+    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261201">
+    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/tokens.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/base.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/componentes.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/layout.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/minutas.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/mobile-adaptive.css?v=20261201">
 </head>
 
 <body>
@@ -46,45 +47,138 @@
             </header>
 
             <main id="conteudo-principal" class="pagina">
-                <div class="pagina-cabecalho">
-                    <a class="btn btn-voltar" href="inicio.html" id="btn-voltar-minutas">
-                        <i class="ph ph-arrow-left" aria-hidden="true"></i>
-                        <span>Voltar</span>
-                    </a>
-                    <div class="pagina-titulo-linha">
-                        <h1 class="pagina-titulo">Minutas</h1>
-                    </div>
-                    <p class="pagina-descricao">
-                        Acompanhe e elabore as propostas técnicas para os editais enviados ao Kanban da startup selecionada.
-                    </p>
-                </div>
+                <div id="feedbackMinutas" class="alerta" role="status" hidden></div>
 
-                <section aria-label="Lista de minutas">
-                    <div class="estado">
-                        <div class="estado-icone">
-                            <i class="ph ph-file-text" aria-hidden="true"></i>
+                <!-- ============ MODO LISTA ============ -->
+                <section id="modoLista" aria-labelledby="tituloMinutas">
+                    <div class="pagina-cabecalho">
+                        <a class="btn btn-voltar" href="inicio.html">
+                            <i class="ph ph-arrow-left" aria-hidden="true"></i>
+                            <span>Voltar ao Início</span>
+                        </a>
+                        <div class="pagina-titulo-linha">
+                            <h1 class="pagina-titulo" id="tituloMinutas">Minutas</h1>
+                            <span class="selo" id="seloCotaLista">Verificando cota…</span>
                         </div>
-                        <p class="estado-titulo">Em breve: gerencie aqui as minutas geradas</p>
-                        <p class="estado-texto">
-                            Os editais enviados ao Kanban aparecerão listados aqui com o status de cada minuta e o fluxo passo a passo de geração.
+                        <p class="pagina-descricao">
+                            Elabore com IA a proposta técnica de cada edital que está no Kanban da startup selecionada. Cada edital guarda suas versões.
                         </p>
-                        <div class="estado-acoes">
-                            <a class="btn btn-primario" href="kanban.html">
-                                <i class="ph ph-kanban" aria-hidden="true"></i>
-                                <span>Ir para o Kanban</span>
-                            </a>
-                            <a class="btn" href="busca-editais.html">
-                                <i class="ph ph-crosshair" aria-hidden="true"></i>
-                                <span>Abrir Radar de Editais</span>
-                            </a>
+                    </div>
+
+                    <div class="minutas-lista" id="listaEditaisMinuta" aria-live="polite"></div>
+                </section>
+
+                <!-- ============ MODO FLUXO (um edital) ============ -->
+                <section id="modoFluxo" aria-labelledby="tituloEditalMinuta" hidden>
+                    <div class="pagina-cabecalho">
+                        <a class="btn btn-voltar" href="minutas.html">
+                            <i class="ph ph-arrow-left" aria-hidden="true"></i>
+                            <span>Voltar para Minutas</span>
+                        </a>
+                        <div class="linha" id="selosEditalMinuta"></div>
+                        <div class="pagina-titulo-linha">
+                            <h1 class="pagina-titulo" id="tituloEditalMinuta">Carregando edital…</h1>
                         </div>
+                        <p class="texto-apoio" id="startupEditalMinuta"></p>
+                    </div>
+
+                    <ol class="etapas minutas-etapas" aria-label="Etapas da minuta">
+                        <li class="etapa etapa-concluida" id="etapa1">1. Edital</li>
+                        <li class="etapa" id="etapa2">2. Ideia do projeto</li>
+                        <li class="etapa" id="etapa3">3. Revisar e exportar</li>
+                    </ol>
+
+                    <!-- Etapa 2: ideia -->
+                    <form class="cartao minutas-etapa-cartao" id="formIdeia" novalidate hidden>
+                        <div class="cartao-cabecalho">
+                            <div>
+                                <h2 class="cartao-titulo">Descreva a ideia do projeto</h2>
+                                <p class="texto-apoio">A IA cruza a sua ideia com as regras do edital e o perfil da startup para estruturar a minuta técnica.</p>
+                            </div>
+                            <span class="selo" id="seloCotaFluxo">—</span>
+                        </div>
+
+                        <div class="campo">
+                            <label class="campo-rotulo" for="inputIdeia">
+                                <span>Ideia ou escopo do projeto</span>
+                                <span class="campo-obrigatorio" aria-hidden="true">*</span>
+                            </label>
+                            <textarea
+                                class="area-texto minutas-ideia"
+                                id="inputIdeia"
+                                required
+                                minlength="15"
+                                aria-describedby="ajudaIdeia erroIdeia"
+                                placeholder="Ex.: plataforma de IA que prevê falhas em redes 5G privadas de indústrias, com piloto em uma fábrica parceira…"
+                            ></textarea>
+                            <p class="campo-ajuda" id="ajudaIdeia">Mínimo de 15 caracteres. Quanto mais detalhes (problema, solução, público, resultados esperados), melhor a minuta. <span id="contadorIdeia" class="numerico">0</span> caracteres.</p>
+                            <p class="campo-erro" id="erroIdeia" hidden></p>
+                        </div>
+
+                        <div class="minutas-acoes">
+                            <button type="button" class="btn btn-fantasma" id="btnCancelarIdeia" hidden>Cancelar e voltar à versão atual</button>
+                            <button type="submit" class="btn btn-primario" id="btnGerarMinuta">
+                                <i class="ph ph-sparkle" aria-hidden="true"></i>
+                                <span>Gerar minuta com IA</span>
+                            </button>
+                        </div>
+                        <p class="texto-apoio minutas-status" id="statusGeracao" role="status"></p>
+                    </form>
+
+                    <!-- Etapa 3: revisão -->
+                    <div class="minutas-revisao" id="blocoRevisao" hidden>
+                        <section class="cartao minutas-etapa-cartao" aria-labelledby="tituloRevisao">
+                            <div class="cartao-cabecalho">
+                                <div>
+                                    <h2 class="cartao-titulo" id="tituloRevisao">Revise a minuta</h2>
+                                    <p class="texto-apoio" id="metaMinuta"></p>
+                                </div>
+                                <button type="button" class="btn btn-sm" id="btnNovaVersaoIa">
+                                    <i class="ph ph-sparkle" aria-hidden="true"></i>
+                                    <span>Gerar nova versão com IA</span>
+                                </button>
+                            </div>
+
+                            <div class="campo">
+                                <label class="campo-rotulo" for="txtMinuta">Texto da proposta técnica</label>
+                                <textarea class="area-texto minutas-editor" id="txtMinuta" aria-describedby="ajudaEditor erroEditor"></textarea>
+                                <p class="campo-ajuda" id="ajudaEditor">Edite à vontade. Ao salvar, uma nova versão é criada e a anterior fica no histórico.</p>
+                                <p class="campo-erro" id="erroEditor" hidden></p>
+                            </div>
+
+                            <div class="minutas-acoes">
+                                <div class="linha">
+                                    <button type="button" class="btn btn-sm" id="btnCopiarMinuta">
+                                        <i class="ph ph-copy" aria-hidden="true"></i>
+                                        <span>Copiar texto</span>
+                                    </button>
+                                    <a class="btn btn-sm" id="btnBaixarWord" target="_blank" rel="noopener">
+                                        <i class="ph ph-file-doc" aria-hidden="true"></i>
+                                        <span>Baixar Word</span>
+                                    </a>
+                                    <a class="btn btn-sm" id="btnBaixarPdf" target="_blank" rel="noopener">
+                                        <i class="ph ph-file-pdf" aria-hidden="true"></i>
+                                        <span>Baixar PDF</span>
+                                    </a>
+                                </div>
+                                <button type="button" class="btn btn-primario" id="btnSalvarMinuta" disabled>
+                                    <i class="ph ph-floppy-disk" aria-hidden="true"></i>
+                                    <span>Salvar nova versão</span>
+                                </button>
+                            </div>
+                        </section>
+
+                        <section class="secao minutas-historico" aria-labelledby="tituloHistorico">
+                            <h2 class="secao-titulo" id="tituloHistorico">Versões desta minuta</h2>
+                            <ul class="minutas-versoes" id="listaVersoes"></ul>
+                        </section>
                     </div>
                 </section>
             </main>
         </div>
     </div>
 
-    <script type="module" src="../scripts/paginas/minutas.js?v=20261128"></script>
+    <script type="module" src="../scripts/paginas/minutas.js?v=20261201"></script>
 </body>
 
 </html>

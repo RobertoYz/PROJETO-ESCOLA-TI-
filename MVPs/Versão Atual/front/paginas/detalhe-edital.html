@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#F4F6FB">
+    <title>Detalhes do Edital — Anjo Nexus</title>
+    <script src="../scripts/componentes/tema-inicial.js?v=20261201"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261201">
+    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/tokens.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/base.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/componentes.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/layout.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/paginas-internas.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/mobile-adaptive.css?v=20261201">
+</head>
+
+<body>
+    <a class="pular-conteudo" href="#conteudo-principal">Pular para o conteúdo</a>
+
+    <div class="app-shell">
+        <aside class="sidebar collapsed" id="sidebar"></aside>
+
+        <div class="main-content">
+            <header class="top-navbar">
+                <div class="header-left-slot">
+                    <button id="btnMobileMenu" class="btn-abrir-menu-mobile" type="button" aria-label="Abrir menu de navegação">
+                        <i class="ph ph-list" aria-hidden="true"></i>
+                    </button>
+                    <div class="page-brand-context">
+                        <span class="brand-symbol-mini" aria-hidden="true">
+                            <i class="ph ph-crosshair" aria-hidden="true"></i>
+                        </span>
+                        <span class="page-brand-title">Detalhe do Edital</span>
+                    </div>
+                    <button id="btnAlternarTema" class="btn btn-fantasma btn-icone" type="button" data-acao="alternar-tema" aria-label="Alternar tema">
+                        <i class="ph ph-moon" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div id="container-seletor-global"></div>
+            </header>
+
+            <main id="conteudo-principal" class="pagina">
+                <div class="pagina-cabecalho">
+                    <a class="btn btn-voltar" href="busca-editais.html?restaurar=1" id="btnVoltarRadar">
+                        <i class="ph ph-arrow-left" aria-hidden="true"></i>
+                        <span>Voltar ao Radar de Editais</span>
+                    </a>
+
+                    <div class="edital-cabecalho-meta">
+                        <span class="selo selo-primario" id="detEditalOrg">Agência</span>
+                        <span class="selo" id="detEditalStatusBadge">Aberto</span>
+                        <span class="selo selo-sucesso" id="detEditalMatchBadge">0% compatível</span>
+                    </div>
+
+                    <div class="pagina-titulo-linha">
+                        <h1 class="pagina-titulo" id="detEditalNome">Carregando edital…</h1>
+                        <div class="pagina-acoes">
+                            <button type="button" class="btn" id="btnFavoritarEdital" aria-pressed="false">
+                                <i class="ph ph-star" aria-hidden="true"></i>
+                                <span id="textoBtnFavoritarEdital">Favoritar</span>
+                            </button>
+                            <a href="#" id="btnAbrirUrlOficial" target="_blank" rel="noopener noreferrer" class="btn">
+                                <i class="ph ph-arrow-square-out" aria-hidden="true"></i>
+                                <span>Página oficial</span>
+                            </a>
+                            <button type="button" class="btn btn-primario" id="btnEnviarEditalKanban">
+                                <i class="ph ph-kanban" aria-hidden="true"></i>
+                                <span>Enviar para o Kanban</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="feedbackDetalheEdital" class="alerta" role="status" hidden></div>
+
+                <div class="pilha">
+                    <!-- Resumo / Objetivo (alinhado à esquerda, sem texto justificado e sem scroll interno) -->
+                    <section class="cartao" aria-labelledby="titulo-objetivo-edital">
+                        <div class="cartao-cabecalho">
+                            <div>
+                                <h2 class="cartao-titulo" id="titulo-objetivo-edital">Objetivo e escopo da chamada</h2>
+                                <p class="texto-apoio">Resumo estruturado extraído do edital oficial</p>
+                            </div>
+                        </div>
+                        <div id="detEditalObjetivo" class="edital-resumo-texto"></div>
+                    </section>
+
+                    <!-- Parâmetros Principais -->
+                    <section class="cartao" aria-labelledby="titulo-parametros-edital">
+                        <div class="cartao-cabecalho">
+                            <h2 class="cartao-titulo" id="titulo-parametros-edital">Parâmetros principais</h2>
+                        </div>
+                        <div class="grade-metricas-3">
+                            <div class="metrica-bloco">
+                                <span class="metrica-rotulo">Orçamento / subvenção</span>
+                                <div class="metrica-valor" id="detEditalOrcamento">--</div>
+                            </div>
+                            <div class="metrica-bloco">
+                                <span class="metrica-rotulo">Público-alvo e porte</span>
+                                <div class="metrica-valor" id="detEditalTarget">--</div>
+                            </div>
+                            <div class="metrica-bloco">
+                                <span class="metrica-rotulo">Abrangência</span>
+                                <div class="metrica-valor" id="detEditalRegion">--</div>
+                            </div>
+                            <div class="metrica-bloco">
+                                <span class="metrica-rotulo">Nicho / tema</span>
+                                <div class="metrica-valor" id="detEditalNicho">--</div>
+                            </div>
+                            <div class="metrica-bloco">
+                                <span class="metrica-rotulo">Faturamento exigido</span>
+                                <div class="metrica-valor" id="detEditalFaturamento">--</div>
+                            </div>
+                            <div class="metrica-bloco">
+                                <span class="metrica-rotulo">TRL exigido</span>
+                                <div class="metrica-valor" id="detEditalTrl">--</div>
+                            </div>
+                        </div>
+
+                        <div class="metrica-bloco" style="margin-top: var(--esp-4);">
+                            <div class="linha-entre">
+                                <span class="metrica-rotulo">Compatibilidade estimada com a startup ativa</span>
+                                <strong id="detEditalMatchVal">0%</strong>
+                            </div>
+                            <div class="edital-match-barra">
+                                <div class="edital-match-preenchimento" id="detEditalMatchBar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Elegibilidade & Cronograma lado a lado -->
+                    <div class="grade-pagina-dupla">
+                        <section class="cartao" aria-labelledby="titulo-elegibilidade-edital">
+                            <div class="cartao-cabecalho">
+                                <h2 class="cartao-titulo" id="titulo-elegibilidade-edital">Elegibilidade e parcerias</h2>
+                            </div>
+                            <div class="pilha-sm">
+                                <div class="metrica-bloco">
+                                    <span class="metrica-rotulo">Exigência de ICT</span>
+                                    <div class="metrica-valor" id="detEditalExigeIct">--</div>
+                                </div>
+                                <div class="metrica-bloco">
+                                    <span class="metrica-rotulo">Empresa concorre sozinha</span>
+                                    <div class="metrica-valor" id="detEditalEmpresaSozinha">--</div>
+                                </div>
+                                <div class="metrica-bloco">
+                                    <span class="metrica-rotulo">Parceria / consórcio</span>
+                                    <div class="metrica-valor" id="detEditalParceria">--</div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="cartao" aria-labelledby="titulo-cronograma-edital">
+                            <div class="cartao-cabecalho">
+                                <h2 class="cartao-titulo" id="titulo-cronograma-edital">Cronograma oficial</h2>
+                            </div>
+                            <div class="pilha-sm">
+                                <div class="metrica-bloco">
+                                    <span class="metrica-rotulo">Data de abertura</span>
+                                    <div class="metrica-valor" id="detEditalOpen">--</div>
+                                </div>
+                                <div class="metrica-bloco">
+                                    <span class="metrica-rotulo">Prazo final de submissão</span>
+                                    <div class="metrica-valor" id="detEditalClose">--</div>
+                                </div>
+                                <div class="metrica-bloco">
+                                    <span class="metrica-rotulo">Previsão de resultado</span>
+                                    <div class="metrica-valor" id="detEditalResult">--</div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Documentos & Análise de Pré-requisitos -->
+                    <div class="grade-pagina-dupla">
+                        <section class="cartao" aria-labelledby="titulo-documentos-edital">
+                            <div class="cartao-cabecalho">
+                                <h2 class="cartao-titulo" id="titulo-documentos-edital">Documentos exigidos pelo edital</h2>
+                            </div>
+                            <ul id="detEditalDocs" class="lista-documentos-edital"></ul>
+                        </section>
+
+                        <section class="cartao" aria-labelledby="titulo-diagnostico-edital">
+                            <div class="cartao-cabecalho">
+                                <h2 class="cartao-titulo" id="titulo-diagnostico-edital">Análise de pré-requisitos</h2>
+                            </div>
+                            <ul id="detEditalDiag" class="lista-diagnostico-edital"></ul>
+                        </section>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal pequeno de confirmação pós-envio ao Kanban -->
+    <dialog class="modal" id="dialogoConfirmacaoKanban" aria-labelledby="tituloModalKanban">
+        <div class="modal-cabecalho">
+            <div>
+                <h2 class="modal-titulo" id="tituloModalKanban">Edital enviado ao Kanban</h2>
+                <p class="texto-apoio" id="subtituloModalKanban">Oportunidade vinculada à startup selecionada</p>
+            </div>
+            <button type="button" class="btn btn-fantasma btn-icone" id="btnFecharModalKanban" aria-label="Fechar">
+                <i class="ph ph-x" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="modal-corpo">
+            <p id="mensagemModalKanban"></p>
+        </div>
+        <div class="modal-rodape">
+            <button type="button" class="btn btn-fantasma" id="btnContinuarNoEdital">Continuar no edital</button>
+            <a href="kanban.html" class="btn btn-primario">
+                <i class="ph ph-kanban" aria-hidden="true"></i>
+                <span>Abrir Kanban</span>
+            </a>
+        </div>
+    </dialog>
+
+    <script type="module" src="../scripts/paginas/detalheEdital.js?v=20261201"></script>
+</body>
+
+</html>

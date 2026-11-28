@@ -1,143 +1,128 @@
-import { abrirArquivos } from './arquivosStartup.js';
-import { requisicaoApi } from '../servicos/api.js';
+import { abrirArquivos } from './arquivosStartup.js?v=20261201';
 
-const dialogo = document.getElementById('dialogoPortal');
-const form = dialogo.querySelector('form');
-const campos = form.elements;
-const aviso = dialogo.querySelector('[role=status]');
-let selecionada;
+const CHAVE_CACHE_STARTUP_PORTAL = 'startup_portal_visualizacao_cache_v1';
 
-function abrir(startup) {
-    selecionada = startup;
-    const perfil = startup.portal_acesso;
-    campos.login.value = perfil.login || '';
-    campos.ativo.checked = perfil.ativo;
-    atualizarRotuloEstado();
-    campos.ativo.parentElement.hidden = !perfil.existe;
-    campos.password.required = !perfil.existe;
-    document.getElementById('rotuloSenhaPortal').textContent = perfil.existe ? 'Nova senha (opcional)' : 'Senha';
-    campos.salvar.textContent = perfil.existe ? 'Salvar alterações' : 'Criar acesso';
-    document.getElementById('tituloPortal').textContent = 'Acesso de ' + (startup.nome_fantasia || startup.razao_social);
-    aviso.textContent = '';
-    dialogo.showModal();
-    campos.login.focus();
+export function abrirPaginaPerfilVisualizacao(startup) {
+    if (startup) {
+        try {
+            sessionStorage.setItem(CHAVE_CACHE_STARTUP_PORTAL, JSON.stringify(startup));
+        } catch (_) {}
+        window.location.href = `perfil-visualizacao-startup.html?id=${encodeURIComponent(startup.id)}`;
+        return;
+    }
+    window.location.href = 'perfil-visualizacao-startup.html';
 }
 
-function atualizarRotuloEstado() {
-    document.getElementById('estadoPortal').textContent = campos.ativo.checked ? 'Acesso ativo' : 'Acesso pausado';
+function criarIcone(classe) {
+    const i = document.createElement('i');
+    i.className = classe;
+    i.setAttribute('aria-hidden', 'true');
+    return i;
 }
 
-campos.ativo.onchange = atualizarRotuloEstado;
-dialogo.querySelector('.fechar').onclick = () => dialogo.close();
-dialogo.addEventListener('close', () => form.reset());
-campos.gerar.onclick = () => {
-    campos.password.value = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
-    aviso.textContent = 'Senha gerada. As credenciais estão disponíveis para cópia.';
-};
-
-campos.copiar.onclick = async () => {
-    if (!campos.login.reportValidity()) return;
-    const endereco = window.Capacitor || location.protocol === 'capacitor:' || navigator.userAgent.includes('wv')
-        ? 'https://anjonexus.com.br/paginas/login.html' : new URL('login.html', location.href).href;
-    const linhas = [endereco, 'Usuário: ' + campos.login.value];
-    if (campos.password.value) linhas.push('Senha: ' + campos.password.value);
-    try {
-        await navigator.clipboard.writeText(linhas.join('\n'));
-        aviso.textContent = 'Credenciais copiadas.';
-    } catch {
-        aviso.textContent = 'O navegador bloqueou a cópia. Selecione os campos para copiar.';
-    }
-};
-
-form.onsubmit = async evento => {
-    evento.preventDefault();
-    const startup = selecionada;
-    const existe = startup.portal_acesso.existe;
-    const dados = { login: campos.login.value };
-    if (existe) dados.ativo = campos.ativo.checked;
-    if (campos.password.value) dados.password = campos.password.value;
-    campos.salvar.disabled = true;
-    try {
-        startup.portal_acesso = await requisicaoApi('/startups/' + startup.id + '/portal-acesso', {
-            method: existe ? 'PATCH' : 'POST', body: JSON.stringify(dados)
-        });
-        document.dispatchEvent(new Event('portal-atualizado'));
-        dialogo.close();
-    } catch (erro) {
-        aviso.textContent = erro.message;
-    } finally {
-        campos.salvar.disabled = false;
-    }
-};
-
+/**
+ * Rodapé do card da startup: situação do portal do cliente + menu "Opções".
+ * O botão tem 44px de altura (alvo de toque) e o menu usa as classes do design system.
+ */
 export function rodapePortal(startup, podeEditar, editarDados) {
     const rodape = document.createElement('div');
-    rodape.className = 'rodape-portal';
-    rodape.onclick = evento => evento.stopPropagation();
+    rodape.className = 'startups-card-rodape';
+
     const perfil = startup.portal_acesso;
     const estado = document.createElement('span');
-    estado.className = perfil?.ativo ? 'estado ativo' : 'estado';
-    estado.textContent = perfil?.existe ? (perfil.ativo ? '● Portal ativo' : '○ Portal pausado') : '○ Sem portal';
+    if (perfil?.existe && perfil.ativo) {
+        estado.className = 'selo selo-sucesso';
+        estado.append(criarIcone('ph-fill ph-circle'), document.createTextNode('Portal do cliente ativo'));
+    } else if (perfil?.existe) {
+        estado.className = 'selo selo-aviso';
+        estado.append(criarIcone('ph ph-pause-circle'), document.createTextNode('Portal do cliente pausado'));
+    } else {
+        estado.className = 'selo';
+        estado.append(criarIcone('ph ph-circle-dashed'), document.createTextNode('Sem portal do cliente'));
+    }
 
-    const engrenagem = document.createElement('button');
-    engrenagem.type = 'button';
-    engrenagem.textContent = '⚙';
-    engrenagem.setAttribute('aria-label', 'Opções de ' + (startup.nome_fantasia || startup.razao_social));
+    const nome = startup.nome_fantasia || startup.razao_social || 'startup';
+    const botaoOpcoes = document.createElement('button');
+    botaoOpcoes.type = 'button';
+    botaoOpcoes.className = 'btn btn-sm startups-btn-opcoes';
+    botaoOpcoes.append(criarIcone('ph ph-dots-three-outline'), Object.assign(document.createElement('span'), { textContent: 'Opções' }));
+    botaoOpcoes.setAttribute('aria-label', `Opções de ${nome}`);
+    botaoOpcoes.setAttribute('aria-haspopup', 'menu');
+
     const menu = document.createElement('div');
-    menu.className = 'menu-startup';
-    menu.id = 'menu-startup-' + startup.id;
+    menu.className = 'menu startups-menu';
+    menu.id = `menu-startup-${startup.id}`;
+    menu.setAttribute('role', 'menu');
     menu.popover = 'auto';
     const nativo = typeof menu.showPopover === 'function';
-    engrenagem.setAttribute('aria-controls', menu.id);
-    engrenagem.setAttribute('aria-expanded', 'false');
+    botaoOpcoes.setAttribute('aria-controls', menu.id);
+    botaoOpcoes.setAttribute('aria-expanded', 'false');
+
     function posicionar() {
-        const caixa = engrenagem.getBoundingClientRect();
-        menu.style.right = Math.max(8, document.documentElement.clientWidth - caixa.right) + 'px';
-        const abaixo = innerHeight - caixa.bottom >= 150;
-        menu.style.top = abaixo ? caixa.bottom + 'px' : 'auto';
-        menu.style.bottom = abaixo ? 'auto' : innerHeight - caixa.top + 'px';
+        const caixa = botaoOpcoes.getBoundingClientRect();
+        menu.style.right = `${Math.max(8, document.documentElement.clientWidth - caixa.right)}px`;
+        const abaixo = innerHeight - caixa.bottom >= 200;
+        menu.style.top = abaixo ? `${caixa.bottom + 6}px` : 'auto';
+        menu.style.bottom = abaixo ? 'auto' : `${innerHeight - caixa.top + 6}px`;
     }
+
     function fechar() {
         if (nativo) menu.hidePopover();
         else menu.hidden = true;
-        engrenagem.setAttribute('aria-expanded', 'false');
+        botaoOpcoes.setAttribute('aria-expanded', 'false');
     }
+
+    const itens = () => Array.from(menu.querySelectorAll('.menu-item:not(:disabled)'));
+
     if (nativo) {
-        engrenagem.popoverTargetElement = menu;
-        menu.addEventListener('beforetoggle', evento => {
+        botaoOpcoes.popoverTargetElement = menu;
+        menu.addEventListener('beforetoggle', (evento) => {
             const aberto = evento.newState === 'open';
-            engrenagem.setAttribute('aria-expanded', String(aberto));
+            botaoOpcoes.setAttribute('aria-expanded', String(aberto));
             if (aberto) posicionar();
+        });
+        menu.addEventListener('toggle', (evento) => {
+            if (evento.newState === 'open') itens()[0]?.focus();
         });
     } else {
         menu.hidden = true;
-        engrenagem.onclick = () => {
-            if (!menu.hidden) return fechar();
+        botaoOpcoes.addEventListener('click', () => {
+            if (!menu.hidden) { fechar(); return; }
             posicionar();
             menu.hidden = false;
-            engrenagem.setAttribute('aria-expanded', 'true');
-            menu.querySelector('button').focus();
-        };
-        menu.onfocusout = evento => {
+            botaoOpcoes.setAttribute('aria-expanded', 'true');
+            itens()[0]?.focus();
+        });
+        menu.addEventListener('focusout', (evento) => {
             if (!rodape.contains(evento.relatedTarget)) fechar();
-        };
-        menu.onkeydown = evento => {
-            if (evento.key === 'Escape') { fechar(); engrenagem.focus(); }
-        };
+        });
     }
 
-    for (const [texto, acao, permitido] of [
-        ['Editar dados e exclusão', editarDados, true],
-        ['Perfil de visualização', () => abrir(startup), podeEditar],
-        ['Arquivos anexados', () => abrirArquivos(startup), true]
+    // Navegação por setas dentro do menu
+    menu.addEventListener('keydown', (evento) => {
+        const lista = itens();
+        const atual = lista.indexOf(document.activeElement);
+        if (evento.key === 'ArrowDown') { evento.preventDefault(); lista[(atual + 1) % lista.length]?.focus(); }
+        if (evento.key === 'ArrowUp') { evento.preventDefault(); lista[(atual - 1 + lista.length) % lista.length]?.focus(); }
+        if (evento.key === 'Escape') { fechar(); botaoOpcoes.focus(); }
+    });
+
+    for (const [texto, icone, acao, permitido] of [
+        ['Editar dados', 'ph ph-pencil-simple', editarDados, true],
+        ['Perfil de visualização do cliente', 'ph ph-eye', () => abrirPaginaPerfilVisualizacao(startup), podeEditar],
+        ['Arquivos anexados', 'ph ph-paperclip', () => abrirArquivos(startup), true]
     ]) {
-        const botao = document.createElement('button');
-        botao.type = 'button';
-        botao.textContent = texto;
-        botao.disabled = !permitido;
-        botao.onclick = () => { fechar(); engrenagem.focus(); acao(); };
-        menu.append(botao);
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'menu-item';
+        item.setAttribute('role', 'menuitem');
+        item.append(criarIcone(icone), document.createTextNode(texto));
+        item.disabled = !permitido;
+        if (!permitido) item.title = 'Você não tem permissão para esta ação';
+        item.addEventListener('click', () => { fechar(); botaoOpcoes.focus(); acao(); });
+        menu.append(item);
     }
-    rodape.append(estado, engrenagem, menu);
+
+    rodape.append(estado, botaoOpcoes, menu);
     return rodape;
 }

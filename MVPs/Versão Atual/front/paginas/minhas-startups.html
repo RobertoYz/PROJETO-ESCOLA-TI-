@@ -1,903 +1,303 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Minhas Startups - Anjo Nexus</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../estilos/mobile-adaptive.css">
-    <style>
-        :root {
-            --bg-dark: #050505;
-            --sidebar-bg: #111418;
-            --navbar-bg: #0d0f12;
-            --card-bg: #1a1d21;
-            --card-hover: #23272c;
-            --text-light: #ffffff;
-            --text-muted: #a0a0a0;
-            --accent-blue: #1b36ff;
-            --accent-purple: #8b5cf6;
-            --success-color: #10b981;
-            --danger-color: #ef4444;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-        body { background-color: var(--bg-dark); color: var(--text-light); display: flex; height: 100vh; overflow: hidden; }
-
-        /* Sidebar governada por estilos/layout.css via sidebarGlobal.js */
-
-        .main-content { flex: 1; display: flex; flex-direction: column; overflow-y: auto; background-color: var(--bg-dark); }
-        .top-navbar { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 2rem; background-color: var(--navbar-bg); border-bottom: 1px solid #222; position: sticky; top: 0; z-index: 10; min-height: 68px; }
-
-        .header-left-slot {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .page-brand-context {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .brand-symbol-mini {
-            width: 30px;
-            height: 30px;
-            background-color: #0284c7;
-            border-radius: 7px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .page-brand-title {
-            font-size: 1rem;
-            font-weight: 700;
-            color: #f8fafc;
-            letter-spacing: -0.015em;
-        }
-
-        .page-brand-badge {
-            font-size: 0.72rem;
-            font-weight: 600;
-            color: #38bdf8;
-            background: rgba(56, 189, 248, 0.12);
-            padding: 3px 9px;
-            border-radius: 999px;
-        }
-
-        .theme-toggle-btn {
-            width: 36px;
-            height: 36px;
-            border-radius: 9px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            background-color: #0f1422;
-            color: #f8fafc;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
-        }
-
-        .theme-toggle-btn:hover {
-            background-color: #161d31;
-            border-color: #38bdf8;
-        }
-
-        .theme-toggle-btn svg {
-            width: 17px;
-            height: 17px;
-            fill: none;
-            stroke: currentColor;
-        }
-
-        .minhas-startups-container {
-            padding: 2rem;
-            max-width: 1040px;
-            margin: 0 auto;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-        }
-
-        .barra-busca-startups {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: var(--card-bg);
-            border: 1px solid #2a2a2a;
-            border-radius: 12px;
-            padding: 0.85rem 1.2rem;
-        }
-
-        .barra-busca-startups input {
-            flex: 1;
-            background: #111418;
-            border: 1px solid #333;
-            color: #fff;
-            padding: 10px 14px;
-            border-radius: 8px;
-            font-size: 0.95rem;
-            outline: none;
-        }
-
-        .barra-busca-startups input:focus {
-            border-color: #3b82f6;
-        }
-
-        .grid-lista-startups {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        .card-item-startup {
-            background: #14171c;
-            border: 1px solid #282c34;
-            border-radius: 12px;
-            padding: 1.25rem 1.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .card-item-startup:hover {
-            background: #1b2028;
-            border-color: #3b82f6;
-            transform: translateY(-1px);
-        }
-
-        /* Startup atualmente em uso: Highlight com borda azul e texto em verde */
-        .card-item-startup.startup-em-uso {
-            border: 2px solid #3b82f6 !important;
-            background: linear-gradient(90deg, rgba(59, 130, 246, 0.12) 0%, rgba(20, 23, 28, 0.95) 100%);
-            box-shadow: 0 0 22px rgba(59, 130, 246, 0.22);
-        }
-
-        .card-startup-esquerda {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            min-width: 0;
-        }
-
-        .card-startup-sigla {
-            width: 46px;
-            height: 46px;
-            min-width: 46px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #2563eb, #7c3aed);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 1rem;
-            color: #fff;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
-        }
-
-        .card-startup-dados {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            min-width: 0;
-        }
-
-        .card-startup-nome {
-            font-size: 1.08rem;
-            font-weight: 700;
-            color: #ffffff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .card-startup-subinfo {
-            font-size: 0.84rem;
-            color: #94a3b8;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .texto-startup-em-uso {
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: #10b981;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            margin-top: 2px;
-        }
-
-        .card-startup-direita {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-shrink: 0;
-        }
-
-        .badge-ver-informacoes {
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: #cbd5e1;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid #334155;
-            padding: 8px 14px;
-            border-radius: 8px;
-            transition: 0.2s;
-        }
-
-        .card-item-startup:hover .badge-ver-informacoes {
-            background: #2563eb;
-            border-color: #3b82f6;
-            color: #fff;
-        }
-
-        /* Visão de Detalhes / Edição na mesma página */
-        .topo-voltar-lista {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            flex-wrap: wrap;
-        }
-
-        .btn-voltar-lista {
-            background: #161a22;
-            color: #e2e8f0;
-            border: 1px solid #334155;
-            padding: 10px 18px;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            transition: 0.2s;
-        }
-
-        .btn-voltar-lista:hover {
-            background: #1e293b;
-            border-color: #3b82f6;
-            color: #fff;
-        }
-
-        .card-perfil { background: var(--card-bg); border-radius: 12px; border: 1px solid #2a2a2a; padding: 1.5rem; }
-        .card-perfil-header { border-bottom: 1px solid #2a2a2a; padding-bottom: 1rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; }
-        .card-perfil-title { font-size: 1.15rem; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 10px; }
-
-        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-        .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
-
-        .form-group { display: flex; flex-direction: column; gap: 6px; }
-        .form-label { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; }
-        .form-input, .form-textarea { background: #111418; border: 1px solid #333; border-radius: 8px; padding: 10px 14px; color: #fff; font-size: 0.95rem; outline: none; transition: 0.2s; width: 100%; }
-        .form-input:focus, .form-textarea:focus { border-color: var(--accent-blue); background: #161a20; }
-        .form-input:disabled { background: #0a0c0e; color: #777; cursor: not-allowed; border-color: #222; }
-        .form-textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
-
-        .btn-cancelar-startup {
-            background: transparent;
-            color: #cbd5e1;
-            border: 1px solid #475569;
-            padding: 12px 24px;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .btn-cancelar-startup:hover {
-            background: rgba(255, 255, 255, 0.06);
-            color: #fff;
-        }
-
-        .btn-salvar {
-            background: linear-gradient(135deg, #1b36ff, #8b5cf6);
-            color: #fff;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: 0.2s;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .btn-salvar:hover { opacity: 0.9; transform: translateY(-1px); }
-
-        .btn-sync-cnpj { background: #1e293b; color: #fff; border: 1px solid #334155; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; white-space: nowrap; }
-        .btn-sync-cnpj:hover { background: #334155; }
-
-        .alerta-feedback { padding: 12px 16px; border-radius: 8px; font-size: 0.9rem; display: none; }
-        .alerta-feedback.sucesso { display: block; background: rgba(16, 185, 129, 0.15); border: 1px solid var(--success-color); color: var(--success-color); }
-        .alerta-feedback.erro { display: block; background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger-color); color: var(--danger-color); }
-
-        .mobile-menu-trigger {
-            display: none;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid #333;
-            color: #fff;
-            font-size: 1.25rem;
-            width: 38px;
-            height: 38px;
-            border-radius: 8px;
-            cursor: pointer;
-            align-items: center;
-            justify-content: center;
-            margin-right: 8px;
-        }
-
-        /* Zona de Perigo — Exclusão de Startup (EDTAN-249) */
-        .card-zona-perigo-startup {
-            margin-top: 1.5rem;
-            background: rgba(239, 68, 68, 0.06);
-            border: 1px solid rgba(239, 68, 68, 0.35);
-            border-radius: 12px;
-            padding: 1.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1.5rem;
-            flex-wrap: wrap;
-        }
-
-        .zona-perigo-startup-info {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            max-width: 640px;
-        }
-
-        .zona-perigo-startup-titulo {
-            font-size: 1rem;
-            font-weight: 700;
-            color: #f87171;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .zona-perigo-startup-desc {
-            font-size: 0.86rem;
-            color: #94a3b8;
-            line-height: 1.5;
-        }
-
-        .btn-excluir-startup-perigo {
-            background: rgba(239, 68, 68, 0.14);
-            border: 1px solid rgba(239, 68, 68, 0.55);
-            color: #fca5a5;
-            padding: 11px 20px;
-            border-radius: 8px;
-            font-weight: 700;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            white-space: nowrap;
-        }
-
-        .btn-excluir-startup-perigo:hover {
-            background: #dc2626;
-            border-color: #ef4444;
-            color: #ffffff;
-            box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35);
-        }
-
-        .modal-excluir-startup-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(4, 6, 12, 0.85);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 10050;
-            padding: 1rem;
-        }
-
-        .modal-excluir-startup-overlay.active {
-            display: flex;
-        }
-
-        .modal-excluir-startup-card {
-            background: #12151e;
-            border: 1px solid rgba(239, 68, 68, 0.45);
-            border-radius: 16px;
-            width: 100%;
-            max-width: 500px;
-            padding: 1.75rem;
-            display: flex;
-            flex-direction: column;
-            gap: 1.1rem;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
-            color: #f8fafc;
-        }
-
-        /* RESPONSIVIDADE ESPECÍFICA MINHAS STARTUPS */
-        @media (max-width: 900px) {
-            .minhas-startups-container {
-                padding: 1rem 0.75rem 2rem 0.75rem !important;
-                gap: 1rem !important;
-                width: 100% !important;
-                max-width: 100vw !important;
-                box-sizing: border-box !important;
-            }
-
-            #secaoListaStartups > div:first-child h1 {
-                font-size: 1.35rem !important;
-            }
-
-            #secaoListaStartups > div:first-child p {
-                font-size: 0.85rem !important;
-                line-height: 1.45 !important;
-            }
-
-            .barra-busca-startups {
-                padding: 0.65rem 0.85rem !important;
-                border-radius: 10px !important;
-            }
-
-            .barra-busca-startups input {
-                font-size: 16px !important;
-                padding: 10px 12px !important;
-                width: 100% !important;
-            }
-
-            .grid-lista-startups {
-                gap: 12px !important;
-            }
-
-            .card-item-startup {
-                flex-direction: column !important;
-                align-items: stretch !important;
-                gap: 12px !important;
-                padding: 1rem !important;
-                border-radius: 12px !important;
-            }
-
-            .card-startup-esquerda {
-                display: flex !important;
-                align-items: flex-start !important;
-                gap: 12px !important;
-                width: 100% !important;
-            }
-
-            .card-startup-sigla {
-                width: 44px !important;
-                height: 44px !important;
-                min-width: 44px !important;
-                font-size: 1rem !important;
-                border-radius: 10px !important;
-                flex-shrink: 0 !important;
-                margin-top: 2px !important;
-            }
-
-            .card-startup-dados {
-                flex: 1 !important;
-                min-width: 0 !important;
-                gap: 6px !important;
-            }
-
-            .card-startup-nome {
-                font-size: 1.08rem !important;
-                white-space: normal !important;
-                word-break: break-word !important;
-                line-height: 1.35 !important;
-            }
-
-            .card-startup-subinfo {
-                display: flex !important;
-                flex-direction: column !important;
-                gap: 4px !important;
-                font-size: 0.82rem !important;
-                line-height: 1.4 !important;
-                color: #94a3b8 !important;
-            }
-
-            .card-startup-subinfo span {
-                display: block !important;
-                white-space: normal !important;
-                word-break: break-word !important;
-            }
-
-            .texto-startup-em-uso {
-                font-size: 0.82rem !important;
-                margin-top: 4px !important;
-                line-height: 1.3 !important;
-            }
-
-            .card-startup-direita {
-                width: 100% !important;
-                margin-top: 4px !important;
-                padding-top: 10px !important;
-                border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-                display: flex !important;
-                justify-content: stretch !important;
-            }
-
-            .badge-ver-informacoes {
-                width: 100% !important;
-                text-align: center !important;
-                display: block !important;
-                padding: 10px 14px !important;
-                font-size: 0.86rem !important;
-                background: rgba(37, 99, 235, 0.15) !important;
-                border: 1px solid rgba(59, 130, 246, 0.4) !important;
-                color: #93c5fd !important;
-                border-radius: 8px !important;
-                box-sizing: border-box !important;
-            }
-
-            /* Detalhes / Edição da Startup no Mobile */
-            .topo-voltar-lista {
-                flex-direction: column !important;
-                align-items: stretch !important;
-                gap: 10px !important;
-            }
-
-            .btn-voltar-lista {
-                width: 100% !important;
-                justify-content: center !important;
-                text-align: center !important;
-                padding: 12px !important;
-            }
-
-            #tituloStartupSelecionada {
-                font-size: 1.3rem !important;
-            }
-
-            #formEditarStartupMesmaPagina .form-grid,
-            #formEditarStartupMesmaPagina .form-grid-3 {
-                grid-template-columns: 1fr !important;
-                gap: 12px !important;
-            }
-
-            #formEditarStartupMesmaPagina [style*="grid-column: span 2"] {
-                grid-column: span 1 !important;
-            }
-
-            #formEditarStartupMesmaPagina div[style*="justify-content: flex-end"] {
-                flex-direction: column-reverse !important;
-                gap: 10px !important;
-            }
-
-            .btn-cancelar-startup {
-                width: 100% !important;
-                text-align: center !important;
-                justify-content: center !important;
-                padding: 12px !important;
-            }
-
-            .card-zona-perigo-startup {
-                flex-direction: column !important;
-                align-items: stretch !important;
-                gap: 1rem !important;
-                padding: 1.25rem 1rem !important;
-            }
-
-            .btn-excluir-startup-perigo {
-                width: 100% !important;
-                text-align: center !important;
-                justify-content: center !important;
-                padding: 12px !important;
-            }
-
-            .modal-excluir-startup-card {
-                width: calc(100vw - 24px) !important;
-                padding: 1.25rem !important;
-                box-sizing: border-box !important;
-            }
-        }
-    </style>
-    <link rel="stylesheet" href="../estilos/portal-startup.css">
+    <meta name="theme-color" content="#F4F6FB">
+    <title>Minhas Startups — Anjo Nexus</title>
+    <script src="../scripts/componentes/tema-inicial.js?v=20261201"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261201">
+    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/tokens.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/base.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/componentes.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/layout.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/paginas-internas.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/startups.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/mobile-adaptive.css?v=20261201">
 </head>
+
 <body>
-    <aside class="sidebar" id="sidebar"></aside>
+    <a class="pular-conteudo" href="#conteudo-principal">Pular para o conteúdo</a>
 
-    <main class="main-content">
-        <header class="top-navbar">
-            <div class="header-left-slot">
-                <button id="btnMobileMenu" class="mobile-menu-trigger" aria-label="Abrir Menu">☰</button>
-                <div class="page-brand-context">
-                    <div class="brand-symbol-mini" aria-hidden="true">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-                        </svg>
-                    </div>
-                    <span class="page-brand-title">Minhas Startups</span>
-                    <span class="page-brand-badge">Portfólio</span>
-                </div>
-                <button id="btnAlternarTema" class="theme-toggle-btn" type="button" aria-label="Alternar tema claro e escuro" title="Alternar tema">
-                    <svg id="iconeSol" style="display: none;" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                    <svg id="iconeLua" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                </button>
-            </div>
-            <div id="container-seletor-global"></div>
-        </header>
+    <div class="app-shell">
+        <aside class="sidebar collapsed" id="sidebar"></aside>
 
-        <div class="minhas-startups-container">
-            <!-- VISÃO 1: LISTA DE TODAS AS STARTUPS -->
-            <section id="secaoListaStartups" style="display: flex; flex-direction: column; gap: 1.4rem;">
-                <div>
-                    <h1 style="font-size: 1.6rem; font-weight: 700; color: #fff;">Minhas Startups</h1>
-                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 4px;">Acompanhe todas as startups cadastradas na sua consultoria. A startup destacada com borda azul está sendo utilizada atualmente. Clique em qualquer startup para visualizar e alterar suas informações.</p>
-                </div>
-
-                <div class="barra-busca-startups">
-                    <input type="text" id="campoBuscaMinhasStartups" placeholder="Buscar startup por nome fantasia, razão social ou CNPJ...">
-                </div>
-
-                <div id="alertaListaStartups" class="alerta-feedback"></div>
-
-                <div id="containerListaStartups" class="grid-lista-startups"></div>
-            </section>
-
-            <!-- VISÃO 2: INFORMAÇÕES E EDIÇÃO DA STARTUP (NA MESMA PÁGINA) -->
-            <section id="secaoDetalhesStartup" style="display: none; flex-direction: column; gap: 1.5rem;">
-                <div class="topo-voltar-lista">
-                    <button type="button" class="btn-voltar-lista" id="btnVoltarListaStartups">
-                        ← Voltar para a lista de Startups
+        <div class="main-content">
+            <header class="top-navbar">
+                <div class="header-left-slot">
+                    <button id="btnMobileMenu" class="btn-abrir-menu-mobile" type="button" aria-label="Abrir menu de navegação">
+                        <i class="ph ph-list" aria-hidden="true"></i>
                     </button>
-                    <div id="badgeStatusStartupAberta"></div>
+                    <div class="page-brand-context">
+                        <span class="brand-symbol-mini" aria-hidden="true">
+                            <i class="ph ph-buildings" aria-hidden="true"></i>
+                        </span>
+                        <span class="page-brand-title">Minhas Startups</span>
+                    </div>
+                    <button id="btnAlternarTema" class="btn btn-fantasma btn-icone" type="button" data-acao="alternar-tema" aria-label="Alternar tema">
+                        <i class="ph ph-moon" aria-hidden="true"></i>
+                    </button>
                 </div>
 
-                <div>
-                    <h1 style="font-size: 1.55rem; font-weight: 700; color: #fff;" id="tituloStartupSelecionada">Informações da Startup</h1>
-                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 4px;">Visualize e edite os dados cadastrais, localização e perfil de inovação da startup selecionada.</p>
-                </div>
+                <div id="container-seletor-global"></div>
+            </header>
 
-                <div id="alertaFeedbackEdicao" class="alerta-feedback"></div>
-
-                <form id="formEditarStartupMesmaPagina">
-                    <!-- BLOCO 1: DADOS FISCAIS -->
-                    <div class="card-perfil">
-                        <div class="card-perfil-header">
-                            <div class="card-perfil-title">
-                                🏢 Dados Cadastrais & Fiscais (Receita Federal)
-                            </div>
-                            <button type="button" class="btn-sync-cnpj" id="btnSincronizarReceita">
-                                🔄 Atualizar via Receita Federal
-                            </button>
+            <main id="conteudo-principal" class="pagina">
+                <!-- ============ LISTA ============ -->
+                <section id="secaoListaStartups" aria-labelledby="tituloListaStartups">
+                    <div class="pagina-cabecalho">
+                        <div class="pagina-titulo-linha">
+                            <h1 class="pagina-titulo" id="tituloListaStartups">Minhas Startups</h1>
+                            <a class="btn btn-primario" href="cadastrar-startup.html" id="btnNovaStartup">
+                                <i class="ph ph-plus" aria-hidden="true"></i>
+                                <span>Nova startup</span>
+                            </a>
                         </div>
-
-                        <div class="form-grid">
-                            <div class="form-group">
-                                <label class="form-label">CNPJ (Identificador Fiscal)</label>
-                                <input type="text" id="campoCnpj" class="form-input" disabled>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Razão Social</label>
-                                <input type="text" id="campoRazaoSocial" class="form-input" required>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Nome Fantasia</label>
-                                <input type="text" id="campoNomeFantasia" class="form-input">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Data de Abertura Oficial</label>
-                                <input type="date" id="campoDataAbertura" class="form-input">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Porte Empresarial (MEI, ME, EPP, Médio/Grande)</label>
-                                <input type="text" id="campoPorte" class="form-input" placeholder="Ex: ME, EPP">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Regime Tributário</label>
-                                <input type="text" id="campoRegimeTributario" class="form-input" placeholder="Ex: Simples Nacional, Lucro Presumido">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- BLOCO 2: LOCALIZAÇÃO E CONTATO -->
-                    <div class="card-perfil" style="margin-top: 1.5rem;">
-                        <div class="card-perfil-header">
-                            <div class="card-perfil-title">📍 Localização e Contato Institucional</div>
-                        </div>
-
-                        <div class="form-grid-3">
-                            <div class="form-group">
-                                <label class="form-label">CEP</label>
-                                <input type="text" id="campoCep" class="form-input" placeholder="00000-000">
-                            </div>
-                            <div class="form-group" style="grid-column: span 2;">
-                                <label class="form-label">Logradouro / Endereço</label>
-                                <input type="text" id="campoLogradouro" class="form-input">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Número</label>
-                                <input type="text" id="campoNumero" class="form-input">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Bairro</label>
-                                <input type="text" id="campoBairro" class="form-input">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Cidade / UF</label>
-                                <div style="display: flex; gap: 8px;">
-                                    <input type="text" id="campoCidade" class="form-input" placeholder="Cidade" style="flex: 3;">
-                                    <input type="text" id="campoEstado" class="form-input" placeholder="UF" maxlength="2" style="flex: 1; text-transform: uppercase;">
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">E-mail de Contato</label>
-                                <input type="email" id="campoEmail" class="form-input" placeholder="contato@empresa.com.br">
-                            </div>
-                            <div class="form-group" style="grid-column: span 2;">
-                                <label class="form-label">Telefone / WhatsApp</label>
-                                <input type="text" id="campoTelefone" class="form-input" placeholder="(00) 00000-0000">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- BLOCO 3: ATIVIDADES, NEGÓCIO E VALORES -->
-                    <div class="card-perfil" style="margin-top: 1.5rem;">
-                        <div class="card-perfil-header">
-                            <div class="card-perfil-title">🚀 Atividades, Diferenciais Tecnológicos & Valores da Startup</div>
-                        </div>
-
-                        <div class="form-group" style="margin-bottom: 1rem;">
-                            <label class="form-label">Nicho Principal de Atuação & Tecnologias-Chave</label>
-                            <input type="text" id="campoNichoAtuacao" class="form-input" placeholder="Ex: Inteligência Artificial Aplicada, Agritech, Biotecnologia, Healthtech, Fintech, IoT">
-                        </div>
-
-                        <div class="form-group" style="margin-bottom: 1rem;">
-                            <label class="form-label">Pitch Institucional, Proposta de Valor e Diferencial Competitivo</label>
-                            <textarea id="campoPitch" class="form-textarea" placeholder="Descreva o produto/serviço inovador, diferencial de mercado, modelo de negócio, missão e capacidade técnica da equipe para vencer editais de subvenção..."></textarea>
-                        </div>
-
-                        <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 1.5rem;">
-                            <button type="button" class="btn-cancelar-startup" id="btnCancelarEdicaoMesmaPagina">
-                                Cancelar
-                            </button>
-                            <button type="submit" class="btn-salvar" id="btnSalvarEdicaoMesmaPagina">
-                                💾 Salvar Alterações da Startup
-                            </button>
-                        </div>
-                    </div>
-                </form>
-
-                <!-- ZONA DE PERIGO: EXCLUSÃO DE STARTUP (EDTAN-249) -->
-                <div class="card-zona-perigo-startup" id="secaoZonaPerigoStartup" style="display: none;">
-                    <div class="zona-perigo-startup-info">
-                        <div class="zona-perigo-startup-titulo">
-                            ⚠️ Zona de Perigo
-                        </div>
-                        <p class="zona-perigo-startup-desc">
-                            Remova esta empresa da carteira da consultoria para liberar imediatamente <strong>1 vaga</strong> no seu plano. O acesso ao quadro Kanban, documentos e minutas vinculados será desativado e os dados serão expurgados definitivamente após 30 dias (LGPD).
+                        <p class="pagina-descricao">
+                            Todas as startups da sua carteira. A que está em uso aparece primeiro, com destaque.
                         </p>
                     </div>
-                    <button type="button" class="btn-excluir-startup-perigo" id="btnAbrirModalExcluirStartup">
-                        🗑️ Excluir Startup
-                    </button>
-                </div>
-            </section>
-        </div>
-    </main>
 
-    <!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO DA STARTUP -->
-    <div class="modal-excluir-startup-overlay" id="modalExcluirStartupOverlay">
-        <div class="modal-excluir-startup-card" role="dialog" aria-modal="true" aria-labelledby="tituloModalExcluirStartup">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #262930; padding-bottom: 0.9rem;">
-                <div>
-                    <div style="font-size: 1.18rem; font-weight: 700; color: #f87171;" id="tituloModalExcluirStartup">
-                        ⚠️ Excluir Startup da Carteira
+                    <div class="entrada-grupo startups-busca">
+                        <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" id="campoBuscaMinhasStartups" class="entrada" placeholder="Buscar por nome fantasia, razão social ou CNPJ…" aria-label="Buscar startups" autocomplete="off">
                     </div>
-                    <div style="font-size: 0.82rem; color: #94a3b8; margin-top: 4px;">
-                        Confirmação de remoção e liberação de vaga no plano
+
+                    <div id="alertaListaStartups" class="alerta alerta-erro" role="alert" hidden></div>
+
+                    <div id="containerListaStartups" class="startups-lista" aria-live="polite"></div>
+                </section>
+
+                <!-- ============ DETALHES / EDIÇÃO ============ -->
+                <section id="secaoDetalhesStartup" aria-labelledby="tituloStartupSelecionada" hidden>
+                    <div class="pagina-cabecalho">
+                        <button type="button" class="btn btn-voltar" id="btnVoltarListaStartups">
+                            <i class="ph ph-arrow-left" aria-hidden="true"></i>
+                            <span>Voltar para Minhas Startups</span>
+                        </button>
+                        <div id="badgeStatusStartupAberta" class="linha"></div>
+                        <div class="pagina-titulo-linha">
+                            <h1 class="pagina-titulo" id="tituloStartupSelecionada">Dados da startup</h1>
+                        </div>
+                        <p class="pagina-descricao">Dados cadastrais, localização e perfil de inovação usados no match de editais e na geração das minutas.</p>
                     </div>
-                </div>
-                <button type="button" id="btnFecharModalExcluirStartup" style="background: none; border: none; color: #94a3b8; font-size: 1.4rem; cursor: pointer;">&times;</button>
-            </div>
 
-            <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4); border-left: 4px solid #ef4444; border-radius: 10px; padding: 12px 14px; font-size: 0.86rem; line-height: 1.55; color: #fecaca;">
-                Tem certeza que deseja excluir <strong id="nomeStartupModalExcluir" style="color: #fff;">esta startup</strong>?
-                <br><br>
-                • Ela será removida da carteira (junto ao acesso ao Kanban, documentos e minutas vinculadas, com expurgo definitivo após 30 dias conforme a LGPD).<br>
-                • <strong>1 vaga será liberada imediatamente</strong> na cota do seu plano atual.
-            </div>
+                    <div id="alertaFeedbackEdicao" class="alerta" role="status" hidden></div>
 
-            <div id="feedbackModalExcluirStartup" class="alerta-feedback"></div>
+                    <form id="formEditarStartupMesmaPagina" class="formulario" novalidate>
+                        <p class="formulario-legenda">Campos marcados com <span class="campo-obrigatorio" aria-hidden="true">*</span> são obrigatórios.</p>
 
-            <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #262930; padding-top: 1rem;">
-                <button type="button" class="btn-cancelar-startup" id="btnCancelarModalExcluirStartup" style="padding: 10px 18px; font-size: 0.9rem;">
-                    Manter Startup
-                </button>
-                <button type="button" class="btn-excluir-startup-perigo" id="btnConfirmarExclusaoStartup" style="background: #dc2626; color: #fff; border-color: #ef4444;">
-                    Sim, Excluir Startup
-                </button>
-            </div>
+                        <!-- BLOCO 1: DADOS FISCAIS -->
+                        <section class="cartao" aria-labelledby="tituloBlocoFiscal">
+                            <div class="cartao-cabecalho">
+                                <h2 class="cartao-titulo" id="tituloBlocoFiscal">Dados cadastrais e fiscais</h2>
+                                <button type="button" class="btn btn-sm" id="btnSincronizarReceita">
+                                    <i class="ph ph-arrows-clockwise" aria-hidden="true"></i>
+                                    <span>Atualizar pela Receita Federal</span>
+                                </button>
+                            </div>
+
+                            <div class="grade-campos">
+                                <div class="campo">
+                                    <label class="campo-rotulo" for="campoCnpj">CNPJ</label>
+                                    <input type="text" id="campoCnpj" class="entrada numerico" disabled>
+                                    <p class="campo-ajuda">O CNPJ não pode ser alterado.</p>
+                                </div>
+                                <div class="campo">
+                                    <label class="campo-rotulo" for="campoRazaoSocial">
+                                        <span>Razão social</span>
+                                        <span class="campo-obrigatorio" aria-hidden="true">*</span>
+                                    </label>
+                                    <input type="text" id="campoRazaoSocial" class="entrada" required aria-describedby="erroRazaoSocial">
+                                    <p class="campo-erro" id="erroRazaoSocial" hidden></p>
+                                </div>
+                                <div class="campo">
+                                    <label class="campo-rotulo" for="campoNomeFantasia">
+                                        <span>Nome fantasia</span>
+                                        <span class="campo-opcional">(opcional)</span>
+                                    </label>
+                                    <input type="text" id="campoNomeFantasia" class="entrada">
+                                </div>
+                                <div class="campo">
+                                    <label class="campo-rotulo" for="campoDataAbertura">
+                                        <span>Data de abertura</span>
+                                        <span class="campo-opcional">(opcional)</span>
+                                    </label>
+                                    <input type="date" id="campoDataAbertura" class="entrada">
+                                </div>
+                                <div class="campo">
+                                    <label class="campo-rotulo" for="campoPorte">
+                                        <span>Porte</span>
+                                        <span class="campo-opcional">(opcional)</span>
+                                    </label>
+                                    <input type="text" id="campoPorte" class="entrada" placeholder="Ex.: MEI, ME, EPP">
+                                </div>
+                                <div class="campo">
+                                    <label class="campo-rotulo" for="campoRegimeTributario">
+                                        <span>Regime tributário</span>
+                                        <span class="campo-opcional">(opcional)</span>
+                                    </label>
+                                    <input type="text" id="campoRegimeTributario" class="entrada" placeholder="Ex.: Simples Nacional">
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- BLOCO 2: LOCALIZAÇÃO E CONTATO -->
+                        <section class="cartao" aria-labelledby="tituloBlocoLocal">
+                            <div class="cartao-cabecalho">
+                                <h2 class="cartao-titulo" id="tituloBlocoLocal">Localização e contato</h2>
+                            </div>
+
+                            <div class="grade-campos startups-grade-endereco">
+                                <div class="campo">
+                                    <label class="campo-rotulo" for="campoCep">CEP <span class="campo-opcional">(opcional)</span></label>
+                                    <input type="text" id="campoCep" class="entrada numerico" inputmode="numeric" placeholder="00000-000" autocomplete="postal-code">
+                                </div>
+                                <div class="campo startups-campo-duplo">
+                                    <label class="campo-rotulo" for="campoLogradouro">Endereço <span class="campo-opcional">(opcional)</span></label>
+                                    <input type="text" id="campoLogradouro" class="entrada" autocomplete="address-line1">
+                                </div>
+                                <div class="campo">
+                                    <label class="campo-rotulo" for="campoNumero">Número <span class="campo-opcional">(opcional)</span></label>
+                                    <input type="text" id="campoNumero" class="entrada">
+                                </div>
+                                <div class="campo">
+                                    <label class="campo-rotulo" for="campoBairro">Bairro <span class="campo-opcional">(opcional)</span></label>
+                                    <input type="text" id="campoBairro" class="entrada">
+                                </div>
+                                <div class="campo">
+                                    <label class="campo-rotulo" for="campoCidade">Cidade <span class="campo-opcional">(opcional)</span></label>
+                                    <input type="text" id="campoCidade" class="entrada" autocomplete="address-level2">
+                                </div>
+                                <div class="campo">
+                                    <label class="campo-rotulo" for="campoEstado">UF <span class="campo-opcional">(opcional)</span></label>
+                                    <input type="text" id="campoEstado" class="entrada startups-uf" maxlength="2" placeholder="SP" autocomplete="address-level1">
+                                </div>
+                                <div class="campo">
+                                    <label class="campo-rotulo" for="campoEmail">E-mail de contato <span class="campo-opcional">(opcional)</span></label>
+                                    <input type="email" id="campoEmail" class="entrada" placeholder="contato@empresa.com.br" autocomplete="email" spellcheck="false" aria-describedby="erroEmail">
+                                    <p class="campo-erro" id="erroEmail" hidden></p>
+                                </div>
+                                <div class="campo startups-campo-duplo">
+                                    <label class="campo-rotulo" for="campoTelefone">Telefone / WhatsApp <span class="campo-opcional">(opcional)</span></label>
+                                    <input type="tel" id="campoTelefone" class="entrada" placeholder="(00) 00000-0000" autocomplete="tel">
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- BLOCO 3: ATIVIDADES E PITCH -->
+                        <section class="cartao" aria-labelledby="tituloBlocoNegocio">
+                            <div class="cartao-cabecalho">
+                                <div>
+                                    <h2 class="cartao-titulo" id="tituloBlocoNegocio">Atuação e diferenciais</h2>
+                                    <p class="texto-apoio">Esses textos alimentam o cálculo de compatibilidade e a IA das minutas.</p>
+                                </div>
+                            </div>
+
+                            <div class="formulario">
+                                <div class="campo">
+                                    <label class="campo-rotulo" for="campoNichoAtuacao">Nicho principal e tecnologias-chave <span class="campo-opcional">(opcional)</span></label>
+                                    <input type="text" id="campoNichoAtuacao" class="entrada" placeholder="Ex.: Inteligência artificial aplicada, Agritech, IoT">
+                                </div>
+                                <div class="campo">
+                                    <label class="campo-rotulo" for="campoPitch">Pitch, proposta de valor e diferencial <span class="campo-opcional">(opcional)</span></label>
+                                    <textarea id="campoPitch" class="area-texto startups-pitch" placeholder="Descreva o produto ou serviço, o diferencial de mercado, o modelo de negócio e a capacidade técnica da equipe…"></textarea>
+                                </div>
+                            </div>
+                        </section>
+
+                        <div class="acoes-formulario-rodape startups-acoes-form">
+                            <button type="button" class="btn btn-fantasma" id="btnCancelarEdicaoMesmaPagina">Descartar alterações</button>
+                            <button type="submit" class="btn btn-primario" id="btnSalvarEdicaoMesmaPagina">
+                                <i class="ph ph-floppy-disk" aria-hidden="true"></i>
+                                <span>Salvar alterações</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- ZONA DE PERIGO -->
+                    <section class="cartao cartao-zona-perigo startups-zona-perigo" id="secaoZonaPerigoStartup" aria-labelledby="tituloZonaPerigoStartup" hidden>
+                        <div class="cartao-cabecalho">
+                            <div>
+                                <h2 class="cartao-titulo" id="tituloZonaPerigoStartup">
+                                    <i class="ph-fill ph-warning" aria-hidden="true"></i>
+                                    <span>Zona de Perigo</span>
+                                </h2>
+                                <p class="texto-apoio">
+                                    Remove a startup da carteira e libera 1 vaga no plano na hora. O Kanban, os documentos e as minutas dela deixam de ficar acessíveis e são apagados definitivamente após 30 dias (LGPD).
+                                </p>
+                            </div>
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-perigo" id="btnAbrirModalExcluirStartup">
+                                <i class="ph ph-trash" aria-hidden="true"></i>
+                                <span>Excluir startup</span>
+                            </button>
+                        </div>
+                    </section>
+                </section>
+            </main>
         </div>
     </div>
 
-    <script type="module" src="../scripts/paginas/minhasStartups.js"></script>
-
-    <!-- Script de Alternância de Tema (Claro / Escuro) -->
-    <script>
-        (function () {
-            const btnTema = document.getElementById('btnAlternarTema');
-            const iconeSol = document.getElementById('iconeSol');
-            const iconeLua = document.getElementById('iconeLua');
-
-            function aplicarTema(escuro) {
-                if (escuro) {
-                    document.body.classList.add('dark-mode');
-                    if (iconeSol) iconeSol.style.display = 'block';
-                    if (iconeLua) iconeLua.style.display = 'none';
-                    localStorage.setItem('tema_preferido', 'dark');
-                } else {
-                    document.body.classList.remove('dark-mode');
-                    if (iconeSol) iconeSol.style.display = 'none';
-                    if (iconeLua) iconeLua.style.display = 'block';
-                    localStorage.setItem('tema_preferido', 'light');
-                }
-            }
-
-            const temaSalvo = localStorage.getItem('tema_preferido');
-            if (temaSalvo === 'light') {
-                aplicarTema(false);
-            } else {
-                aplicarTema(true);
-            }
-
-            if (btnTema) {
-                btnTema.addEventListener('click', () => {
-                    aplicarTema(!document.body.classList.contains('dark-mode'));
-                });
-            }
-        })();
-    </script>
-    <dialog id="dialogoArquivos" class="dialogo-portal" aria-labelledby="tituloArquivos">
-        <form method="dialog">
-            <header><h2 id="tituloArquivos">Arquivos anexados</h2><button class="fechar" aria-label="Fechar">×</button></header>
-            <strong id="resumoArquivos"></strong>
-            <div id="avisoArquivos" role="status"></div>
-            <ul id="listaArquivos"></ul>
-        </form>
-    </dialog>
-    <dialog id="dialogoPortal" class="dialogo-portal" aria-labelledby="tituloPortal" role="dialog" aria-modal="true">
-        <form>
-            <header>
-                <h2 id="tituloPortal">Acesso ao portal</h2>
-                <button class="fechar" type="button" aria-label="Fechar">×</button>
-            </header>
-            <label class="estado-acesso"><input name="ativo" type="checkbox" role="switch"> <span id="estadoPortal">Acesso ativo</span></label>
-            <label>Login (usuário)<input name="login" required minlength="3" maxlength="60" pattern="[A-Za-z0-9._\-]{3,60}" autocomplete="off" aria-describedby="dicaPortal"></label>
-            <small id="dicaPortal">Sem espaços e sem @ (não diferencia maiúsculas de minúsculas).</small>
-            <label><span id="rotuloSenhaPortal">Senha</span><input name="password" type="password" minlength="8" autocomplete="new-password"></label>
-            <div class="acoes-credenciais">
-                <button name="gerar" type="button">Gerar senha segura</button>
-                <button name="copiar" type="button">Copiar credenciais</button>
+    <!-- Confirmação de exclusão -->
+    <dialog class="modal" id="modalExcluirStartup" aria-labelledby="tituloModalExcluirStartup">
+        <div class="modal-cabecalho">
+            <div>
+                <h2 class="modal-titulo" id="tituloModalExcluirStartup">Excluir startup?</h2>
+                <p class="texto-apoio">Esta ação libera 1 vaga no seu plano.</p>
             </div>
-            <div role="status" aria-live="polite"></div>
-            <button name="salvar" type="submit">Criar acesso</button>
-        </form>
+            <button type="button" class="btn btn-fantasma btn-icone" id="btnFecharModalExcluirStartup" aria-label="Fechar">
+                <i class="ph ph-x" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="modal-corpo pilha">
+            <div class="alerta alerta-erro">
+                <i class="ph-fill ph-warning-circle" aria-hidden="true"></i>
+                <div>
+                    <p><strong id="nomeStartupModalExcluir">Esta startup</strong> será removida da carteira, junto com o acesso ao Kanban, aos documentos e às minutas.</p>
+                    <p>Os dados são apagados definitivamente após 30 dias, conforme a LGPD.</p>
+                </div>
+            </div>
+            <div id="feedbackModalExcluirStartup" class="alerta alerta-erro" role="alert" hidden></div>
+        </div>
+        <div class="modal-rodape">
+            <button type="button" class="btn btn-fantasma" id="btnCancelarModalExcluirStartup">Manter startup</button>
+            <button type="button" class="btn btn-perigo" id="btnConfirmarExclusaoStartup">
+                <i class="ph ph-trash" aria-hidden="true"></i>
+                <span>Sim, excluir</span>
+            </button>
+        </div>
     </dialog>
-</body>
-</html>
 
+    <!-- Arquivos anexados -->
+    <dialog id="dialogoArquivos" class="modal modal-largo" aria-labelledby="tituloArquivos">
+        <div class="modal-cabecalho">
+            <div>
+                <h2 class="modal-titulo" id="tituloArquivos">Arquivos anexados</h2>
+                <p class="texto-apoio" id="resumoArquivos"></p>
+            </div>
+            <form method="dialog">
+                <button class="btn btn-fantasma btn-icone" aria-label="Fechar">
+                    <i class="ph ph-x" aria-hidden="true"></i>
+                </button>
+            </form>
+        </div>
+        <div class="modal-corpo">
+            <p id="avisoArquivos" role="status" class="texto-apoio"></p>
+            <ul id="listaArquivos" class="startups-arquivos"></ul>
+        </div>
+        <div class="modal-rodape">
+            <form method="dialog"><button class="btn">Fechar</button></form>
+        </div>
+    </dialog>
+
+    <script type="module" src="../scripts/paginas/minhasStartups.js?v=20261201"></script>
+</body>
+
+</html>

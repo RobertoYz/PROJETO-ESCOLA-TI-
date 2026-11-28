@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#F4F6FB">
+    <title>Permissões do Usuário — Anjo Nexus</title>
+    <script src="../scripts/componentes/tema-inicial.js?v=20261201"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261201">
+    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/tokens.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/base.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/componentes.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/layout.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/paginas-internas.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/mobile-adaptive.css?v=20261201">
+</head>
+
+<body>
+    <a class="pular-conteudo" href="#conteudo-principal">Pular para o conteúdo</a>
+
+    <div class="app-shell">
+        <aside class="sidebar collapsed" id="sidebar"></aside>
+
+        <div class="main-content">
+            <header class="top-navbar">
+                <div class="header-left-slot">
+                    <button id="btnMobileMenu" class="btn-abrir-menu-mobile" type="button" aria-label="Abrir menu de navegação">
+                        <i class="ph ph-list" aria-hidden="true"></i>
+                    </button>
+                    <div class="page-brand-context">
+                        <span class="brand-symbol-mini" aria-hidden="true">
+                            <i class="ph ph-sliders-horizontal" aria-hidden="true"></i>
+                        </span>
+                        <span class="page-brand-title">Permissões do Usuário</span>
+                    </div>
+                    <button id="btnAlternarTema" class="btn btn-fantasma btn-icone" type="button" data-acao="alternar-tema" aria-label="Alternar tema">
+                        <i class="ph ph-moon" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div id="container-seletor-global"></div>
+            </header>
+
+            <main id="conteudo-principal" class="pagina">
+                <div class="pagina-cabecalho">
+                    <a class="btn btn-voltar" href="equipe.html" id="btnVoltarEquipePermissoes">
+                        <i class="ph ph-arrow-left" aria-hidden="true"></i>
+                        <span>Voltar para Equipe</span>
+                    </a>
+                    <div class="pagina-titulo-linha">
+                        <h1 class="pagina-titulo" id="tituloPermissoesUsuario">Permissões do Usuário</h1>
+                        <span class="selo selo-primario" id="seloStatusUsuarioPermissoes">Ativo</span>
+                    </div>
+                    <p class="pagina-descricao" id="subtituloPermissoesUsuario">
+                        Configure quais módulos e operações este usuário pode acessar na conta.
+                    </p>
+                </div>
+
+                <div id="feedbackPermissoesUsuario" class="alerta" role="status" hidden></div>
+
+                <section class="cartao" aria-labelledby="titulo-cartao-permissoes">
+                    <div class="cartao-cabecalho">
+                        <div class="linha">
+                            <span class="avatar" id="avatarUsuarioPermissoes" aria-hidden="true">US</span>
+                            <div>
+                                <h2 class="cartao-titulo" id="titulo-cartao-permissoes">Usuário selecionado</h2>
+                                <p class="texto-apoio" id="emailUsuarioPermissoes">usuario@empresa.com.br</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="formPermissoesUsuario" class="formulario" novalidate>
+                        <div class="campo">
+                            <span class="campo-rotulo">Perfis rápidos de permissão</span>
+                            <p class="campo-ajuda">Aplique um perfil pré-definido com um clique ou marque individualmente abaixo.</p>
+                            <div class="presets-permissoes-barra" id="containerPresetsPermissao" role="group" aria-label="Perfis rápidos de permissão"></div>
+                        </div>
+
+                        <div class="campo">
+                            <span class="campo-rotulo">Permissões operacionais por módulo</span>
+                            <div class="grade-permissoes" id="containerCheckboxesPermissoes"></div>
+                        </div>
+
+                        <div class="alerta">
+                            <i class="ph-fill ph-lock-key" aria-hidden="true"></i>
+                            <div>
+                                <strong>Isolamento financeiro:</strong> A gestão de faturamento, troca de plano e cancelamento da assinatura é exclusiva do <strong>Titular da Conta</strong> e nunca é delegável.
+                            </div>
+                        </div>
+
+                        <div class="acoes-formulario-rodape">
+                            <a href="equipe.html" class="btn btn-fantasma">Cancelar</a>
+                            <button type="submit" class="btn btn-primario" id="btnSalvarPermissoesUsuario">
+                                <i class="ph ph-floppy-disk" aria-hidden="true"></i>
+                                <span>Salvar permissões</span>
+                            </button>
+                        </div>
+                    </form>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script type="module" src="../scripts/paginas/permissoesUsuario.js?v=20261201"></script>
+</body>
+
+</html>

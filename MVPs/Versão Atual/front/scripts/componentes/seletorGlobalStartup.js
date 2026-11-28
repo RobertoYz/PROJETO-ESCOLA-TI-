@@ -16,10 +16,10 @@ import {
     removerToken,
     usuarioEhTitular,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js?v=20261128';
-import { atualizarVisibilidadeSidebarEquipe } from './sidebarGlobal.js?v=20261128';
-import { requisicaoApi } from '../servicos/api.js?v=20261128';
-import { listarStartupsDaConsultoria } from '../servicos/servicoStartups.js?v=20261128';
+} from '../servicos/servicoAutenticacao.js?v=20261201';
+import { atualizarVisibilidadeSidebarEquipe } from './sidebarGlobal.js?v=20261201';
+import { requisicaoApi } from '../servicos/api.js?v=20261201';
+import { listarStartupsDaConsultoria } from '../servicos/servicoStartups.js?v=20261201';
 import {
     verificarAlertasMatch,
     marcarAlertaComoLido,
@@ -28,8 +28,8 @@ import {
     marcarAlertaPrazoComoLido,
     marcarTodosAlertasPrazoComoLidos,
     dispararEmailAlertaPrazo
-} from '../servicos/servicoAlertas.js?v=20261128';
-import { listarEditais, calcularDiasRestantes } from '../servicos/servicoEditais.js?v=20261128';
+} from '../servicos/servicoAlertas.js?v=20261201';
+import { listarEditais, calcularDiasRestantes } from '../servicos/servicoEditais.js?v=20261201';
 
 const VERSAO_ASSETS = '20261128';
 
@@ -929,195 +929,11 @@ function aplicarAlertaProativoAssinatura(dados) {
 }
 
 export function abrirModalEditarPerfil() {
-    injetarEstilosHeaderGlobal();
-    let overlay = document.getElementById('modalEditarPerfilConsultorOverlay');
-    if (!overlay) {
-        overlay = document.createElement('div');
-        overlay.id = 'modalEditarPerfilConsultorOverlay';
-        overlay.className = 'modal-global-overlay';
-        overlay.innerHTML = `
-            <div class="modal-global-card" role="dialog" aria-modal="true" aria-labelledby="tituloModalPerfilUsuario">
-                <div class="modal-global-header">
-                    <div>
-                        <h2 class="modal-global-title" id="tituloModalPerfilUsuario">Perfil do Usuário</h2>
-                        <p class="modal-global-subtitle">Atualize seu nome, e-mail e senha de acesso.</p>
-                    </div>
-                    <button type="button" class="btn btn-fantasma btn-icone" id="btnFecharModalPerfilConsultor" aria-label="Fechar">
-                        <i class="ph ph-x" aria-hidden="true"></i>
-                    </button>
-                </div>
-
-                <form id="formEditarPerfilConsultor" class="formulario" novalidate>
-                    <div class="campo">
-                        <label class="campo-rotulo" for="inputPerfilConsultorNome">Nome do usuário <span class="campo-obrigatorio" aria-hidden="true">*</span></label>
-                        <input class="entrada" type="text" id="inputPerfilConsultorNome" placeholder="Seu nome completo…" required>
-                        <p class="campo-erro" id="erroPerfilNome"></p>
-                    </div>
-                    <div class="campo">
-                        <label class="campo-rotulo" for="inputPerfilConsultorEmail">E-mail <span class="campo-obrigatorio" aria-hidden="true">*</span></label>
-                        <input class="entrada" type="email" id="inputPerfilConsultorEmail" placeholder="usuario@empresa.com…" required>
-                        <p class="campo-erro" id="erroPerfilEmail"></p>
-                    </div>
-                    <div class="campo">
-                        <label class="campo-rotulo" for="inputPerfilConsultorSenha">Nova senha <span class="campo-opcional">(opcional)</span></label>
-                        <input class="entrada" type="password" id="inputPerfilConsultorSenha" placeholder="Deixe em branco para manter a senha atual…">
-                        <p class="campo-erro" id="erroPerfilSenha"></p>
-                    </div>
-                    <div id="feedbackPerfilConsultor" class="alerta" hidden></div>
-                    <div class="linha-entre">
-                        <button type="button" class="btn btn-fantasma" id="btnCancelarPerfilConsultor">Cancelar</button>
-                        <button type="submit" class="btn btn-primario" id="btnSalvarPerfilConsultor">Salvar alterações</button>
-                    </div>
-                </form>
-            </div>
-        `;
-        document.body.appendChild(overlay);
-
-        const fechar = () => overlay.classList.remove('active');
-        document.getElementById('btnFecharModalPerfilConsultor')?.addEventListener('click', fechar);
-        document.getElementById('btnCancelarPerfilConsultor')?.addEventListener('click', fechar);
-        overlay.addEventListener('click', (e) => { if (e.target === overlay) fechar(); });
-
-        document.getElementById('formEditarPerfilConsultor')?.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const inputNome = document.getElementById('inputPerfilConsultorNome');
-            const inputEmail = document.getElementById('inputPerfilConsultorEmail');
-            const inputSenha = document.getElementById('inputPerfilConsultorSenha');
-            const erroNome = document.getElementById('erroPerfilNome');
-            const erroEmail = document.getElementById('erroPerfilEmail');
-            const erroSenha = document.getElementById('erroPerfilSenha');
-            const feedback = document.getElementById('feedbackPerfilConsultor');
-            const btnSalvar = document.getElementById('btnSalvarPerfilConsultor');
-
-            erroNome.textContent = '';
-            erroEmail.textContent = '';
-            erroSenha.textContent = '';
-            inputNome.removeAttribute('aria-invalid');
-            inputEmail.removeAttribute('aria-invalid');
-            inputSenha.removeAttribute('aria-invalid');
-            feedback.hidden = true;
-
-            const nome = inputNome.value.trim();
-            const email = inputEmail.value.trim();
-            const senha = inputSenha.value;
-
-            let primeiroInvalido = null;
-            if (!nome) {
-                erroNome.textContent = 'Informe o nome do usuário.';
-                inputNome.setAttribute('aria-invalid', 'true');
-                primeiroInvalido ??= inputNome;
-            }
-            if (!email) {
-                erroEmail.textContent = 'Informe o e-mail de cadastro.';
-                inputEmail.setAttribute('aria-invalid', 'true');
-                primeiroInvalido ??= inputEmail;
-            }
-            if (senha && senha.length < 8) {
-                erroSenha.textContent = 'A nova senha deve ter no mínimo 8 caracteres.';
-                inputSenha.setAttribute('aria-invalid', 'true');
-                primeiroInvalido ??= inputSenha;
-            }
-            if (primeiroInvalido) {
-                primeiroInvalido.focus();
-                return;
-            }
-
-            btnSalvar.disabled = true;
-            btnSalvar.textContent = 'Salvando…';
-            try {
-                const payload = { name: nome, email };
-                if (senha) payload.password = senha;
-                await atualizarPerfilUsuario(payload);
-                const nomeHeaderEl = document.getElementById('headerUserName');
-                if (nomeHeaderEl) nomeHeaderEl.textContent = nome;
-                fechar();
-            } catch (err) {
-                feedback.className = 'alerta alerta-erro';
-                feedback.textContent = err.message || 'Erro ao atualizar perfil.';
-                feedback.hidden = false;
-            } finally {
-                btnSalvar.disabled = false;
-                btnSalvar.textContent = 'Salvar alterações';
-            }
-        });
-    }
-
-    const usuario = obterUsuarioLogado() || {};
-    const inputNome = document.getElementById('inputPerfilConsultorNome');
-    const inputEmail = document.getElementById('inputPerfilConsultorEmail');
-    const inputSenha = document.getElementById('inputPerfilConsultorSenha');
-    if (inputNome) inputNome.value = usuario.name || '';
-    if (inputEmail) inputEmail.value = usuario.email || '';
-    if (inputSenha) inputSenha.value = '';
-    overlay.classList.add('active');
+    window.location.href = 'perfil.html';
 }
 
 export async function abrirModalMinhaAssinatura() {
-    injetarEstilosHeaderGlobal();
-    let overlay = document.getElementById('modalMinhaAssinaturaOverlay');
-    if (!overlay) {
-        overlay = document.createElement('div');
-        overlay.id = 'modalMinhaAssinaturaOverlay';
-        overlay.className = 'modal-global-overlay';
-        overlay.innerHTML = `
-            <div class="modal-global-card" role="dialog" aria-modal="true" aria-labelledby="tituloModalMinhaAssinatura">
-                <div class="modal-global-header">
-                    <div>
-                        <h2 class="modal-global-title" id="tituloModalMinhaAssinatura">Minha Assinatura</h2>
-                        <p class="modal-global-subtitle">Detalhes do plano atual, vencimento e limites.</p>
-                    </div>
-                    <button type="button" class="btn btn-fantasma btn-icone" id="btnFecharModalMinhaAssinatura" aria-label="Fechar">
-                        <i class="ph ph-x" aria-hidden="true"></i>
-                    </button>
-                </div>
-
-                <div class="cartao pilha-sm">
-                    <div class="linha-entre">
-                        <strong id="assinaturaPlanoNome">Carregando…</strong>
-                        <span class="selo selo-sucesso" id="assinaturaStatusBadge">Ativa</span>
-                    </div>
-                    <div class="texto-apoio" id="assinaturaPlanoPreco">R$ --,--/mês</div>
-                    <div class="texto-discreto">Vencimento: <strong id="assinaturaDataVencimento">--/--/----</strong></div>
-                    <div class="texto-discreto">Startups: <strong id="assinaturaUsoStartups">0 / 0</strong> · Equipe: <strong id="assinaturaUsoMembros">0 / 0</strong></div>
-                </div>
-
-                <div id="feedbackMinhaAssinatura" class="alerta alerta-erro" hidden></div>
-
-                <div class="linha-entre">
-                    <button type="button" class="btn btn-fantasma" id="btnFecharRodapeAssinatura">Fechar</button>
-                    <a href="selecionar-plano.html?modo=troca" class="btn btn-primario">Escolher outro plano</a>
-                </div>
-            </div>
-        `;
-        document.body.appendChild(overlay);
-        const fechar = () => overlay.classList.remove('active');
-        document.getElementById('btnFecharModalMinhaAssinatura')?.addEventListener('click', fechar);
-        document.getElementById('btnFecharRodapeAssinatura')?.addEventListener('click', fechar);
-        overlay.addEventListener('click', (e) => { if (e.target === overlay) fechar(); });
-    }
-
-    overlay.classList.add('active');
-    try {
-        const dados = await requisicaoApi('/assinatura/atual', { method: 'GET' });
-        const plano = dados?.plano || {};
-        const uso = dados?.uso_atual || {};
-        const elNome = document.getElementById('assinaturaPlanoNome');
-        const elPreco = document.getElementById('assinaturaPlanoPreco');
-        const elVenc = document.getElementById('assinaturaDataVencimento');
-        const elSt = document.getElementById('assinaturaUsoStartups');
-        const elEq = document.getElementById('assinaturaUsoMembros');
-        if (elNome) elNome.textContent = plano.nome || 'Plano Anjo Nexus';
-        if (elPreco) elPreco.textContent = plano.preco_formatado ? `R$ ${plano.preco_formatado}/mês` : `${formatarMoedaBrl(plano.preco)}/mês`;
-        if (elVenc) elVenc.textContent = dados?.data_vencimento_formatada || formatarDataPtBr(dados?.assinatura_expira_em);
-        if (elSt) elSt.textContent = `${uso.startups_cadastradas ?? 0} / ${plano.limite_startups ?? '--'}`;
-        if (elEq) elEq.textContent = `${uso.membros_equipe ?? 1} / ${plano.limite_membros ?? '--'}`;
-    } catch (erro) {
-        const fb = document.getElementById('feedbackMinhaAssinatura');
-        if (fb) {
-            fb.textContent = erro.message || 'Não foi possível carregar os dados da assinatura.';
-            fb.hidden = false;
-        }
-    }
+    window.location.href = 'assinatura.html';
 }
 
 export async function inicializarSeletorGlobal(containerId, options = {}) {
@@ -1563,7 +1379,7 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
             fechar();
             if (editalId) {
                 if (window.selectEdital) window.selectEdital(editalId);
-                else window.location.href = `busca-editais.html?edital_id=${editalId}`;
+                else window.location.href = `detalhe-edital.html?id=${encodeURIComponent(editalId)}`;
             }
         });
 

@@ -1,4 +1,4 @@
-import { obterUsuarioLogado, usuarioEhTitular, usuarioTemPermissao, removerToken } from '../servicos/servicoAutenticacao.js?v=20261128';
+import { obterUsuarioLogado, usuarioEhTitular, usuarioTemPermissao, removerToken } from '../servicos/servicoAutenticacao.js?v=20261201';
 
 const VERSAO_ASSETS = '20261128';
 

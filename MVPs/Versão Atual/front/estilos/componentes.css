@@ -417,6 +417,7 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: var(--esp-4);
     margin-bottom: var(--esp-4);
 }
@@ -585,6 +586,13 @@
     max-width: var(--largura-conteudo);
     margin: 0 auto;
     padding: var(--esp-8) var(--esp-10) var(--esp-16);
+}
+
+/* No celular, margens laterais menores para aproveitar a largura da tela */
+@media (max-width: 640px) {
+    .pagina {
+        padding: var(--esp-5) var(--esp-4) var(--esp-12);
+    }
 }
 
 .pagina-estreita {
@@ -781,7 +789,13 @@
     font-size: var(--texto-md);
 }
 
-.alerta:empty {
+.alerta:empty,
+.alerta[hidden],
+.btn[hidden],
+.selo[hidden],
+.chip-contador[hidden],
+.campo[hidden],
+.cartao[hidden] {
     display: none;
 }
 
@@ -799,6 +813,7 @@
 .alerta-sucesso { --alerta-fundo: var(--cor-sucesso-suave); --alerta-icone: var(--cor-sucesso); --alerta-borda: var(--cor-sucesso-borda); }
 .alerta-erro    { --alerta-fundo: var(--cor-erro-suave);    --alerta-icone: var(--cor-erro);    --alerta-borda: var(--cor-erro-borda); }
 .alerta-aviso   { --alerta-fundo: var(--cor-aviso-suave);   --alerta-icone: var(--cor-aviso);   --alerta-borda: var(--cor-aviso-borda); }
+.alerta-info    { --alerta-fundo: var(--cor-info-suave);    --alerta-icone: var(--cor-info);    --alerta-borda: var(--cor-info-borda); }
 
 /* Mensagem curta em linha (ex.: sob um formulário) */
 .mensagem {
@@ -1052,4 +1067,42 @@
 
 .checklist li.ok::before {
     content: "\e184" / "Atendido: "; /* ph check-circle */
+}
+
+/* ===================== CABEÇALHO SIMPLES (sem menu lateral) ===================== */
+/* Usado em páginas fora do app principal: Nova startup (1º acesso) e Portal do cliente */
+.topo-simples {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-cabecalho);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-4);
+    min-height: 4rem;
+    padding: var(--esp-3) var(--esp-8);
+    padding-top: max(var(--esp-3), env(safe-area-inset-top));
+    border-bottom: 1px solid var(--cor-borda);
+    background: var(--cor-superficie);
+}
+
+.topo-simples .logo {
+    font-size: var(--texto-lg);
+}
+
+.topo-simples-usuario {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-2);
+}
+
+@media (max-width: 640px) {
+    .topo-simples {
+        padding-left: var(--esp-4);
+        padding-right: var(--esp-4);
+    }
+
+    .topo-simples-usuario {
+        display: none;
+    }
 }

@@ -1,5 +1,5 @@
-import { solicitarRecuperacaoSenha } from '../servicos/servicoAutenticacao.js?v=20261128';
-import { inicializarTema } from '../componentes/tema.js?v=20261128';
+import { solicitarRecuperacaoSenha } from '../servicos/servicoAutenticacao.js?v=20261201';
+import { inicializarTema } from '../componentes/tema.js?v=20261201';
 
 inicializarTema();
 

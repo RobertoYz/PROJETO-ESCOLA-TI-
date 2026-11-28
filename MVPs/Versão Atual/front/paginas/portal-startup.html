@@ -1,21 +1,70 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Acompanhamento | Anjo Nexus</title>
-    <link rel="stylesheet" href="../estilos/portal-startup.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#F4F6FB">
+    <title>Acompanhamento — Anjo Nexus</title>
+    <script src="../scripts/componentes/tema-inicial.js?v=20261201"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261201">
+    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/tokens.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/base.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/componentes.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/paginas-internas.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/portal-startup.css?v=20261201">
 </head>
-<body class="pagina-portal">
-    <main>
-        <header><div><span class="marca">Anjo Nexus</span><h1 id="nome">Acompanhamento</h1><p id="agencia"></p></div>
-            <div class="acoes"><span class="etapa">Modo visualização</span><button id="sair">Sair</button></div>
-        </header>
-        <section id="resumo" aria-label="Resumo dos processos"></section>
-        <h2>Meus processos</h2>
-        <p id="mensagem" role="status">Carregando processos…</p>
-        <section id="processos" aria-label="Processos do Kanban"></section>
+
+<body>
+    <a class="pular-conteudo" href="#conteudo-principal">Pular para o conteúdo</a>
+
+    <header class="topo-simples">
+        <span class="logo">
+            <img class="logo-claro" src="../imagens/logo-marca.png" alt="" width="55" height="32">
+            <img class="logo-escuro" src="../imagens/logo-marca-escuro.png" alt="" width="55" height="32">
+            <span>Anjo Nexus</span>
+        </span>
+        <div class="linha">
+            <span class="selo topo-simples-usuario">
+                <i class="ph ph-eye" aria-hidden="true"></i>
+                <span>Modo visualização</span>
+            </span>
+            <button id="btnAlternarTema" class="btn btn-fantasma btn-icone" type="button" data-acao="alternar-tema" aria-label="Alternar tema">
+                <i class="ph ph-moon" aria-hidden="true"></i>
+            </button>
+            <button type="button" id="sair" class="btn btn-sm">
+                <i class="ph ph-sign-out" aria-hidden="true"></i>
+                <span>Sair</span>
+            </button>
+        </div>
+    </header>
+
+    <main id="conteudo-principal" class="pagina">
+        <div class="pagina-cabecalho">
+            <div class="pagina-titulo-linha">
+                <h1 class="pagina-titulo" id="nome">Acompanhamento</h1>
+            </div>
+            <p class="pagina-descricao" id="agencia">Carregando…</p>
+        </div>
+
+        <div id="mensagemErro" class="alerta alerta-erro" role="alert" hidden></div>
+
+        <section class="secao" aria-labelledby="tituloResumo">
+            <h2 class="secao-titulo" id="tituloResumo">Resumo</h2>
+            <div class="portal-resumo" id="resumo"></div>
+        </section>
+
+        <section class="secao" aria-labelledby="tituloProcessos">
+            <h2 class="secao-titulo" id="tituloProcessos">Meus processos</h2>
+            <div class="portal-processos" id="processos" aria-live="polite" aria-busy="true"></div>
+        </section>
     </main>
-    <script type="module" src="../scripts/paginas/portal-startup.js"></script>
+
+    <script type="module" src="../scripts/paginas/portal-startup.js?v=20261201"></script>
 </body>
+
 </html>

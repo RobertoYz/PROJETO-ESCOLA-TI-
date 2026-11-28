@@ -1,0 +1,174 @@
+/* ==========================================================================
+   AnjoNexus — Minutas (lista por edital e fluxo de geração em etapas)
+   Requer: tokens.css, base.css, componentes.css, layout.css
+   Zero :root duplicado, zero !important, zero hex avulso.
+   ========================================================================== */
+
+#feedbackMinutas {
+    margin-bottom: var(--esp-5);
+}
+
+/* ------------------------------- Lista ---------------------------------- */
+.minutas-lista {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-4);
+}
+
+.minutas-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-3);
+    padding: var(--esp-5) var(--esp-6);
+    transition: border-color var(--duracao-rapida) var(--curva-padrao),
+                box-shadow var(--duracao-media) var(--curva-padrao);
+}
+
+.minutas-card:hover,
+.minutas-card:focus-within {
+    border-color: var(--cor-primaria-suave-borda);
+    box-shadow: var(--sombra-camada);
+}
+
+.minutas-card-selos {
+    gap: var(--esp-2);
+}
+
+.minutas-card-titulo {
+    font-size: var(--texto-lg);
+    font-weight: var(--peso-forte);
+    line-height: var(--altura-linha-titulo);
+}
+
+.minutas-card-link {
+    color: var(--cor-texto);
+    text-decoration: none;
+}
+
+.minutas-card-link:hover {
+    color: var(--cor-primaria-texto);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.minutas-card-rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-4);
+    flex-wrap: wrap;
+    padding-top: var(--esp-3);
+    border-top: 1px solid var(--cor-borda);
+}
+
+/* ------------------------------- Fluxo ---------------------------------- */
+.minutas-etapas {
+    margin-bottom: var(--esp-6);
+}
+
+.minutas-etapa-cartao {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-5);
+}
+
+.minutas-etapa-cartao .cartao-cabecalho {
+    margin-bottom: 0;
+    flex-wrap: wrap;
+}
+
+.minutas-ideia {
+    min-height: 11rem;
+    resize: vertical;
+}
+
+.minutas-editor {
+    min-height: 28rem;
+    font-size: var(--texto-md);
+    line-height: var(--altura-linha-corpo);
+    resize: vertical;
+}
+
+.minutas-acoes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-3);
+    flex-wrap: wrap;
+}
+
+.minutas-acoes > .btn-primario:only-child,
+.minutas-acoes > .btn-primario:last-child {
+    margin-left: auto;
+}
+
+.minutas-acoes [hidden] {
+    display: none;
+}
+
+.minutas-status:empty {
+    display: none;
+}
+
+.minutas-revisao {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-8);
+}
+
+.minutas-revisao[hidden] {
+    display: none;
+}
+
+/* ------------------------------ Versões --------------------------------- */
+.minutas-versoes {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-lg);
+    background: var(--cor-superficie);
+    overflow: hidden;
+}
+
+.minutas-versao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-4);
+    padding: var(--esp-4) var(--esp-5);
+}
+
+.minutas-versao + .minutas-versao {
+    border-top: 1px solid var(--cor-borda);
+}
+
+.minutas-versao-atual {
+    background: var(--cor-primaria-suave);
+}
+
+.minutas-versao-textos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-1);
+    min-width: 0;
+}
+
+/* ---------------------------- Responsivo -------------------------------- */
+@media (max-width: 768px) {
+    .minutas-card {
+        padding: var(--esp-4);
+    }
+
+    .minutas-card-rodape .btn,
+    .minutas-acoes .btn {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+
+    .minutas-editor {
+        min-height: 22rem;
+    }
+}

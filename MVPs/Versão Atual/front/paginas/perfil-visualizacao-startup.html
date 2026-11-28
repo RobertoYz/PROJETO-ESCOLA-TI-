@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#F4F6FB">
+    <title>Perfil de Visualização da Startup — Anjo Nexus</title>
+    <script src="../scripts/componentes/tema-inicial.js?v=20261201"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261201">
+    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/tokens.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/base.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/componentes.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/layout.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/paginas-internas.css?v=20261201">
+    <link rel="stylesheet" href="../estilos/mobile-adaptive.css?v=20261201">
+</head>
+
+<body>
+    <a class="pular-conteudo" href="#conteudo-principal">Pular para o conteúdo</a>
+
+    <div class="app-shell">
+        <aside class="sidebar collapsed" id="sidebar"></aside>
+
+        <div class="main-content">
+            <header class="top-navbar">
+                <div class="header-left-slot">
+                    <button id="btnMobileMenu" class="btn-abrir-menu-mobile" type="button" aria-label="Abrir menu de navegação">
+                        <i class="ph ph-list" aria-hidden="true"></i>
+                    </button>
+                    <div class="page-brand-context">
+                        <span class="brand-symbol-mini" aria-hidden="true">
+                            <i class="ph ph-eye" aria-hidden="true"></i>
+                        </span>
+                        <span class="page-brand-title">Perfil de Visualização</span>
+                    </div>
+                    <button id="btnAlternarTema" class="btn btn-fantasma btn-icone" type="button" data-acao="alternar-tema" aria-label="Alternar tema">
+                        <i class="ph ph-moon" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div id="container-seletor-global"></div>
+            </header>
+
+            <main id="conteudo-principal" class="pagina pagina-estreita">
+                <div class="pagina-cabecalho">
+                    <a class="btn btn-voltar" href="minhas-startups.html" id="btnVoltarMinhasStartups">
+                        <i class="ph ph-arrow-left" aria-hidden="true"></i>
+                        <span>Voltar para Minhas Startups</span>
+                    </a>
+                    <div class="pagina-titulo-linha">
+                        <h1 class="pagina-titulo" id="tituloPortalStartup">Perfil de Visualização da Startup</h1>
+                        <span class="selo" id="seloEstadoPortalStartup">Sem portal</span>
+                    </div>
+                    <p class="pagina-descricao">
+                        Configure as credenciais de acesso do cliente ao portal somente leitura da startup para acompanhar o andamento dos editais no Kanban.
+                    </p>
+                </div>
+
+                <div id="feedbackPortalStartup" class="alerta" role="status" hidden></div>
+
+                <section class="cartao" aria-labelledby="titulo-cartao-portal">
+                    <div class="cartao-cabecalho">
+                        <div class="linha">
+                            <span class="avatar" id="avatarStartupPortal" aria-hidden="true">ST</span>
+                            <div>
+                                <h2 class="cartao-titulo" id="titulo-cartao-portal">Credenciais do Portal do Cliente</h2>
+                                <p class="texto-apoio" id="subtituloStartupPortal">Startup selecionada</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="formPortalVisualizacaoStartup" class="formulario" novalidate>
+                        <!-- Switch de status ativo/pausado (visível quando o acesso já existe) -->
+                        <div class="campo" id="grupoInterruptorAtivoPortal" hidden>
+                            <label class="interruptor" for="chkPortalAtivo">
+                                <input type="checkbox" role="switch" id="chkPortalAtivo" name="ativo" checked>
+                                <span class="campo-rotulo" id="textoEstadoInterruptorPortal">Acesso ativo para o cliente</span>
+                            </label>
+                            <p class="campo-ajuda">Desative temporariamente para pausar o login do cliente sem apagar o usuário configurado.</p>
+                        </div>
+
+                        <div class="campo">
+                            <label class="campo-rotulo" for="inputLoginPortal">
+                                <span>Login do cliente (usuário)</span>
+                                <span class="campo-obrigatorio" aria-hidden="true">*</span>
+                            </label>
+                            <input
+                                class="entrada"
+                                type="text"
+                                id="inputLoginPortal"
+                                name="login"
+                                minlength="3"
+                                maxlength="60"
+                                autocomplete="off"
+                                spellcheck="false"
+                                placeholder="Ex.: startup.inovacao…"
+                                required
+                                aria-describedby="dicaLoginPortal erroLoginPortal"
+                            >
+                            <p class="campo-ajuda" id="dicaLoginPortal">De 3 a 60 caracteres: letras, números, ponto (.), traço (-) ou sublinhado (_), sem espaços e sem @.</p>
+                            <p class="campo-erro" id="erroLoginPortal"></p>
+                        </div>
+
+                        <div class="campo">
+                            <label class="campo-rotulo" for="inputSenhaPortal">
+                                <span id="rotuloSenhaPortal">Senha de acesso</span>
+                                <span class="campo-obrigatorio" id="indicadorSenhaObrigatoriaPortal" aria-hidden="true">*</span>
+                                <span class="campo-opcional" id="indicadorSenhaOpcionalPortal" hidden>(opcional)</span>
+                            </label>
+                            <div class="entrada-grupo">
+                                <input
+                                    class="entrada"
+                                    type="password"
+                                    id="inputSenhaPortal"
+                                    name="password"
+                                    minlength="8"
+                                    autocomplete="new-password"
+                                    placeholder="Mínimo de 8 caracteres…"
+                                    aria-describedby="ajudaSenhaPortal erroSenhaPortal"
+                                >
+                                <button
+                                    class="btn btn-fantasma btn-icone entrada-acao"
+                                    type="button"
+                                    id="btnAlternarVisibilidadeSenhaPortal"
+                                    aria-label="Mostrar senha"
+                                    aria-pressed="false"
+                                >
+                                    <i class="ph ph-eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <p class="campo-ajuda" id="ajudaSenhaPortal">Gere uma senha segura abaixo ou defina manualmente (mínimo de 8 caracteres).</p>
+                            <p class="campo-erro" id="erroSenhaPortal"></p>
+                        </div>
+
+                        <div class="linha" style="flex-wrap: wrap;">
+                            <button type="button" class="btn btn-secundario" id="btnGerarSenhaPortal">
+                                <i class="ph ph-key" aria-hidden="true"></i>
+                                <span>Gerar senha segura</span>
+                            </button>
+                            <button type="button" class="btn" id="btnCopiarCredenciaisPortal">
+                                <i class="ph ph-copy" aria-hidden="true"></i>
+                                <span>Copiar credenciais de acesso</span>
+                            </button>
+                        </div>
+
+                        <div class="alerta">
+                            <i class="ph-fill ph-info" aria-hidden="true"></i>
+                            <div>
+                                O cliente acessa pela mesma tela de login informando o <strong>usuário</strong> (sem @) e a senha configurada aqui, visualizando apenas o quadro Kanban desta startup em modo leitura.
+                            </div>
+                        </div>
+
+                        <div class="acoes-formulario-rodape">
+                            <a href="minhas-startups.html" class="btn btn-fantasma">Cancelar</a>
+                            <button type="submit" class="btn btn-primario" id="btnSalvarPortalStartup">
+                                <i class="ph ph-floppy-disk" aria-hidden="true"></i>
+                                <span id="textoBtnSalvarPortal">Criar acesso</span>
+                            </button>
+                        </div>
+                    </form>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script type="module" src="../scripts/paginas/perfilVisualizacaoStartup.js?v=20261201"></script>
+</body>
+
+</html>
