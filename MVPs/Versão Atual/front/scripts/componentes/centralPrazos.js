@@ -1,10 +1,10 @@
 /**
-2:  * Componente Central de Alertas de Prazos Críticos (EDTAN-171 / Módulo 8)
-3:  * Gerencia contadores regressivos, badges visuais e modal/gaveta de alertas
-4:  */
-5: 
-import { API_BASE_URL } from '../servicos/api.js';
-import { notificacaoMobile } from './notificacaoMobile.js';
+ * Componente Central de Alertas de Prazos Críticos (EDTAN-171 / Módulo 8)
+ * Sem emojis: utiliza exclusivamente ícones Phosphor e variáveis de tokens.css.
+ */
+
+import { API_BASE_URL } from '../servicos/api.js?v=20261128';
+import { notificacaoMobile } from './notificacaoMobile.js?v=20261128';
 
 class CentralPrazosService {
     constructor() {
@@ -15,9 +15,9 @@ class CentralPrazosService {
     async carregarAlertas() {
         try {
             const startupAtiva = JSON.parse(localStorage.getItem('startup_ativa') || 'null');
-            const headers = { 'Accept': 'application/json' };
+            const headers = { Accept: 'application/json' };
             const token = localStorage.getItem('token_autenticacao');
-            if (token) headers['Authorization'] = `Bearer ${token}`;
+            if (token) headers.Authorization = `Bearer ${token}`;
             if (startupAtiva && startupAtiva.id) headers['X-Startup-Id'] = startupAtiva.id;
 
             const res = await fetch(`${API_BASE_URL}/prazos/alertas`, { headers });
@@ -27,7 +27,6 @@ class CentralPrazosService {
             this.atualizarBadgeSino();
             return data;
         } catch (e) {
-            console.warn('[CentralPrazos] Não foi possível carregar alertas:', e.message);
             return { resumo: {}, alertas: [] };
         }
     }
@@ -41,13 +40,12 @@ class CentralPrazosService {
         const urgentes = (resumo.criticos_24h || 0) + (resumo.alerta_72h || 0);
 
         if (urgentes > 0) {
-            badge.textContent = urgentes;
+            badge.textContent = String(urgentes);
             badge.style.display = 'inline-flex';
             sino.classList.add('alerta-pulsante');
         } else if (resumo.moderados_7d > 0) {
-            badge.textContent = resumo.moderados_7d;
+            badge.textContent = String(resumo.moderados_7d);
             badge.style.display = 'inline-flex';
-            badge.style.background = '#eab308';
             sino.classList.remove('alerta-pulsante');
         } else {
             badge.style.display = 'none';
@@ -60,8 +58,7 @@ class CentralPrazosService {
         if (!container) {
             container = document.createElement('div');
             container.id = 'modalPrazosCriticos';
-            container.className = 'modal-prazos-overlay';
-            container.style.display = 'none';
+            container.className = 'modal-global-overlay';
             document.body.appendChild(container);
         }
 
@@ -71,52 +68,44 @@ class CentralPrazosService {
         let itensHtml = '';
         if (itens.length === 0) {
             itensHtml = `
-                <div style="text-align: center; padding: 2.5rem 1rem; color: #94a3b8;">
-                    <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🎉</div>
-                    <p style="font-weight: 600; color: #f1f5f9;">Nenhum prazo crítico pendente!</p>
-                    <small>Todas as oportunidades ativas estão com prazos confortáveis (> 7 dias).</small>
+                <div class="estado">
+                    <div class="estado-icone"><i class="ph ph-check-circle" aria-hidden="true"></i></div>
+                    <p class="estado-titulo">Nenhum prazo crítico pendente</p>
+                    <p class="estado-texto">Todas as oportunidades ativas estão com prazos confortáveis.</p>
                 </div>
             `;
         } else {
-            itensHtml = itens.map(item => {
+            itensHtml = itens.map((item) => {
                 const crit = item.criticidade || {};
-                let corBorda = '#3b82f6';
-                let icone = '📅';
+                let classeSelo = 'selo-primario';
+                let icone = 'ph-calendar-blank';
 
                 if (crit.status === 'critico_24h') {
-                    corBorda = '#ef4444';
-                    icone = '🔥';
-                } else if (crit.status === 'alerta_72h') {
-                    corBorda = '#f97316';
-                    icone = '⚠️';
-                } else if (crit.status === 'moderado_7dias') {
-                    corBorda = '#eab308';
-                    icone = '⏱️';
-                } else if (crit.status === 'expirado') {
-                    corBorda = '#64748b';
-                    icone = '🛑';
+                    classeSelo = 'selo-erro';
+                    icone = 'ph-warning-circle';
+                } else if (crit.status === 'alerta_72h' || crit.status === 'moderado_7dias') {
+                    classeSelo = 'selo-aviso';
+                    icone = 'ph-clock-countdown';
                 }
 
                 return `
-                    <div class="card-alerta-item" style="border-left: 4px solid ${corBorda}; background: rgba(30, 41, 59, 0.7); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px;">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
-                            <span style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: ${corBorda}; letter-spacing: 0.5px;">
-                                ${icone} ${crit.rotulo || 'Atenção ao Prazo'}
+                    <div class="cartao pilha-sm">
+                        <div class="linha-entre">
+                            <span class="selo ${classeSelo}">
+                                <i class="ph ${icone}" aria-hidden="true"></i>
+                                <span>${crit.rotulo || 'Atenção ao prazo'}</span>
                             </span>
-                            <span style="font-size: 0.75rem; color: #94a3b8; background: #0f172a; padding: 2px 6px; border-radius: 4px;">
-                                ${item.coluna_nome}
-                            </span>
+                            <span class="selo">${item.coluna_nome || ''}</span>
                         </div>
-                        <div style="font-size: 0.92rem; font-weight: 600; color: #f8fafc; line-height: 1.3;">
-                            ${item.card_titulo}
+                        <strong class="cartao-titulo">${item.card_titulo || ''}</strong>
+                        <div class="linha-entre texto-discreto">
+                            <span><i class="ph ph-buildings" aria-hidden="true"></i> ${item.startup_name || 'Startup'}</span>
+                            <span>Encerramento: <strong>${crit.data_formatada || '--'}</strong></span>
                         </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: #94a3b8;">
-                            <span>🏢 ${item.startup_name || 'Startup'}</span>
-                            <span>📅 Encerramento: <strong>${crit.data_formatada || '--'}</strong></span>
-                        </div>
-                        <div style="display: flex; justify-content: flex-end; margin-top: 4px;">
-                            <a href="kanban.html?card_id=${item.card_id}" style="color: #60a5fa; font-size: 0.8rem; text-decoration: none; font-weight: 600;">
-                                Ver no Kanban &rarr;
+                        <div class="linha" style="justify-content: flex-end;">
+                            <a class="btn btn-primario btn-sm" href="kanban.html?card_id=${item.card_id}">
+                                <span>Ver no Kanban</span>
+                                <i class="ph ph-arrow-right" aria-hidden="true"></i>
                             </a>
                         </div>
                     </div>
@@ -125,44 +114,31 @@ class CentralPrazosService {
         }
 
         container.innerHTML = `
-            <div class="modal-prazos-conteudo" style="background: #0f172a; border: 1px solid #334155; border-radius: 12px; width: 100%; max-width: 480px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); overflow: hidden; display: flex; flex-direction: column; max-height: 85vh;">
-                <div style="padding: 16px 20px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; background: #1e293b;">
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <span style="font-size: 1.3rem;">⏰</span>
-                        <div>
-                            <h3 style="margin: 0; font-size: 1.05rem; color: #f8fafc; font-weight: 700;">Alertas de Prazos Críticos</h3>
-                            <small style="color: #94a3b8; font-size: 0.75rem;">Módulo EDTAN-171 &bull; Contagem Regressiva</small>
-                        </div>
+            <div class="modal-global-card" role="dialog" aria-modal="true" aria-labelledby="tituloCentralPrazos">
+                <div class="modal-global-header">
+                    <div>
+                        <h3 class="modal-global-title" id="tituloCentralPrazos">Alertas de Prazos Críticos</h3>
+                        <p class="modal-global-subtitle">Acompanhamento de vencimentos do Kanban</p>
                     </div>
-                    <button id="btnFecharModalPrazos" style="background: transparent; border: none; color: #94a3b8; font-size: 1.5rem; cursor: pointer; line-height: 1; padding: 4px;">&times;</button>
-                </div>
-
-                <div style="padding: 12px 20px; background: rgba(15, 23, 42, 0.8); display: flex; gap: 8px; justify-content: space-around; border-bottom: 1px solid #1e293b;">
-                    <div style="text-align: center;">
-                        <div style="font-size: 1.1rem; font-weight: 700; color: #ef4444;">${resumo.criticos_24h || 0}</div>
-                        <div style="font-size: 0.7rem; color: #94a3b8;">&le; 24h</div>
-                    </div>
-                    <div style="text-align: center;">
-                        <div style="font-size: 1.1rem; font-weight: 700; color: #f97316;">${resumo.alerta_72h || 0}</div>
-                        <div style="font-size: 0.7rem; color: #94a3b8;">&le; 72h</div>
-                    </div>
-                    <div style="text-align: center;">
-                        <div style="font-size: 1.1rem; font-weight: 700; color: #eab308;">${resumo.moderados_7d || 0}</div>
-                        <div style="font-size: 0.7rem; color: #94a3b8;">&le; 7 dias</div>
-                    </div>
-                </div>
-
-                <div style="padding: 16px 20px; overflow-y: auto; flex: 1;">
-                    ${itensHtml}
-                </div>
-
-                <div style="padding: 12px 20px; border-top: 1px solid #334155; background: #1e293b; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-                    <button id="btnAtivarNotificacoesMobile" style="background: rgba(30, 41, 59, 0.9); color: #e2e8f0; border: 1px solid #475569; padding: 7px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                        📲 Notificações no Celular
+                    <button id="btnFecharModalPrazos" type="button" class="btn btn-fantasma btn-icone" aria-label="Fechar">
+                        <i class="ph ph-x" aria-hidden="true"></i>
                     </button>
-                    <button id="btnAtualizarPrazos" style="background: #3b82f6; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; cursor: pointer;">
-                        Atualizar
+                </div>
+
+                <div class="linha-entre">
+                    <span class="selo selo-erro">Até 24h: <strong>${resumo.criticos_24h || 0}</strong></span>
+                    <span class="selo selo-aviso">Até 72h: <strong>${resumo.alerta_72h || 0}</strong></span>
+                    <span class="selo">Até 7 dias: <strong>${resumo.moderados_7d || 0}</strong></span>
+                </div>
+
+                <div class="pilha">${itensHtml}</div>
+
+                <div class="linha-entre">
+                    <button id="btnAtivarNotificacoesMobile" type="button" class="btn btn-sm">
+                        <i class="ph ph-device-mobile" aria-hidden="true"></i>
+                        <span>Notificações no celular</span>
                     </button>
+                    <button id="btnAtualizarPrazos" type="button" class="btn btn-primario btn-sm">Atualizar</button>
                 </div>
             </div>
         `;
@@ -171,46 +147,39 @@ class CentralPrazosService {
             await notificacaoMobile.solicitarPermissao();
         });
 
-        // Atualiza estado do botão se permissão já concedida
         if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
             notificacaoMobile.atualizarStatusVisual(true);
         }
 
         document.getElementById('btnFecharModalPrazos')?.addEventListener('click', () => {
-            container.style.display = 'none';
+            container.classList.remove('active');
         });
 
         document.getElementById('btnAtualizarPrazos')?.addEventListener('click', async () => {
             const btn = document.getElementById('btnAtualizarPrazos');
-            if (btn) btn.textContent = 'Atualizando...';
+            if (btn) btn.textContent = 'Atualizando…';
             await this.carregarAlertas();
             this.renderizarPainelAlertas();
-            container.style.display = 'flex';
+            container.classList.add('active');
         });
 
         container.addEventListener('click', (e) => {
-            if (e.target === container) {
-                container.style.display = 'none';
-            }
+            if (e.target === container) container.classList.remove('active');
         });
     }
 
     abrirModal() {
         this.renderizarPainelAlertas();
         const container = document.getElementById('modalPrazosCriticos');
-        if (container) container.style.display = 'flex';
+        container?.classList.add('active');
     }
 
     iniciar() {
         this.carregarAlertas();
-        // Inicializa o Service Worker PWA para notificações nativas mobile
         notificacaoMobile.inicializar();
-
-        // Polling a cada 2 minutos para atualizar contagem regressiva
         if (this.intervalo) clearInterval(this.intervalo);
         this.intervalo = setInterval(() => this.carregarAlertas(), 120000);
     }
 }
 
 export const centralPrazos = new CentralPrazosService();
-

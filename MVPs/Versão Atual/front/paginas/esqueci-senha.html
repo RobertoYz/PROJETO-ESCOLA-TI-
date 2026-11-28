@@ -4,148 +4,131 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#F4F6FB">
     <title>Recuperar Senha — Anjo Nexus</title>
+    <script src="../scripts/componentes/tema-inicial.js?v=20261128"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="../estilos/login.css">
-    <link rel="stylesheet" href="../estilos/redefinir-senha.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261128">
+    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261128">
+    <link rel="stylesheet" href="../estilos/tokens.css?v=20261128">
+    <link rel="stylesheet" href="../estilos/base.css?v=20261128">
+    <link rel="stylesheet" href="../estilos/componentes.css?v=20261128">
+    <link rel="stylesheet" href="../estilos/autenticacao.css?v=20261128">
 </head>
 
 <body>
-    <div class="auth-container">
-        <!-- Botão de Alternância de Tema (Sol / Lua) -->
-        <button id="btnAlternarTema" class="theme-toggle-btn" type="button" aria-label="Alternar tema claro e escuro" title="Alternar tema">
-            <svg id="iconeSol" style="display: none;" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="5"></circle>
-                <line x1="12" y1="1" x2="12" y2="3"></line>
-                <line x1="12" y1="21" x2="12" y2="23"></line>
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                <line x1="1" y1="12" x2="3" y2="12"></line>
-                <line x1="21" y1="12" x2="23" y2="12"></line>
-                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-            </svg>
-            <svg id="iconeLua" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-            </svg>
-        </button>
+    <a class="pular-conteudo" href="#conteudo-principal">Pular para o formulário</a>
 
-        <!-- Painel Institucional -->
-        <aside class="auth-brand-panel">
-            <div class="brand-logo-panel">
-                <div class="brand-symbol" aria-hidden="true" style="display: flex; align-items: center; justify-content: center; background: none;">
-                    <img src="../imagens/icone-192.png" alt="AnjoNexus" style="width: 32px; height: 32px; border-radius: 8px; object-fit: contain;">
-                </div>
-                <div class="brand-title">Anjo Nexus</div>
+    <div class="autenticacao">
+        <!-- 1 - Painel Institucional com Logo Oficial -->
+        <aside class="autenticacao-painel-marca" aria-label="Apresentação institucional">
+            <div class="autenticacao-marca-topo">
+                <a class="logo logo-lg" href="../index.html">
+                    <img class="logo-claro" src="../imagens/logo-marca.png" alt="" width="97" height="56">
+                    <img class="logo-escuro" src="../imagens/logo-marca-escuro.png" alt="" width="97" height="56">
+                    <span>Anjo Nexus</span>
+                </a>
             </div>
 
-            <div class="brand-statement">
-                <h1 class="brand-headline">Recupere o acesso à sua conta com segurança</h1>
-                <p class="brand-paragraph">
-                    Enviaremos um link criptografado de uso único para o e-mail cadastrado
-                    na sua consultoria para que você defina uma nova senha.
+            <div class="autenticacao-marca-corpo">
+                <h1 class="autenticacao-marca-titulo">Plataforma técnica para captação de recursos e subvenção</h1>
+                <p class="autenticacao-marca-texto">
+                    Conectamos consultorias e empresas inovadoras aos editais de fomento público
+                    das principais agências brasileiras, com pipeline estruturado e geração técnica de propostas.
                 </p>
 
-                <div class="brand-metrics">
-                    <div class="metric-item">
-                        <span class="metric-title">Envio Direto</span>
-                        <span class="metric-detail">Link encaminhado apenas para endereços cadastrados na plataforma.</span>
+                <div class="autenticacao-destaques">
+                    <div class="autenticacao-destaque">
+                        <span class="autenticacao-destaque-titulo">
+                            <i class="ph ph-crosshair" aria-hidden="true"></i>
+                            Mapeamento Contínuo
+                        </span>
+                        <span class="autenticacao-destaque-texto">
+                            Rastreamento de editais de várias entidades do Brasil: FINEP, FAPESC, FAPESP, etc.
+                        </span>
                     </div>
-                    <div class="metric-item">
-                        <span class="metric-title">Expiração em 60 min</span>
-                        <span class="metric-detail">Nova solicitação invalida automaticamente links anteriores.</span>
+                    <div class="autenticacao-destaque">
+                        <span class="autenticacao-destaque-titulo">
+                            <i class="ph ph-sparkle" aria-hidden="true"></i>
+                            Ferramentas de apoio
+                        </span>
+                        <span class="autenticacao-destaque-texto">
+                            Criação de colaboradores, geração de minutas padronizada via IA, visualização para clientes, etc.
+                        </span>
                     </div>
                 </div>
             </div>
 
-            <footer class="brand-footer">
+            <footer class="autenticacao-marca-rodape">
                 Anjo Nexus &copy; 2026. Todos os direitos reservados.
             </footer>
         </aside>
 
         <!-- Painel de Recuperação de Senha -->
-        <main class="auth-form-panel">
-            <div class="form-wrapper">
-                <div class="form-header">
-                    <h2 class="form-title">Recuperar senha</h2>
-                    <p class="form-subtitle">Informe o e-mail corporativo cadastrado para receber o link de redefinição</p>
+        <main id="conteudo-principal" class="autenticacao-painel-form">
+            <div class="autenticacao-topo-acoes">
+                <button id="btnAlternarTema" type="button" class="btn btn-fantasma btn-icone" data-acao="alternar-tema" aria-label="Alternar tema">
+                    <i class="ph ph-moon" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="autenticacao-caixa">
+                <div class="autenticacao-cabecalho">
+                    <h2 class="autenticacao-titulo">Recuperar Senha</h2>
                 </div>
 
-                <!-- Elemento de feedback consumido pelo esqueciSenha.js -->
-                <div id="mensagem-feedback" class="alert-box" role="alert" aria-live="polite" hidden></div>
+                <!-- 2 - Caso A (vermelho) ou Caso B (verde) consumido pelo esqueciSenha.js -->
+                <div id="mensagem-feedback" class="alerta" role="alert" aria-live="polite" hidden></div>
 
-                <!-- Formulário integrado ao esqueciSenha.js -->
-                <form id="form-esqueci-senha" novalidate>
-                    <div class="form-group">
-                        <label for="email">E-mail corporativo</label>
-                        <input type="email" id="email" name="email" autocomplete="email"
-                            placeholder="consultor@empresa.com" required>
+                <form id="form-esqueci-senha" class="autenticacao-form" novalidate>
+                    <div class="campo">
+                        <label class="campo-rotulo" for="email">
+                            Digite seu email ou usuário: <span class="campo-obrigatorio" aria-hidden="true">*</span>
+                        </label>
+                        <input
+                            class="entrada"
+                            type="email"
+                            id="email"
+                            name="email"
+                            autocomplete="email"
+                            spellcheck="false"
+                            aria-describedby="erro-esqueci-email"
+                            placeholder="usuario@email.com ou usuario…"
+                            required
+                        >
+                        <p class="campo-erro" id="erro-esqueci-email"></p>
                     </div>
 
-                    <button type="submit" class="btn-submit" id="botao-enviar">
-                        Enviar link de recuperação
+                    <!-- 3 - Botão que se transforma em timer de 30s após envio com sucesso -->
+                    <button type="submit" class="btn btn-primario btn-lg btn-bloco" id="botao-enviar">
+                        Enviar Link Recuperação
                     </button>
                 </form>
 
-                <footer class="form-footer">
-                    <div>Lembrou sua senha? <a href="login.html">Fazer login</a></div>
-                    <div>Ainda não possui conta? <a href="cadastro.html">Cadastrar agora</a></div>
-                </footer>
+                <!-- 4 e 5 - Links para cadastro.html e login.html -->
+                <div class="autenticacao-links">
+                    <p>Ainda não possui uma conta? <a href="cadastro.html">Cadastrar agora</a></p>
+                    <p>Lembrou da senha? <a href="login.html">Voltar ao Login</a></p>
+                </div>
 
-                <!-- Banner Mobile -->
-                <div class="banner-mobile-app">
-                    <div class="banner-mobile-info">
-                        <div class="banner-mobile-title">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right: 2px;">
-                                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-                                <line x1="12" y1="18" x2="12.01" y2="18"></line>
-                            </svg>
-                            Aplicativo Mobile Android
-                        </div>
-                        <div class="banner-mobile-desc">Baixe o APK para acompanhar prazos e editais no celular</div>
+                <!-- 6 - Card que leva a página baixar-app.html -->
+                <div class="banner-app-android">
+                    <div class="banner-app-texto">
+                        <span class="banner-app-titulo">
+                            <i class="ph ph-device-mobile" aria-hidden="true"></i>
+                            App mobile Android
+                        </span>
+                        <span class="banner-app-desc">Baixe o app para acompanhar as novidades pelo celular!</span>
                     </div>
-                    <a href="baixar-app.html" class="btn-banner-download">Baixar APK</a>
+                    <a href="baixar-app.html" class="btn btn-sm">Baixar APK</a>
                 </div>
             </div>
         </main>
     </div>
 
-    <!-- Script de Alternância de Tema -->
-    <script>
-        const btnTema = document.getElementById('btnAlternarTema');
-        const iconeSol = document.getElementById('iconeSol');
-        const iconeLua = document.getElementById('iconeLua');
-
-        function aplicarTema(escuro) {
-            if (escuro) {
-                document.body.classList.add('dark-mode');
-                iconeSol.style.display = 'block';
-                iconeLua.style.display = 'none';
-                localStorage.setItem('tema_preferido', 'dark');
-            } else {
-                document.body.classList.remove('dark-mode');
-                iconeSol.style.display = 'none';
-                iconeLua.style.display = 'block';
-                localStorage.setItem('tema_preferido', 'light');
-            }
-        }
-
-        const temaSalvo = localStorage.getItem('tema_preferido');
-        if (temaSalvo === 'dark' || (!temaSalvo && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            aplicarTema(true);
-        } else {
-            aplicarTema(false);
-        }
-
-        btnTema.addEventListener('click', () => {
-            const estaEscuro = document.body.classList.contains('dark-mode');
-            aplicarTema(!estaEscuro);
-        });
-    </script>
-
-    <!-- Script modular oficial mantido -->
-    <script type="module" src="../scripts/paginas/esqueciSenha.js"></script>
+    <script type="module" src="../scripts/paginas/esqueciSenha.js?v=20261128"></script>
 </body>
 
 </html>

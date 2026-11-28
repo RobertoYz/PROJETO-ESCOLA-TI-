@@ -1,4 +1,4 @@
-import { inicializarTema } from '../componentes/tema.js';
+import { inicializarTema } from '../componentes/tema.js?v=20261128';
 
 inicializarTema();
 
@@ -13,7 +13,7 @@ document.querySelectorAll('[data-acao="mostrar-senha"]').forEach((botao) => {
     });
 });
 
-// Checklist de senha
+// Checklist de senha: neutro enquanto vazio; verde (.ok) ou vermelho (.erro) ao digitar
 const senha = document.getElementById('d-senha');
 const regras = {
     tamanho: (v) => v.length >= 8,
@@ -21,8 +21,15 @@ const regras = {
     numero: (v) => /\d/.test(v),
 };
 senha?.addEventListener('input', () => {
+    const digitou = senha.value.length > 0;
     document.querySelectorAll('#d-senha-regras [data-regra]').forEach((item) => {
-        item.classList.toggle('ok', regras[item.dataset.regra](senha.value));
+        if (!digitou) {
+            item.classList.remove('ok', 'erro');
+            return;
+        }
+        const atende = regras[item.dataset.regra](senha.value);
+        item.classList.toggle('ok', atende);
+        item.classList.toggle('erro', !atende);
     });
 });
 

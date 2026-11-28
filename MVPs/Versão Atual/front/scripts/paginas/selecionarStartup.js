@@ -6,12 +6,12 @@ import {
     removerToken,
     usuarioEhTitular,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js';
-import { listarStartupsComCota } from '../servicos/servicoStartups.js';
+} from '../servicos/servicoAutenticacao.js?v=20261128';
+import { listarStartupsComCota } from '../servicos/servicoStartups.js?v=20261128';
 import {
     abrirModalMinhaAssinatura,
     exibirModalLimiteStartups
-} from '../componentes/seletorGlobalStartup.js';
+} from '../componentes/seletorGlobalStartup.js?v=20261128';
 
 const campoBusca = document.getElementById('campo-busca-startup');
 const botaoNovaStartup = document.getElementById('botao-nova-startup');
@@ -278,7 +278,7 @@ function renderizarLista(startups, termo = '', cota = null) {
 
         const selecionarCard = () => {
             salvarStartupAtiva(startup.id, nomeExibicao);
-            window.location.href = 'busca-editais.html';
+            window.location.href = 'inicio.html';
         };
 
         cardStartup.addEventListener('click', selecionarCard);

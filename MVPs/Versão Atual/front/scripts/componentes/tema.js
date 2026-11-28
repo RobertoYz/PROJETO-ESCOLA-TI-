@@ -13,6 +13,8 @@ export function temaAtualEscuro() {
 export function aplicarTema(escuro) {
     document.documentElement.setAttribute('data-tema', escuro ? 'escuro' : 'claro');
     document.body?.classList.toggle('dark-mode', escuro);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', escuro ? '#080F1F' : '#F4F6FB');
     try { localStorage.setItem(CHAVE, escuro ? 'dark' : 'light'); } catch { /* ignore */ }
     document.querySelectorAll('[data-acao="alternar-tema"]').forEach(atualizarBotao);
 }

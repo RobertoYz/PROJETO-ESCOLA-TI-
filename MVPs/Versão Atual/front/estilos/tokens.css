@@ -15,6 +15,14 @@
     --marca-indigo: #1800AD;
     --marca-ciano: #0BDBE7;
 
+    /* ---- Paleta fixa de superfície escura (ex.: drawer mobile) ---- */
+    --escuro-texto: #EDF1FA;
+    --escuro-texto-2: #BAC5DA;
+    --escuro-superficie-2: #16233D;
+    --escuro-borda: #24345A;
+    --escuro-primaria-suave: #1A2655;
+    --escuro-primaria-texto: #93A7FF;
+
     /* ---- Tipografia ---- */
     --fonte-base: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --fonte-mono: "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;

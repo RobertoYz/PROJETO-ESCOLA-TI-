@@ -50,7 +50,7 @@ if (topbar && btnMenu) {
 if (localStorage.getItem('token_autenticacao')) {
     document.querySelectorAll('[data-auth-entrar]').forEach((link) => {
         link.textContent = 'Acessar painel';
-        link.setAttribute('href', 'paginas/selecionar-startup.html');
+        link.setAttribute('href', 'paginas/inicio.html');
     });
 
     document.querySelectorAll('[data-auth-cadastro]').forEach((link) => {
