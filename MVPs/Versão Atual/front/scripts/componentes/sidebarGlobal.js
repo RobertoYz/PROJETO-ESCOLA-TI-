@@ -9,7 +9,8 @@ function garantirDependenciasDesignSystem() {
     const folhas = [
         ['phosphor-regular-css', `../vendor/phosphor/regular/style.css?v=${VERSAO_ASSETS}`],
         ['phosphor-fill-css', `../vendor/phosphor/fill/style.css?v=${VERSAO_ASSETS}`],
-        ['anjo-tokens-css', `../estilos/tokens.css?v=${VERSAO_ASSETS}`]
+        ['anjo-tokens-css', `../estilos/tokens.css?v=${VERSAO_ASSETS}`],
+        ['anjo-layout-sidebar-css', `../estilos/layout.css?v=${VERSAO_ASSETS}`]
     ];
 
     for (const [id, href] of folhas) {
@@ -21,7 +22,7 @@ function garantirDependenciasDesignSystem() {
             link.id = id;
             link.rel = 'stylesheet';
             link.href = href;
-            head.prepend(link);
+            head.appendChild(link);
         }
     }
 
@@ -59,10 +60,10 @@ export function inicializarSidebarGlobal(paginaAtiva = 'inicio') {
 
         sidebarEl.innerHTML = `
             <div class="sidebar-header">
-                <a class="sidebar-logo" href="admin-dashboard.html">
-                    <img class="logo-claro" src="../imagens/logo-marca.png" alt="" width="48" height="28">
-                    <img class="logo-escuro" src="../imagens/logo-marca-escuro.png" alt="" width="48" height="28">
-                    <span>AnjoNexus</span>
+                <a class="sidebar-logo" href="admin-dashboard.html" title="AnjoNexus">
+                    <img class="logo-claro" src="../imagens/logo-marca.png" alt="AnjoNexus" width="48" height="28">
+                    <img class="logo-escuro" src="../imagens/logo-marca-escuro.png" alt="AnjoNexus" width="48" height="28">
+                    <span class="sidebar-logo-texto">AnjoNexus</span>
                 </a>
                 <button class="sidebar-toggle-btn toggle-btn" id="toggleSidebar" type="button" aria-expanded="false" aria-label="Expandir menu lateral" title="Expandir menu lateral">
                     <i class="ph ph-sidebar-simple" aria-hidden="true"></i>
@@ -97,10 +98,10 @@ export function inicializarSidebarGlobal(paginaAtiva = 'inicio') {
 
     sidebarEl.innerHTML = `
         <div class="sidebar-header">
-            <a class="sidebar-logo" href="inicio.html">
-                <img class="logo-claro" src="../imagens/logo-marca.png" alt="" width="48" height="28">
-                <img class="logo-escuro" src="../imagens/logo-marca-escuro.png" alt="" width="48" height="28">
-                <span>AnjoNexus</span>
+            <a class="sidebar-logo" href="inicio.html" title="AnjoNexus — Início">
+                <img class="logo-claro" src="../imagens/logo-marca.png" alt="AnjoNexus" width="48" height="28">
+                <img class="logo-escuro" src="../imagens/logo-marca-escuro.png" alt="AnjoNexus" width="48" height="28">
+                <span class="sidebar-logo-texto">AnjoNexus</span>
             </a>
             <button class="sidebar-toggle-btn toggle-btn" id="toggleSidebar" type="button" aria-expanded="false" aria-label="Expandir menu lateral" title="Expandir menu lateral">
                 <i class="ph ph-sidebar-simple" aria-hidden="true"></i>

@@ -13,6 +13,7 @@
 }
 
 /* ============================ BARRA LATERAL ============================ */
+#sidebar.sidebar,
 .sidebar {
     position: sticky;
     top: 0;
@@ -29,25 +30,32 @@
 }
 
 /* Começa FECHADA (recolhida) por padrão */
+#sidebar.sidebar.collapsed,
 .sidebar.collapsed {
     width: 72px;
 }
 
+#sidebar.sidebar .sidebar-header,
 .sidebar-header {
     display: flex;
+    flex-direction: row;
     align-items: center;
     justify-content: space-between;
     gap: var(--esp-3);
-    height: 4.25rem;
-    padding: 0 var(--esp-4);
+    min-height: 4.25rem;
+    padding: var(--esp-3) var(--esp-4);
     border-bottom: 1px solid var(--cor-borda);
 }
 
+#sidebar.sidebar.collapsed .sidebar-header,
 .sidebar.collapsed .sidebar-header {
+    flex-direction: column;
     justify-content: center;
-    padding: 0 var(--esp-2);
+    gap: var(--esp-2);
+    padding: var(--esp-3) var(--esp-2);
 }
 
+#sidebar.sidebar .sidebar-logo,
 .sidebar-logo {
     display: inline-flex;
     align-items: center;
@@ -61,20 +69,37 @@
     overflow: hidden;
 }
 
+#sidebar.sidebar .sidebar-logo:hover,
+.sidebar-logo:hover {
+    text-decoration: none;
+}
+
+#sidebar.sidebar .sidebar-logo img,
 .sidebar-logo img {
     height: 28px;
     width: auto;
     flex-shrink: 0;
 }
 
+#sidebar.sidebar.collapsed .sidebar-logo img,
+.sidebar.collapsed .sidebar-logo img {
+    height: 24px;
+}
+
+#sidebar.sidebar .sidebar-logo .logo-claro,
 .sidebar-logo .logo-claro { display: var(--logo-claro-display); }
+#sidebar.sidebar .sidebar-logo .logo-escuro,
 .sidebar-logo .logo-escuro { display: var(--logo-escuro-display); }
 
-.sidebar.collapsed .sidebar-logo,
+/* Quando recolhido: mostra só o símbolo do logo (esconde o texto "AnjoNexus") */
+#sidebar.sidebar.collapsed .sidebar-logo-texto,
+.sidebar.collapsed .sidebar-logo-texto,
+#sidebar.sidebar.collapsed .sidebar-admin-badge,
 .sidebar.collapsed .sidebar-admin-badge {
     display: none;
 }
 
+#sidebar.sidebar .sidebar-toggle-btn,
 .sidebar-toggle-btn {
     display: inline-flex;
     align-items: center;
@@ -91,15 +116,18 @@
                 color var(--duracao-rapida) var(--curva-padrao);
 }
 
+#sidebar.sidebar .sidebar-toggle-btn:hover,
 .sidebar-toggle-btn:hover {
     background: var(--cor-superficie-2);
     color: var(--cor-texto);
 }
 
+#sidebar.sidebar .sidebar-toggle-btn .ph,
 .sidebar-toggle-btn .ph {
     font-size: 1.375rem;
 }
 
+#sidebar.sidebar .sidebar-admin-badge,
 .sidebar-admin-badge {
     margin: var(--esp-3) var(--esp-4) 0;
     padding: var(--esp-1) var(--esp-3);
@@ -112,6 +140,7 @@
     text-align: center;
 }
 
+#sidebar.sidebar .nav-menu,
 .nav-menu {
     flex: 1;
     display: flex;
@@ -122,17 +151,20 @@
     overflow-x: hidden;
 }
 
+#sidebar.sidebar.collapsed .nav-menu,
 .sidebar.collapsed .nav-menu {
     padding: var(--esp-3) var(--esp-2);
     align-items: center;
 }
 
+#sidebar.sidebar .nav-item,
 .nav-item {
     display: flex;
     align-items: center;
     gap: var(--esp-3);
     min-height: var(--controle-md);
     padding: 0 var(--esp-3);
+    border: 0;
     border-radius: var(--raio-md);
     color: var(--cor-texto-2);
     font-size: var(--texto-md);
@@ -143,34 +175,42 @@
                 color var(--duracao-rapida) var(--curva-padrao);
 }
 
+#sidebar.sidebar.collapsed .nav-item,
 .sidebar.collapsed .nav-item {
     width: var(--controle-md);
     justify-content: center;
     padding: 0;
 }
 
+#sidebar.sidebar .nav-item .ph,
 .nav-item .ph {
     font-size: 1.35rem;
     flex-shrink: 0;
 }
 
+#sidebar.sidebar .nav-item:hover,
 .nav-item:hover {
     background: var(--cor-superficie-2);
     color: var(--cor-texto);
     text-decoration: none;
 }
 
+#sidebar.sidebar .nav-item.active,
 .nav-item.active {
     background: var(--cor-primaria-suave);
     color: var(--cor-primaria-texto);
     font-weight: var(--peso-semi);
+    border-left: 0;
 }
 
+#sidebar.sidebar.collapsed .nav-text,
 .sidebar.collapsed .nav-text,
+#sidebar.sidebar.collapsed .nav-badge,
 .sidebar.collapsed .nav-badge {
     display: none;
 }
 
+#sidebar.sidebar .nav-badge,
 .nav-badge {
     margin-left: auto;
     padding: 2px var(--esp-2);
@@ -182,21 +222,25 @@
     font-weight: var(--peso-semi);
 }
 
+#sidebar.sidebar .sidebar-footer,
 .sidebar-footer {
     padding: var(--esp-3);
     border-top: 1px solid var(--cor-borda);
 }
 
+#sidebar.sidebar.collapsed .sidebar-footer,
 .sidebar.collapsed .sidebar-footer {
     display: flex;
     justify-content: center;
     padding: var(--esp-3) var(--esp-2);
 }
 
+#sidebar.sidebar .nav-item.nav-item-sair,
 .nav-item-sair {
     color: var(--cor-erro);
 }
 
+#sidebar.sidebar .nav-item.nav-item-sair:hover,
 .nav-item-sair:hover {
     background: var(--cor-erro-suave);
     color: var(--cor-erro);
@@ -417,6 +461,16 @@
         padding: 0 var(--esp-4);
     }
 
+    /* Neutraliza os 38px fixos de padding-top do mobile-adaptive.css no navegador,
+       preservando env(safe-area-inset-top) quando existir */
+    body:not(.is-capacitor) .top-navbar {
+        min-height: 0;
+    }
+
+    body:not(.is-capacitor) .top-navbar > * {
+        margin-top: calc(env(safe-area-inset-top, 0px) - 28px);
+    }
+
     .btn-abrir-menu-mobile {
         display: inline-flex;
     }
@@ -427,6 +481,7 @@
 
     /* mobile-adaptive.css fixa fundo escuro no drawer .sidebar em <=900px;
        ajustamos os tokens locais da .sidebar para garantir alto contraste sem !important. */
+    #sidebar.sidebar,
     .sidebar {
         --cor-texto: var(--escuro-texto);
         --cor-texto-2: var(--escuro-texto-2);
@@ -446,16 +501,22 @@
         z-index: var(--z-modal);
     }
 
+    #sidebar.sidebar.collapsed,
     .sidebar.collapsed {
         width: 272px;
     }
 
+    #sidebar.sidebar.collapsed .sidebar-header,
     .sidebar.collapsed .sidebar-header {
+        flex-direction: row;
         justify-content: space-between;
         padding: 0 var(--esp-4);
     }
 
-    .sidebar.collapsed .sidebar-logo {
+    #sidebar.sidebar.collapsed .sidebar-logo,
+    .sidebar.collapsed .sidebar-logo,
+    #sidebar.sidebar.collapsed .sidebar-logo-texto,
+    .sidebar.collapsed .sidebar-logo-texto {
         display: inline-flex;
     }
 

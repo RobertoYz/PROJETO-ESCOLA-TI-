@@ -28,35 +28,7 @@ body {
     overflow: hidden;
 }
 
-.sidebar {
-    width: 250px;
-    background-color: var(--sidebar-bg);
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    border-right: 1px solid #222;
-    transition: width 0.3s ease;
-}
-
-.sidebar.collapsed {
-    width: 70px;
-}
-
-.sidebar.collapsed .logo,
-.sidebar.collapsed .nav-text {
-    opacity: 0;
-    pointer-events: none;
-    width: 0;
-    height: 0;
-    overflow: hidden;
-}
-
-.nav-item.active {
-    background-color: rgba(255, 255, 255, 0.05);
-    border-left: 3px solid var(--accent-blue);
-    color: #60a5fa !important;
-    font-weight: 600;
-}
+/* Sidebar governada por estilos/layout.css via sidebarGlobal.js */
 
 .main-content {
     flex: 1;

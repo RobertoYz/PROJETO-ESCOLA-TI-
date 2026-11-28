@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#F4F6FB">
+    <title>Minutas — Anjo Nexus</title>
+    <script src="../scripts/componentes/tema-inicial.js?v=20261128"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261128">
+    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261128">
+    <link rel="stylesheet" href="../estilos/tokens.css?v=20261128">
+    <link rel="stylesheet" href="../estilos/base.css?v=20261128">
+    <link rel="stylesheet" href="../estilos/componentes.css?v=20261128">
+    <link rel="stylesheet" href="../estilos/layout.css?v=20261128">
+    <link rel="stylesheet" href="../estilos/mobile-adaptive.css?v=20261128">
+</head>
+
+<body>
+    <a class="pular-conteudo" href="#conteudo-principal">Pular para o conteúdo</a>
+
+    <div class="app-shell">
+        <aside class="sidebar collapsed" id="sidebar"></aside>
+
+        <div class="main-content">
+            <header class="top-navbar">
+                <div class="header-left-slot">
+                    <button id="btnMobileMenu" class="btn-abrir-menu-mobile" type="button" aria-label="Abrir menu de navegação">
+                        <i class="ph ph-list" aria-hidden="true"></i>
+                    </button>
+                    <div class="page-brand-context">
+                        <span class="brand-symbol-mini" aria-hidden="true">
+                            <i class="ph ph-file-text" aria-hidden="true"></i>
+                        </span>
+                        <span class="page-brand-title">Minutas</span>
+                    </div>
+                    <button id="btnAlternarTema" class="btn btn-fantasma btn-icone" type="button" data-acao="alternar-tema" aria-label="Alternar tema">
+                        <i class="ph ph-moon" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div id="container-seletor-global"></div>
+            </header>
+
+            <main id="conteudo-principal" class="pagina">
+                <div class="pagina-cabecalho">
+                    <a class="btn btn-voltar" href="inicio.html" id="btn-voltar-minutas">
+                        <i class="ph ph-arrow-left" aria-hidden="true"></i>
+                        <span>Voltar</span>
+                    </a>
+                    <div class="pagina-titulo-linha">
+                        <h1 class="pagina-titulo">Minutas</h1>
+                    </div>
+                    <p class="pagina-descricao">
+                        Acompanhe e elabore as propostas técnicas para os editais enviados ao Kanban da startup selecionada.
+                    </p>
+                </div>
+
+                <section aria-label="Lista de minutas">
+                    <div class="estado">
+                        <div class="estado-icone">
+                            <i class="ph ph-file-text" aria-hidden="true"></i>
+                        </div>
+                        <p class="estado-titulo">Em breve: gerencie aqui as minutas geradas</p>
+                        <p class="estado-texto">
+                            Os editais enviados ao Kanban aparecerão listados aqui com o status de cada minuta e o fluxo passo a passo de geração.
+                        </p>
+                        <div class="estado-acoes">
+                            <a class="btn btn-primario" href="kanban.html">
+                                <i class="ph ph-kanban" aria-hidden="true"></i>
+                                <span>Ir para o Kanban</span>
+                            </a>
+                            <a class="btn" href="busca-editais.html">
+                                <i class="ph ph-crosshair" aria-hidden="true"></i>
+                                <span>Abrir Radar de Editais</span>
+                            </a>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script type="module" src="../scripts/paginas/minutas.js?v=20261128"></script>
+</body>
+
+</html>
