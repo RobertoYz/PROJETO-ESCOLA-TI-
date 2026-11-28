@@ -3,8 +3,8 @@
  * Sem emojis: utiliza exclusivamente ícones Phosphor e variáveis de tokens.css.
  */
 
-import { API_BASE_URL } from '../servicos/api.js?v=20261201';
-import { notificacaoMobile } from './notificacaoMobile.js?v=20261201';
+import { URL_BASE_API } from '../servicos/api.js?v=20261202';
+import { notificacaoMobile } from './notificacaoMobile.js?v=20261202';
 
 class CentralPrazosService {
     constructor() {
@@ -20,7 +20,7 @@ class CentralPrazosService {
             if (token) headers.Authorization = `Bearer ${token}`;
             if (startupAtiva && startupAtiva.id) headers['X-Startup-Id'] = startupAtiva.id;
 
-            const res = await fetch(`${API_BASE_URL}/prazos/alertas`, { headers });
+            const res = await fetch(`${URL_BASE_API}/prazos/alertas`, { headers });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             this.dadosAlertas = data;
@@ -65,54 +65,6 @@ class CentralPrazosService {
         const resumo = this.dadosAlertas.resumo || {};
         const itens = this.dadosAlertas.alertas || [];
 
-        let itensHtml = '';
-        if (itens.length === 0) {
-            itensHtml = `
-                <div class="estado">
-                    <div class="estado-icone"><i class="ph ph-check-circle" aria-hidden="true"></i></div>
-                    <p class="estado-titulo">Nenhum prazo crítico pendente</p>
-                    <p class="estado-texto">Todas as oportunidades ativas estão com prazos confortáveis.</p>
-                </div>
-            `;
-        } else {
-            itensHtml = itens.map((item) => {
-                const crit = item.criticidade || {};
-                let classeSelo = 'selo-primario';
-                let icone = 'ph-calendar-blank';
-
-                if (crit.status === 'critico_24h') {
-                    classeSelo = 'selo-erro';
-                    icone = 'ph-warning-circle';
-                } else if (crit.status === 'alerta_72h' || crit.status === 'moderado_7dias') {
-                    classeSelo = 'selo-aviso';
-                    icone = 'ph-clock-countdown';
-                }
-
-                return `
-                    <div class="cartao pilha-sm">
-                        <div class="linha-entre">
-                            <span class="selo ${classeSelo}">
-                                <i class="ph ${icone}" aria-hidden="true"></i>
-                                <span>${crit.rotulo || 'Atenção ao prazo'}</span>
-                            </span>
-                            <span class="selo">${item.coluna_nome || ''}</span>
-                        </div>
-                        <strong class="cartao-titulo">${item.card_titulo || ''}</strong>
-                        <div class="linha-entre texto-discreto">
-                            <span><i class="ph ph-buildings" aria-hidden="true"></i> ${item.startup_name || 'Startup'}</span>
-                            <span>Encerramento: <strong>${crit.data_formatada || '--'}</strong></span>
-                        </div>
-                        <div class="linha" style="justify-content: flex-end;">
-                            <a class="btn btn-primario btn-sm" href="kanban.html?card_id=${item.card_id}">
-                                <span>Ver no Kanban</span>
-                                <i class="ph ph-arrow-right" aria-hidden="true"></i>
-                            </a>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
         container.innerHTML = `
             <div class="modal-global-card" role="dialog" aria-modal="true" aria-labelledby="tituloCentralPrazos">
                 <div class="modal-global-header">
@@ -126,12 +78,12 @@ class CentralPrazosService {
                 </div>
 
                 <div class="linha-entre">
-                    <span class="selo selo-erro">Até 24h: <strong>${resumo.criticos_24h || 0}</strong></span>
-                    <span class="selo selo-aviso">Até 72h: <strong>${resumo.alerta_72h || 0}</strong></span>
-                    <span class="selo">Até 7 dias: <strong>${resumo.moderados_7d || 0}</strong></span>
+                    <span class="selo selo-erro">Até 24h: <strong></strong></span>
+                    <span class="selo selo-aviso">Até 72h: <strong></strong></span>
+                    <span class="selo">Até 7 dias: <strong></strong></span>
                 </div>
 
-                <div class="pilha">${itensHtml}</div>
+                <div class="pilha lista-prazos"></div>
 
                 <div class="linha-entre">
                     <button id="btnAtivarNotificacoesMobile" type="button" class="btn btn-sm">
@@ -142,6 +94,66 @@ class CentralPrazosService {
                 </div>
             </div>
         `;
+
+        const contadores = container.querySelectorAll('.linha-entre > .selo strong');
+        ['criticos_24h', 'alerta_72h', 'moderados_7d'].forEach((chave, i) => {
+            contadores[i].textContent = resumo[chave] || 0;
+        });
+        const lista = container.querySelector('.lista-prazos');
+        if (!itens.length) {
+            lista.innerHTML = `
+                <div class="estado">
+                    <div class="estado-icone"><i class="ph ph-check-circle" aria-hidden="true"></i></div>
+                    <p class="estado-titulo">Nenhum prazo crítico pendente</p>
+                    <p class="estado-texto">Todas as oportunidades ativas estão com prazos confortáveis.</p>
+                </div>
+            `;
+        }
+        for (const item of itens) {
+            const crit = item.criticidade || {};
+            let classeSelo = 'selo-primario';
+            let icone = 'ph-calendar-blank';
+
+            if (crit.status === 'critico_24h') {
+                classeSelo = 'selo-erro';
+                icone = 'ph-warning-circle';
+            } else if (crit.status === 'alerta_72h' || crit.status === 'moderado_7dias') {
+                classeSelo = 'selo-aviso';
+                icone = 'ph-clock-countdown';
+            }
+            const card = document.createElement('div');
+            card.className = 'cartao pilha-sm';
+            card.innerHTML = `
+                        <div class="linha-entre">
+                            <span class="selo">
+                                <i class="ph" aria-hidden="true"></i>
+                                <span></span>
+                            </span>
+                            <span class="selo"></span>
+                        </div>
+                        <strong class="cartao-titulo"></strong>
+                        <div class="linha-entre texto-discreto">
+                            <span><i class="ph ph-buildings" aria-hidden="true"></i> </span>
+                            <span>Encerramento: <strong></strong></span>
+                        </div>
+                        <div class="linha" style="justify-content: flex-end;">
+                            <a class="btn btn-primario btn-sm" href="kanban.html?card_id=">
+                                <span>Ver no Kanban</span>
+                                <i class="ph ph-arrow-right" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    `;
+            const selos = card.querySelectorAll('.selo');
+            selos[0].classList.add(classeSelo);
+            selos[0].querySelector('i').classList.add(icone);
+            selos[0].querySelector('span').textContent = crit.rotulo || 'Atenção ao prazo';
+            selos[1].textContent = item.coluna_nome || '';
+            card.querySelector('.cartao-titulo').textContent = item.card_titulo || '';
+            card.querySelector('.texto-discreto span').append(item.startup_name || 'Startup');
+            card.querySelector('.texto-discreto strong').textContent = crit.data_formatada || '--';
+            card.querySelector('a').href = 'kanban.html?card_id=' + encodeURIComponent(item.card_id);
+            lista.append(card);
+        }
 
         document.getElementById('btnAtivarNotificacoesMobile')?.addEventListener('click', async () => {
             await notificacaoMobile.solicitarPermissao();

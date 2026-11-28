@@ -1,7 +1,6 @@
 /* ==========================================================================
    AnjoNexus — Layout de Autenticação (Login, Cadastro, Esqueci e Redefinir Senha)
    Requer: tokens.css, base.css, componentes.css
-   Zero :root duplicado, zero !important, zero hex avulso.
    ========================================================================== */
 
 .autenticacao {
@@ -85,7 +84,7 @@
     background: var(--marca-azul);
 }
 
-:root[data-tema="escuro"] .autenticacao-marca-titulo::before {
+html[data-tema="escuro"] .autenticacao-marca-titulo::before {
     background: var(--cor-borda-forte);
 }
 

@@ -16,10 +16,10 @@ import {
     removerToken,
     usuarioEhTitular,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js?v=20261201';
-import { atualizarVisibilidadeSidebarEquipe } from './sidebarGlobal.js?v=20261201';
-import { requisicaoApi } from '../servicos/api.js?v=20261201';
-import { listarStartupsDaConsultoria } from '../servicos/servicoStartups.js?v=20261201';
+} from '../servicos/servicoAutenticacao.js?v=20261202';
+import { atualizarVisibilidadeSidebarEquipe } from './sidebarGlobal.js?v=20261202';
+import { requisicaoApi } from '../servicos/api.js?v=20261202';
+import { listarStartupsDaConsultoria } from '../servicos/servicoStartups.js?v=20261202';
 import {
     verificarAlertasMatch,
     marcarAlertaComoLido,
@@ -28,10 +28,10 @@ import {
     marcarAlertaPrazoComoLido,
     marcarTodosAlertasPrazoComoLidos,
     dispararEmailAlertaPrazo
-} from '../servicos/servicoAlertas.js?v=20261201';
-import { listarEditais, calcularDiasRestantes } from '../servicos/servicoEditais.js?v=20261201';
+} from '../servicos/servicoAlertas.js?v=20261202';
+import { listarEditais, calcularDiasRestantes } from '../servicos/servicoEditais.js?v=20261202';
 
-const VERSAO_ASSETS = '20261128';
+const VERSAO_ASSETS = '20261202';
 
 function obterIniciais(nome) {
     const partes = String(nome || 'AN').trim().split(/\s+/).filter(Boolean);
@@ -949,13 +949,14 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
             <div class="linha">
                 <span class="selo selo-aviso">
                     <i class="ph ph-shield-check" aria-hidden="true"></i>
-                    <span>${usuarioLogadoAdm.name || 'Admin'} · Super Admin</span>
+                    <span class="nome-admin"></span>
                 </span>
                 <a href="admin-dashboard.html" class="btn btn-primario btn-sm">
                     <i class="ph ph-gauge" aria-hidden="true"></i> Painel ADM
                 </a>
             </div>
         `;
+        container.querySelector('.nome-admin').textContent = (usuarioLogadoAdm.name || 'Admin') + ' · Super Admin';
         return;
     }
 
@@ -976,8 +977,8 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
         <!-- Seletor simples de Startup: Avatar + Nome + Seta (sem rótulo pequeno e sem caixa dentro de caixa) -->
         <div class="seletor-startup-ancora" id="seletorStartupWrapper">
             <button type="button" class="seletor-startup-botao" id="startupTriggerBox" aria-haspopup="menu" aria-expanded="false" aria-label="Selecionar startup assessorada">
-                <span id="avatar-startup-sigla" class="avatar-startup-sigla" aria-hidden="true">${siglaInicial}</span>
-                <span class="startup-trigger-nome" id="startupTriggerNome">${startupAtiva.nome}</span>
+                <span id="avatar-startup-sigla" class="avatar-startup-sigla" aria-hidden="true"></span>
+                <span class="startup-trigger-nome" id="startupTriggerNome"></span>
                 <i class="ph ph-caret-down startup-trigger-seta" aria-hidden="true"></i>
             </button>
 
@@ -1026,10 +1027,10 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
         <div class="user-section-global" id="userMenuBtn">
             <button type="button" class="user-trigger-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Menu do usuário">
                 <span class="user-avatar-box" aria-hidden="true">
-                    <span id="headerUserIniciais">${iniciaisUsuario}</span>
+                    <span id="headerUserIniciais"></span>
                     <span id="badgeAlertaAssinaturaAvatar" class="badge-alerta-assinatura-dot"></span>
                 </span>
-                <span class="user-name" id="headerUserName">${nomeInicialUsuario}</span>
+                <span class="user-name" id="headerUserName"></span>
                 <i class="ph ph-caret-down startup-trigger-seta" aria-hidden="true"></i>
             </button>
 
@@ -1040,7 +1041,7 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
                         <span>Meu Perfil</span>
                     </span>
                 </button>
-                <button type="button" class="user-dropdown-item" id="btnMenuVisualizarAssinatura" role="menuitem" style="display: ${ehTitular ? 'flex' : 'none'};">
+                <button type="button" class="user-dropdown-item" id="btnMenuVisualizarAssinatura" role="menuitem">
                     <span class="user-dropdown-item-info">
                         <i class="ph ph-credit-card" aria-hidden="true"></i>
                         <span>Minha Assinatura</span>
@@ -1056,6 +1057,11 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
             </div>
         </div>
     `;
+    container.querySelector('#avatar-startup-sigla').textContent = siglaInicial;
+    container.querySelector('#startupTriggerNome').textContent = startupAtiva.nome;
+    container.querySelector('#headerUserIniciais').textContent = iniciaisUsuario;
+    container.querySelector('#headerUserName').textContent = nomeInicialUsuario;
+    container.querySelector('#btnMenuVisualizarAssinatura').style.display = ehTitular ? 'flex' : 'none';
 
     const seletorWrapper = document.getElementById('seletorStartupWrapper');
     const startupTriggerBox = document.getElementById('startupTriggerBox');

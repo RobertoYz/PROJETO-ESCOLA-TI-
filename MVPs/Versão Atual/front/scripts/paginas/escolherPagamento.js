@@ -5,9 +5,12 @@ import {
     salvarTokenPendencia,
     salvarEmailPendencia,
     salvarAgenciaPendencia
-} from '../servicos/servicoAutenticacao.js';
-import { requisicaoApi } from '../servicos/api.js';
-import { gerarNovaCobranca } from '../servicos/servicoPlanos.js';
+} from '../servicos/servicoAutenticacao.js?v=20261202';
+import { requisicaoApi } from '../servicos/api.js?v=20261202';
+import { gerarNovaCobranca } from '../servicos/servicoPlanos.js?v=20261202';
+import { inicializarTema } from '../componentes/tema.js?v=20261202';
+
+inicializarTema();
 
 const parametrosUrl = new URLSearchParams(window.location.search);
 const modoTroca = parametrosUrl.get('modo') === 'troca';
@@ -104,7 +107,7 @@ if (planoSelecionado) {
         resumoPlanoNome.textContent = `Plano ${planoSelecionado.nome}`;
     }
     if (resumoPlanoPreco) {
-        resumoPlanoPreco.innerHTML = `${formatarPreco(planoSelecionado.preco)}<span>/mês</span>`;
+        resumoPlanoPreco.textContent = `${formatarPreco(planoSelecionado.preco)}/mês`;
     }
     if (resumoPlanoCotas) {
         const startups = planoSelecionado.limite_startups ?? 1;
@@ -128,24 +131,16 @@ function selecionarMetodoPagamento(metodo) {
     if (cardPix && cardCartao) {
         const ehPix = formaPagamentoSelecionada === 'PIX';
         cardPix.classList.toggle('selecionado', ehPix);
-        cardPix.setAttribute('aria-checked', ehPix ? 'true' : 'false');
+        cardPix.setAttribute('aria-pressed', ehPix ? 'true' : 'false');
 
         cardCartao.classList.toggle('selecionado', !ehPix);
-        cardCartao.setAttribute('aria-checked', !ehPix ? 'true' : 'false');
+        cardCartao.setAttribute('aria-pressed', !ehPix ? 'true' : 'false');
     }
 }
 
 cardPix?.addEventListener('click', () => selecionarMetodoPagamento('PIX'));
 cardCartao?.addEventListener('click', () => selecionarMetodoPagamento('CARD'));
 
-[cardPix, cardCartao].forEach((card) => {
-    card?.addEventListener('keydown', (evento) => {
-        if (evento.key === 'Enter' || evento.key === ' ') {
-            evento.preventDefault();
-            selecionarMetodoPagamento(card.dataset.metodo);
-        }
-    });
-});
 
 function exibirErro(mensagem) {
     if (divMensagemErro) {
@@ -171,9 +166,10 @@ function descreverImpedimentos(impedimentos) {
 
 let simulacao;
 async function carregarSimulacao() {
+    btnFinalizar.setAttribute('aria-busy', 'true');
     btnFinalizar.disabled = true;
     const resumo = document.getElementById('simulacao-troca');
-    const metodos = document.querySelector('.metodos-pagamento-grid');
+    const metodos = document.querySelector('.opcoes-metodo-grid');
     metodos.style.display = 'none';
     document.querySelector('.planos-nota-rodape').hidden = true;
     document.getElementById('titulo-pagina').textContent = 'Revise a troca de plano';
@@ -202,6 +198,8 @@ async function carregarSimulacao() {
         btnFinalizar.disabled = false;
     } catch (erro) {
         exibirErro(erro.message);
+    } finally {
+        btnFinalizar.removeAttribute('aria-busy');
     }
 }
 
@@ -211,6 +209,7 @@ btnFinalizar?.addEventListener('click', async () => {
     if (!planoSelecionado) return;
     limparErro();
 
+    btnFinalizar.setAttribute('aria-busy', 'true');
     btnFinalizar.disabled = true;
     const textoOriginal = btnFinalizar.textContent;
     btnFinalizar.textContent = 'Processando e gerando checkout...';
@@ -223,6 +222,7 @@ btnFinalizar?.addEventListener('click', async () => {
             });
             sessionStorage.removeItem('plano_selecionado');
             if (resposta.url_checkout) {
+                if (!/^https?:\/\//i.test(resposta.url_checkout)) throw new Error('Link de pagamento inválido.');
                 window.location.assign(resposta.url_checkout);
             } else {
                 btnFinalizar.textContent = 'Downgrade agendado';
@@ -237,7 +237,7 @@ btnFinalizar?.addEventListener('click', async () => {
                 : await gerarNovaCobranca(planoSelecionado.id, formaPagamentoSelecionada);
             const urlCheckout = resposta?.url_checkout;
 
-            if (urlCheckout && urlCheckout.startsWith('http')) {
+            if (/^https?:\/\//i.test(urlCheckout)) {
                 salvarAgenciaPendencia({
                     url_checkout: urlCheckout,
                     forma_pagamento: formaPagamentoSelecionada
@@ -269,7 +269,7 @@ btnFinalizar?.addEventListener('click', async () => {
                 salvarEmailPendencia(dadosPreCadastro.email);
             }
 
-            if (urlCheckout && urlCheckout.startsWith('http')) {
+            if (/^https?:\/\//i.test(urlCheckout)) {
                 salvarAgenciaPendencia({
                     url_checkout: urlCheckout,
                     forma_pagamento: formaPagamentoSelecionada
@@ -301,5 +301,7 @@ btnFinalizar?.addEventListener('click', async () => {
         exibirErro(descreverImpedimentos(erro.dados?.impedimentos) || erro.message || 'Erro ao finalizar escolha de pagamento. Tente novamente.');
         btnFinalizar.disabled = false;
         btnFinalizar.textContent = textoOriginal;
+    } finally {
+        btnFinalizar.removeAttribute('aria-busy');
     }
 });

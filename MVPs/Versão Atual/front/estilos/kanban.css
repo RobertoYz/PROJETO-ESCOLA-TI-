@@ -1,7 +1,6 @@
 /* ==========================================================================
    AnjoNexus — Kanban (quadro, cards e modais de proposta/anexos)
    Requer: tokens.css, base.css, componentes.css, layout.css
-   Zero :root duplicado, zero !important, zero hex avulso.
    ========================================================================== */
 
 /* Apelidos para estilos embutidos antigos do script do Kanban (style="…var(--text-muted)…") */

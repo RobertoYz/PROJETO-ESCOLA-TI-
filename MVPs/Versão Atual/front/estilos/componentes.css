@@ -1,7 +1,7 @@
 /* ==========================================================================
    AnjoNexus — Componentes base
    Requer: tokens.css, base.css
-   Convenção: classes em português, sem !important.
+   Convenção: classes em português.
    ========================================================================== */
 
 /* ============================== BOTÕES ============================== */
@@ -118,6 +118,7 @@
     padding: 0;
 }
 
+.btn-icone .ph[hidden] { display: none; }
 .btn-icone .ph { font-size: 1.375rem; }
 
 /* Estado de carregamento: aria-busy="true" no botão */
@@ -640,7 +641,7 @@
     background: var(--marca-azul);
 }
 
-:root[data-tema="escuro"] .pagina-titulo::before {
+html[data-tema="escuro"] .pagina-titulo::before {
     background: var(--cor-borda-forte);
 }
 
@@ -844,7 +845,7 @@
     overflow: hidden;
 }
 
-:root[data-tema="escuro"] .avatar {
+html[data-tema="escuro"] .avatar {
     background: var(--cor-primaria-suave-borda);
 }
 
@@ -1023,7 +1024,7 @@
     background: var(--marca-navy);
 }
 
-:root[data-tema="escuro"] .etapa-concluida::before {
+html[data-tema="escuro"] .etapa-concluida::before {
     background: var(--cor-primaria-suave-borda);
 }
 

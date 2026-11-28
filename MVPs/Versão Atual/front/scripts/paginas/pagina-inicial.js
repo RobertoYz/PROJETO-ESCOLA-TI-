@@ -1,3 +1,7 @@
+import { inicializarTema } from '../componentes/tema.js?v=20261202';
+
+inicializarTema();
+
 const ehCapacitorApp =
     window.Capacitor !== undefined ||
     window.location.protocol === 'capacitor:' ||
@@ -6,28 +10,6 @@ const ehCapacitorApp =
 
 if (ehCapacitorApp) {
     window.location.replace('paginas/login.html');
-}
-
-const btnTema = document.getElementById('btnAlternarTema');
-const iconeSol = document.getElementById('iconeSol');
-const iconeLua = document.getElementById('iconeLua');
-
-function aplicarTema(escuro) {
-    document.body.classList.toggle('dark-mode', escuro);
-    if (iconeSol) iconeSol.style.display = escuro ? 'block' : 'none';
-    if (iconeLua) iconeLua.style.display = escuro ? 'none' : 'block';
-    localStorage.setItem('tema_preferido', escuro ? 'dark' : 'light');
-}
-
-const temaSalvo = localStorage.getItem('tema_preferido');
-aplicarTema(
-    temaSalvo === 'dark' || (!temaSalvo && window.matchMedia('(prefers-color-scheme: dark)').matches)
-);
-
-if (btnTema) {
-    btnTema.addEventListener('click', () => {
-        aplicarTema(!document.body.classList.contains('dark-mode'));
-    });
 }
 
 const topbar = document.getElementById('topbar');

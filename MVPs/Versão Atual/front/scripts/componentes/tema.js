@@ -25,7 +25,11 @@ function atualizarBotao(botao) {
     botao.setAttribute('aria-label', escuro ? 'Usar tema claro' : 'Usar tema escuro');
     botao.title = botao.getAttribute('aria-label');
     const icone = botao.querySelector('.ph');
-    if (icone) icone.className = `ph ${escuro ? 'ph-sun' : 'ph-moon'}`;
+    const sol = botao.querySelector('#iconeSol');
+    if (sol) {
+        sol.hidden = !escuro;
+        icone.hidden = escuro;
+    } else if (icone) icone.className = `ph ${escuro ? 'ph-sun' : 'ph-moon'}`;
 }
 
 /** Liga todos os botões com data-acao="alternar-tema". */

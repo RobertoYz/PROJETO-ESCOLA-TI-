@@ -4,18 +4,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="Anjo Nexus — Radar de editais da FINEP, FAPESC e FAPESP, pipeline Kanban por startup e geração de minutas técnicas.">
-    <title>Anjo Nexus — Editais de Fomento, Pipeline e Minutas</title>
+    <meta name="theme-color" content="#F4F6FB">
+    <title>Editais de fomento, pipeline e minutas — Anjo Nexus</title>
+    <script src="scripts/componentes/tema-inicial.js?v=20261202"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="estilos/pagina-inicial.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="vendor/phosphor/regular/style.css?v=20261202">
+    <link rel="stylesheet" href="vendor/phosphor/fill/style.css?v=20261202">
+    <link rel="stylesheet" href="estilos/tokens.css?v=20261202">
+    <link rel="stylesheet" href="estilos/base.css?v=20261202">
+    <link rel="stylesheet" href="estilos/componentes.css?v=20261202">
+    <link rel="stylesheet" href="estilos/paginas-internas.css?v=20261202">
+    <link rel="stylesheet" href="estilos/pagina-inicial.css?v=20261202">
 </head>
 
 <body>
+    <a href="#conteudo" class="pular-conteudo">Pular para o conteúdo</a>
     <header class="topbar" id="topbar">
         <div class="container topbar-inner">
-            <a href="#" class="brand" aria-label="Anjo Nexus — Página inicial">
-                <img src="imagens/icone-192.png" alt="Anjo Nexus" class="brand-logo-img" style="height: 34px; width: 34px; border-radius: 8px; object-fit: contain;">
+            <a href="#" class="logo" aria-label="Anjo Nexus — Página inicial">
+                <img class="logo-claro" src="imagens/logo-marca.png" alt="" width="55" height="32">
+            <img class="logo-escuro" src="imagens/logo-marca-escuro.png" alt="" width="55" height="32">
                 <span>Anjo Nexus</span>
             </a>
 
@@ -30,36 +40,20 @@
             </nav>
 
             <div class="topbar-actions">
-                <button id="btnAlternarTema" class="icon-btn" type="button" aria-label="Alternar tema claro e escuro" title="Alternar tema">
-                    <svg id="iconeSol" style="display: none;" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                    <svg id="iconeLua" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                </button>
-                <a href="paginas/login.html" class="btn btn-quiet" data-auth-entrar>Entrar</a>
-                <a href="paginas/cadastro.html" class="btn btn-primary" data-auth-cadastro>Criar conta</a>
-                <button id="btnMenuMobile" class="icon-btn menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false">
-                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="3" y1="6" x2="21" y2="6"></line>
-                        <line x1="3" y1="12" x2="21" y2="12"></line>
-                        <line x1="3" y1="18" x2="21" y2="18"></line>
-                    </svg>
+                <button id="btnAlternarTema" class="btn btn-fantasma btn-icone" type="button" data-acao="alternar-tema" aria-label="Alternar tema">
+                <i id="iconeLua" class="ph ph-moon" aria-hidden="true"></i>
+                <i id="iconeSol" class="ph ph-sun" aria-hidden="true" hidden></i>
+            </button>
+                <a href="paginas/login.html" class="btn btn-fantasma" data-auth-entrar>Entrar</a>
+                <a href="paginas/cadastro.html" class="btn btn-primario" data-auth-cadastro>Criar conta</a>
+                <button id="btnMenuMobile" class="btn btn-icone btn-fantasma menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false">
+                    <i class="ph ph-list" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
     </header>
 
-    <main>
+    <main id="conteudo">
         <!-- Hero + Showcase Full-Width da Interface -->
         <section class="hero">
             <div class="container">
@@ -69,8 +63,8 @@
                         Para consultorias e startups que captam via FINEP, FAPESC e FAPESP. Monitore chamadas abertas, organize o pipeline em Kanban e acelere o plano de trabalho com minutas geradas por IA.
                     </p>
                     <div class="hero-cta-row">
-                        <a href="paginas/cadastro.html" class="btn btn-primary btn-lg">Criar conta da consultoria</a>
-                        <a href="paginas/login.html" class="btn btn-secondary btn-lg">Entrar na plataforma</a>
+                        <a href="paginas/cadastro.html" class="btn btn-primario btn-lg">Criar conta da consultoria</a>
+                        <a href="paginas/login.html" class="btn btn-fantasma btn-lg">Entrar na plataforma</a>
                     </div>
                     <p class="hero-note">Ativação imediata via PIX, ciclos de 30 dias e acesso no navegador ou Android.</p>
                 </div>
@@ -200,7 +194,7 @@
                                     <div class="minuta-paper">
                                         <h3>Plano de Trabalho — BioSense Agro Tech</h3>
                                         <p>
-                                            Rascunho estruturado automaticamente cruzando os dados da startup selecionada com as exigências do edital da FINEP, pronto para ajustes finais do consultor.
+                                            Rascunho estruturado automaticamente cruzando os dados da startup selecionada com as exigências do edital da FINEP, pronto para ajustes finais do usuário.
                                         </p>
                                         <div class="minuta-topics">
                                             <div class="minuta-topic">
@@ -301,8 +295,8 @@
                         Escolha o plano compatível com o volume da sua consultoria ou empresa inovadora. Ciclos mensais de 30 dias, sem fidelidade e com conciliação automática pelo AbacatePay.
                     </p>
                     <div class="cta-buttons">
-                        <a href="paginas/cadastro.html" class="btn btn-primary btn-lg">Criar conta e escolher plano</a>
-                        <a href="paginas/baixar-app.html" class="btn btn-dark-ghost btn-lg">Baixar App Android</a>
+                        <a href="paginas/cadastro.html" class="btn btn-primario btn-lg">Criar conta e escolher plano</a>
+                        <a href="paginas/baixar-app.html" class="btn btn-fantasma btn-lg">Baixar App Android</a>
                     </div>
                 </div>
 
@@ -322,8 +316,9 @@
 
     <footer class="site-footer">
         <div class="container footer-inner">
-            <a href="#" class="brand">
-                <img src="imagens/icone-192.png" alt="Anjo Nexus" class="brand-logo-img" style="height: 32px; width: 32px; border-radius: 8px; object-fit: contain;">
+            <a href="#" class="logo">
+                <img class="logo-claro" src="imagens/logo-marca.png" alt="" width="55" height="32">
+            <img class="logo-escuro" src="imagens/logo-marca-escuro.png" alt="" width="55" height="32">
                 <span>Anjo Nexus</span>
             </a>
 
@@ -340,7 +335,7 @@
         </div>
     </footer>
 
-    <script src="scripts/paginas/pagina-inicial.js"></script>
+    <script type="module" src="scripts/paginas/pagina-inicial.js?v=20261202"></script>
 </body>
 
 </html>

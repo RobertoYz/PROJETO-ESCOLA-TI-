@@ -1,16 +1,15 @@
 /* ==========================================================================
    AnjoNexus — Layout Global (Barra Lateral Recolhida, Cabeçalho e Página Início)
    Requer: tokens.css, base.css, componentes.css
-   Zero :root duplicado, zero !important, zero hex avulso.
    ========================================================================== */
 
 /* mobile-adaptive.css aplica "html, body { overflow-x: hidden }", o que transforma
    o body em contêiner de rolagem e impede a barra lateral e o cabeçalho de ficarem
    fixos (position: sticky). "clip" corta o excesso horizontal sem esse efeito.
-   Seletores com :root para vencer a regra sem !important. */
+   O atributo de idioma dá prioridade à regra de desktop. */
 @media (min-width: 901px) {
-    :root,
-    :root body {
+    html[lang],
+    html[lang] body {
         overflow-x: clip;
     }
 }
@@ -491,7 +490,7 @@
     }
 
     /* mobile-adaptive.css fixa fundo escuro no drawer .sidebar em <=900px;
-       ajustamos os tokens locais da .sidebar para garantir alto contraste sem !important. */
+       ajustamos os tokens locais da .sidebar para garantir alto contraste. */
     #sidebar.sidebar,
     .sidebar {
         --cor-texto: var(--escuro-texto);

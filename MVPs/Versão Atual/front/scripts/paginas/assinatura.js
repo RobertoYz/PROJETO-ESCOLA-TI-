@@ -2,11 +2,11 @@ import {
     usuarioEstaAutenticado,
     obterUsuarioLogado,
     usuarioEhTitular
-} from '../servicos/servicoAutenticacao.js?v=20261201';
-import { requisicaoApi } from '../servicos/api.js?v=20261201';
-import { inicializarTema } from '../componentes/tema.js?v=20261201';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261201';
-import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261201';
+} from '../servicos/servicoAutenticacao.js?v=20261202';
+import { requisicaoApi } from '../servicos/api.js?v=20261202';
+import { inicializarTema } from '../componentes/tema.js?v=20261202';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261202';
+import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261202';
 
 inicializarTema();
 
@@ -260,7 +260,8 @@ function preencherDadosAssinatura(dados) {
 
         if (!podeRenovar) {
             btnRenovar.disabled = true;
-            btnRenovar.innerHTML = `<i class="ph ph-arrows-clockwise" aria-hidden="true"></i><span>Renovar assinatura (${formaPagamentoLabel})</span>`;
+            btnRenovar.innerHTML = '<i class="ph ph-arrows-clockwise" aria-hidden="true"></i><span></span>';
+            btnRenovar.lastElementChild.textContent = `Renovar assinatura (${formaPagamentoLabel})`;
             if (elAviso) {
                 elAviso.className = 'alerta';
                 elAviso.textContent = `A geração do próximo pagamento será liberada 5 dias antes do vencimento (em ${dataLiberacaoFmt}).`;
@@ -271,7 +272,8 @@ function preencherDadosAssinatura(dados) {
             const rotuloBotao = cobrancaAberta
                 ? `Abrir pagamento pendente (${formaPagamentoLabel})`
                 : `Renovar assinatura (${formaPagamentoLabel})`;
-            btnRenovar.innerHTML = `<i class="ph ph-arrows-clockwise" aria-hidden="true"></i><span>${rotuloBotao}</span>`;
+            btnRenovar.innerHTML = '<i class="ph ph-arrows-clockwise" aria-hidden="true"></i><span></span>';
+            btnRenovar.lastElementChild.textContent = rotuloBotao;
             if (elAviso) {
                 if (emCarencia) {
                     elAviso.className = 'alerta alerta-aviso';

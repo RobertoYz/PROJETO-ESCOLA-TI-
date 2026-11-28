@@ -3,15 +3,15 @@ import {
     obterUsuarioLogado,
     obterStartupAtiva,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js?v=20261201';
+} from '../servicos/servicoAutenticacao.js?v=20261202';
 import {
     obterStartupPorId,
     listarStartupsDaConsultoria
-} from '../servicos/servicoStartups.js?v=20261201';
-import { requisicaoApi } from '../servicos/api.js?v=20261201';
-import { inicializarTema } from '../componentes/tema.js?v=20261201';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261201';
-import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261201';
+} from '../servicos/servicoStartups.js?v=20261202';
+import { requisicaoApi } from '../servicos/api.js?v=20261202';
+import { inicializarTema } from '../componentes/tema.js?v=20261202';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261202';
+import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261202';
 
 inicializarTema();
 

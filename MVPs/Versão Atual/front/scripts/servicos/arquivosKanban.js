@@ -1,4 +1,4 @@
-import { URL_BASE_API, requisicaoApi } from './api.js';
+import { URL_BASE_API, requisicaoApi } from './api.js?v=20261202';
 
 export async function baixarAnexo(id, nome) {
     if (window.Capacitor?.isNativePlatform?.() && window.Capacitor.isPluginAvailable('DownloadsKanban')) {

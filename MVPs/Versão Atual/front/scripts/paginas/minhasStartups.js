@@ -1,7 +1,7 @@
-import { rodapePortal } from '../componentes/acessoPortal.js?v=20261201';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261201';
-import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261201';
-import { inicializarTema } from '../componentes/tema.js?v=20261201';
+import { rodapePortal } from '../componentes/acessoPortal.js?v=20261202';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261202';
+import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261202';
+import { inicializarTema } from '../componentes/tema.js?v=20261202';
 import {
     usuarioEstaAutenticado,
     obterStartupAtiva,
@@ -9,14 +9,14 @@ import {
     limparStartupAtiva,
     obterUsuarioLogado,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js?v=20261201';
+} from '../servicos/servicoAutenticacao.js?v=20261202';
 import {
     listarStartupsDaConsultoria,
     obterStartupPorId,
     atualizarStartup,
     excluirStartupPorId,
     consultarDadosCnpj
-} from '../servicos/servicoStartups.js?v=20261201';
+} from '../servicos/servicoStartups.js?v=20261202';
 
 inicializarTema();
 

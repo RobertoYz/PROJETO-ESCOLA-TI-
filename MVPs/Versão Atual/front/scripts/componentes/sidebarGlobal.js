@@ -1,6 +1,6 @@
-import { obterUsuarioLogado, usuarioEhTitular, usuarioTemPermissao, removerToken } from '../servicos/servicoAutenticacao.js?v=20261201';
+import { obterUsuarioLogado, usuarioEhTitular, usuarioTemPermissao, removerToken } from '../servicos/servicoAutenticacao.js?v=20261202';
 
-const VERSAO_ASSETS = '20261128';
+const VERSAO_ASSETS = '20261202';
 
 function garantirDependenciasDesignSystem() {
     const head = document.head;
@@ -72,11 +72,11 @@ export function inicializarSidebarGlobal(paginaAtiva = 'inicio') {
             <div class="sidebar-admin-badge">Super Admin Global</div>
 
             <nav class="nav-menu" aria-label="Navegação principal">
-                <a href="admin-dashboard.html" class="nav-item ${paginaAtiva === 'admin' ? 'active' : ''}" title="Painel de Governança" aria-label="Painel de Governança">
+                <a href="admin-dashboard.html" class="nav-item" data-pagina="admin" title="Painel de Governança" aria-label="Painel de Governança">
                     <i class="ph ph-shield-check" aria-hidden="true"></i>
                     <span class="nav-text">Painel de Governança</span>
                 </a>
-                <a href="busca-editais.html" class="nav-item ${paginaAtiva === 'busca' || paginaAtiva === 'radar' ? 'active' : ''}" title="Catálogo de Editais" aria-label="Catálogo de Editais">
+                <a href="busca-editais.html" class="nav-item" data-pagina="busca" title="Catálogo de Editais" aria-label="Catálogo de Editais">
                     <i class="ph ph-crosshair" aria-hidden="true"></i>
                     <span class="nav-text">Catálogo de Editais</span>
                 </a>
@@ -90,7 +90,7 @@ export function inicializarSidebarGlobal(paginaAtiva = 'inicio') {
             </div>
         `;
 
-        configurarComportamentoSidebar(sidebarEl);
+        configurarComportamentoSidebar(sidebarEl, paginaAtiva);
         return;
     }
 
@@ -109,37 +109,37 @@ export function inicializarSidebarGlobal(paginaAtiva = 'inicio') {
         </div>
 
         <nav class="nav-menu" aria-label="Navegação principal">
-            <a href="inicio.html" class="nav-item ${paginaAtiva === 'inicio' ? 'active' : ''}" title="Início" aria-label="Início">
+            <a href="inicio.html" class="nav-item" data-pagina="inicio" title="Início" aria-label="Início">
                 <i class="ph ph-house" aria-hidden="true"></i>
                 <span class="nav-text">Início</span>
             </a>
 
-            <a href="busca-editais.html" class="nav-item ${paginaAtiva === 'busca' || paginaAtiva === 'radar' ? 'active' : ''}" title="Radar de Editais" aria-label="Radar de Editais">
+            <a href="busca-editais.html" class="nav-item" data-pagina="busca" title="Radar de Editais" aria-label="Radar de Editais">
                 <i class="ph ph-crosshair" aria-hidden="true"></i>
                 <span class="nav-text">Radar de Editais</span>
             </a>
 
-            <a href="kanban.html" class="nav-item ${paginaAtiva === 'kanban' ? 'active' : ''}" title="Pipeline Kanban" aria-label="Pipeline Kanban">
+            <a href="kanban.html" class="nav-item" data-pagina="kanban" title="Pipeline Kanban" aria-label="Pipeline Kanban">
                 <i class="ph ph-kanban" aria-hidden="true"></i>
                 <span class="nav-text">Pipeline Kanban</span>
             </a>
 
-            <a href="minutas.html" class="nav-item ${paginaAtiva === 'minutas' ? 'active' : ''}" title="Minutas" aria-label="Minutas">
+            <a href="minutas.html" class="nav-item" data-pagina="minutas" title="Minutas" aria-label="Minutas">
                 <i class="ph ph-file-text" aria-hidden="true"></i>
                 <span class="nav-text">Minutas</span>
             </a>
 
-            <a href="minhas-startups.html" class="nav-item ${paginaAtiva === 'startups' ? 'active' : ''}" title="Minhas Startups" aria-label="Minhas Startups">
+            <a href="minhas-startups.html" class="nav-item" data-pagina="startups" title="Minhas Startups" aria-label="Minhas Startups">
                 <i class="ph ph-buildings" aria-hidden="true"></i>
                 <span class="nav-text">Minhas Startups</span>
             </a>
 
-            <a href="equipe.html" id="navItemSidebarEquipe" class="nav-item ${paginaAtiva === 'equipe' ? 'active' : ''}" style="display: ${podeGerenciarEquipe ? 'flex' : 'none'};" title="Equipe" aria-label="Equipe">
+            <a href="equipe.html" id="navItemSidebarEquipe" class="nav-item" data-pagina="equipe" title="Equipe" aria-label="Equipe">
                 <i class="ph ph-users-three" aria-hidden="true"></i>
                 <span class="nav-text">Equipe</span>
             </a>
 
-            <a href="baixar-app.html" class="nav-item ${paginaAtiva === 'mobile' ? 'active' : ''}" title="App Mobile Android" aria-label="App Mobile Android">
+            <a href="baixar-app.html" class="nav-item" data-pagina="mobile" title="App Mobile Android" aria-label="App Mobile Android">
                 <i class="ph ph-device-mobile" aria-hidden="true"></i>
                 <span class="nav-text">App Mobile</span>
                 <span class="nav-badge">APK</span>
@@ -154,10 +154,14 @@ export function inicializarSidebarGlobal(paginaAtiva = 'inicio') {
         </div>
     `;
 
-    configurarComportamentoSidebar(sidebarEl);
+    sidebarEl.querySelector('#navItemSidebarEquipe').style.display = podeGerenciarEquipe ? 'flex' : 'none';
+    configurarComportamentoSidebar(sidebarEl, paginaAtiva);
 }
 
-function configurarComportamentoSidebar(sidebarEl) {
+function configurarComportamentoSidebar(sidebarEl, paginaAtiva) {
+    for (const link of sidebarEl.querySelectorAll('[data-pagina]')) {
+        link.classList.toggle('active', link.dataset.pagina === (paginaAtiva === 'radar' ? 'busca' : paginaAtiva));
+    }
     let backdrop = document.getElementById('sidebarBackdrop');
     if (!backdrop) {
         backdrop = document.createElement('div');

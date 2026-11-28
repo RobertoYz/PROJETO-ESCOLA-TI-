@@ -1,4 +1,4 @@
-import './guardaPortal.js';
+import './guardaPortal.js?v=20261202';
 
 // Detecta se o aplicativo está rodando em ambiente Capacitor (APK Android)
 const ehCapacitorApp = typeof window !== 'undefined' && (

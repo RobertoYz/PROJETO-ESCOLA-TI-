@@ -3,7 +3,6 @@
    Cobre: Perfil, Minha Assinatura, Detalhe do Edital, Convidar Usuário,
    Permissões de Usuário e Perfil de Visualização da Startup.
    Requer: tokens.css, base.css, componentes.css, layout.css
-   Zero :root duplicado, zero !important, zero hex avulso.
    ========================================================================== */
 
 /* ======================= UTILITÁRIOS DE PÁGINA ======================= */
@@ -441,3 +440,16 @@
         width: 100%;
     }
 }
+
+.grade-planos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--esp-5);
+}
+
+.plano-card { align-items: flex-start; }
+.plano-card .btn { margin-top: auto; }
+.plano-card:has(.selo-primario) { border-color: var(--cor-primaria); }
+.plano-beneficios { padding-inline-start: var(--esp-5); }
+.plano-beneficios li + li { margin-top: var(--esp-2); }
+#painel-pix[hidden], #painel-confirmacao[hidden], #resumo-pre-cadastro[hidden] { display: none; }

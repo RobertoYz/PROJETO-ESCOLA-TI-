@@ -1,7 +1,6 @@
 /* ==========================================================================
    AnjoNexus — Nova Startup (página sem barra lateral, usada no 1º acesso)
    Requer: tokens.css, base.css, componentes.css, paginas-internas.css
-   Zero :root duplicado, zero !important, zero hex avulso.
    ========================================================================== */
 
 body {

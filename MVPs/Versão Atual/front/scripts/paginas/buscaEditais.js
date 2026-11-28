@@ -1,7 +1,7 @@
-import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261201';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261201';
-import { inicializarTema } from '../componentes/tema.js?v=20261201';
-import { obterStartupAtiva, usuarioEstaAutenticado, obterUsuarioLogado } from '../servicos/servicoAutenticacao.js?v=20261201';
+import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261202';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261202';
+import { inicializarTema } from '../componentes/tema.js?v=20261202';
+import { obterStartupAtiva, usuarioEstaAutenticado, obterUsuarioLogado } from '../servicos/servicoAutenticacao.js?v=20261202';
 import {
     listarEditais,
     alternarFavoritoEdital,
@@ -12,7 +12,7 @@ import {
     calcularDiasRestantes,
     editalCorrespondeATermo,
     resolverBadgePrazo
-} from '../servicos/servicoEditais.js?v=20261201';
+} from '../servicos/servicoEditais.js?v=20261202';
 
 if (!usuarioEstaAutenticado()) {
     window.location.replace('login.html');
