@@ -22,6 +22,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
+use App\Mail\MensagemAnjoNexusMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
@@ -602,25 +603,17 @@ class AuthController extends Controller
 
         $linkRedefinicao = $urlBasePaginas . 'redefinir-senha.html?token=' . urlencode($tokenPuro) . '&email=' . urlencode($usuario->email);
 
-        $htmlEmail = "
-        <div style='font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; background-color: #0d0f1a; color: #f8fafc; padding: 32px; border-radius: 12px; border: 1px solid #2e364f;'>
-            <h2 style='color: #818cf8; margin-top: 0;'>Recuperação de Senha — Anjo Nexus</h2>
-            <p style='color: #cbd5e1; line-height: 1.6;'>Olá, <strong>{$usuario->name}</strong>!</p>
-            <p style='color: #cbd5e1; line-height: 1.6;'>Recebemos uma solicitação para redefinir a senha da sua conta no <strong>Anjo Nexus</strong>. Clique no botão abaixo para criar uma nova senha:</p>
-            <div style='text-align: center; margin: 28px 0;'>
-                <a href='{$linkRedefinicao}' style='background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;'>Redefinir Minha Senha</a>
-            </div>
-            <p style='color: #94a3b8; font-size: 13px; line-height: 1.5;'>Este link expira em 60 minutos. Caso o botão não funcione, copie e cole o endereço abaixo no seu navegador:</p>
-            <p style='word-break: break-all; color: #818cf8; font-size: 12px;'>{$linkRedefinicao}</p>
-            <hr style='border: none; border-top: 1px solid #1e293b; margin: 24px 0;'>
-            <p style='color: #64748b; font-size: 12px;'>Se você não solicitou esta alteração, ignore este e-mail com segurança.</p>
-        </div>";
-
         try {
-            Mail::html($htmlEmail, function ($mensagem) use ($usuario) {
-                $mensagem->to($usuario->email, $usuario->name)
-                         ->subject('Recuperação de Senha - Anjo Nexus');
-            });
+            Mail::to($usuario->email, $usuario->name)->send(new MensagemAnjoNexusMail('Recuperação de senha - Anjo Nexus', [
+                'titulo' => 'Redefina sua senha',
+                'nome' => $usuario->name,
+                'paragrafos' => [
+                    'Recebemos um pedido para redefinir a senha da sua conta no Anjo Nexus. Clique no botão abaixo para criar uma nova senha.',
+                ],
+                'botao' => ['texto' => 'Redefinir minha senha', 'url' => $linkRedefinicao],
+                'mostrarLink' => true,
+                'rodape' => 'O link é válido por 60 minutos. Se você não pediu esta alteração, ignore esta mensagem.',
+            ]));
         } catch (\Exception $erro) {
             return response()->json([
                 'message' => 'Falha ao enviar o e-mail de recuperação: ' . $erro->getMessage(),
