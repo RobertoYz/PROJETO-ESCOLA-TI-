@@ -144,6 +144,13 @@
 }
 
 /* =========================== TEMA ESCURO =========================== */
+/* Monitores grandes: páginas internas usam mais da largura (formulários continuam estreitos) */
+@media (min-width: 1800px) {
+    :root {
+        --largura-conteudo: 1440px;
+    }
+}
+
 :root[data-tema="escuro"] {
     color-scheme: dark;
 

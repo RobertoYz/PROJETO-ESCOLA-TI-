@@ -1,4 +1,4 @@
-import { requisicaoApi } from './api.js?v=20261206';
+import { requisicaoApi } from './api.js?v=20261212';
 
 const CHAVE_TOKEN = 'token_autenticacao';
 const CHAVE_TOKEN_PENDENCIA = 'token_pendencia';
@@ -328,12 +328,19 @@ export function possuiStartupSelecionada() {
  * Sem login vai para login.html; sem startup ativa vai para
  * selecionar-startup.html?motivo=sem-startup. Nesses casos a promessa nunca
  * resolve, então o restante do módulo não roda e nenhum dado é carregado.
+ *
+ * `permitirAdminGlobal: true` libera o Administrador Global, que nunca tem startup:
+ * usado só no catálogo (Radar e detalhe do edital), que ele consulta sem startup.
+ * Nesse caso a promessa resolve com null.
  */
-export function exigirStartupAtiva() {
+export function exigirStartupAtiva({ permitirAdminGlobal = false } = {}) {
     const interromper = () => new Promise(() => {});
     if (!usuarioEstaAutenticado()) {
         window.location.replace('login.html');
         return interromper();
+    }
+    if (permitirAdminGlobal && obterUsuarioLogado()?.perfil_acesso === 'admin_global') {
+        return Promise.resolve(null);
     }
     if (!possuiStartupSelecionada()) {
         window.location.replace('selecionar-startup.html?motivo=sem-startup');

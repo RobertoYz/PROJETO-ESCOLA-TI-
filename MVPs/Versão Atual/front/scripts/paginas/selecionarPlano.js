@@ -1,10 +1,10 @@
 import {
     obterTokenPendencia,
     obterEmailPendencia
-} from '../servicos/servicoAutenticacao.js?v=20261206';
-import { requisicaoApi } from '../servicos/api.js?v=20261206';
-import { buscarPlanos } from '../servicos/servicoPlanos.js?v=20261206';
-import { inicializarTema } from '../componentes/tema.js?v=20261206';
+} from '../servicos/servicoAutenticacao.js?v=20261212';
+import { requisicaoApi } from '../servicos/api.js?v=20261212';
+import { buscarPlanos } from '../servicos/servicoPlanos.js?v=20261212';
+import { inicializarTema } from '../componentes/tema.js?v=20261212';
 
 inicializarTema();
 
@@ -178,10 +178,15 @@ async function carregarPlanosNaTela() {
             cabecalho.className = 'pilha-sm';
 
             if (ehPro) {
+                // Etiqueta fora do fluxo do card (componentes.css), para não desalinhar nome e preço
+                cartao.classList.add('plano-destacado');
                 const distintivo = document.createElement('span');
-                distintivo.className = 'selo selo-primario';
-                distintivo.textContent = 'Recomendado';
-                cabecalho.appendChild(distintivo);
+                distintivo.className = 'plano-etiqueta';
+                const estrela = document.createElement('i');
+                estrela.className = 'ph-fill ph-star';
+                estrela.setAttribute('aria-hidden', 'true');
+                distintivo.append(estrela, 'Mais escolhido');
+                cartao.appendChild(distintivo);
             }
 
             const titulo = document.createElement('h3');

@@ -3,13 +3,13 @@ import {
     obterUsuarioLogado,
     usuarioTemPermissao,
     obterStartupAtiva
-} from '../servicos/servicoAutenticacao.js?v=20261206';
-import { requisicaoApi } from '../servicos/api.js?v=20261206';
-import { inicializarTema } from '../componentes/tema.js?v=20261206';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261206';
-import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261206';
+} from '../servicos/servicoAutenticacao.js?v=20261212';
+import { requisicaoApi } from '../servicos/api.js?v=20261212';
+import { inicializarTema } from '../componentes/tema.js?v=20261212';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261212';
+import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261212';
 
-import { exibirModalConfirmacao } from '../componentes/modalGlobal.js?v=20261206';
+import { exibirModalConfirmacao } from '../componentes/modalGlobal.js?v=20261212';
 
 inicializarTema();
 
@@ -248,7 +248,16 @@ async function iniciarModoLista() {
     renderizarCarregamentoLista();
 
     try {
-        const [cards, minutas] = await Promise.all([carregarCardsKanban(), carregarMinutas().catch(() => [])]);
+        const [todosCards, minutas] = await Promise.all([carregarCardsKanban(), carregarMinutas().catch(() => [])]);
+
+        // A minuta é montada a partir do edital: cards criados à mão, sem edital, não entram na lista
+        const cards = todosCards.filter((card) => card.edital_id || card.edital?.id);
+        const semEdital = todosCards.length - cards.length;
+        const aviso = el('avisoCardsSemEdital');
+        aviso.hidden = semEdital === 0;
+        aviso.textContent = semEdital === 1
+            ? '1 card do Kanban não aparece aqui porque foi criado sem edital vinculado. A minuta é gerada a partir dos dados do edital.'
+            : `${semEdital} cards do Kanban não aparecem aqui porque foram criados sem edital vinculado. A minuta é gerada a partir dos dados do edital.`;
 
         if (cards.length === 0) {
             const irRadar = criarBotao('btn btn-primario', 'ph ph-crosshair', 'Abrir Radar de Editais', 'a');
@@ -256,7 +265,9 @@ async function iniciarModoLista() {
             renderizarEstadoLista({
                 icone: 'ph ph-kanban',
                 titulo: 'Nenhum edital no Kanban desta startup',
-                texto: 'Envie editais do Radar para o Kanban. Eles aparecem aqui para você elaborar a minuta de cada um.',
+                texto: semEdital
+                    ? 'Os cards do Kanban desta startup foram criados sem edital. Envie editais do Radar para o Kanban para elaborar a minuta de cada um.'
+                    : 'Envie editais do Radar para o Kanban. Eles aparecem aqui para você elaborar a minuta de cada um.',
                 acoes: [irRadar]
             });
             return;

@@ -16,10 +16,10 @@ import {
     removerToken,
     usuarioEhTitular,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js?v=20261206';
-import { atualizarVisibilidadeSidebarEquipe } from './sidebarGlobal.js?v=20261206';
-import { requisicaoApi, tratarStartupIndisponivel } from '../servicos/api.js?v=20261206';
-import { listarStartupsDaConsultoria } from '../servicos/servicoStartups.js?v=20261206';
+} from '../servicos/servicoAutenticacao.js?v=20261212';
+import { atualizarVisibilidadeSidebarEquipe } from './sidebarGlobal.js?v=20261212';
+import { requisicaoApi, tratarStartupIndisponivel } from '../servicos/api.js?v=20261212';
+import { listarStartupsDaConsultoria } from '../servicos/servicoStartups.js?v=20261212';
 import {
     verificarAlertasMatch,
     marcarAlertaComoLido,
@@ -28,10 +28,10 @@ import {
     marcarAlertaPrazoComoLido,
     marcarTodosAlertasPrazoComoLidos,
     dispararEmailAlertaPrazo
-} from '../servicos/servicoAlertas.js?v=20261206';
-import { listarEditais, calcularDiasRestantes } from '../servicos/servicoEditais.js?v=20261206';
+} from '../servicos/servicoAlertas.js?v=20261212';
+import { listarEditais, calcularDiasRestantes } from '../servicos/servicoEditais.js?v=20261212';
 
-const VERSAO_ASSETS = '20261206';
+const VERSAO_ASSETS = '20261212';
 
 function obterIniciais(nome) {
     const partes = String(nome || 'AN').trim().split(/\s+/).filter(Boolean);
@@ -979,8 +979,8 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
     if (usuarioLogadoAdm?.perfil_acesso === 'admin_global') {
         container.className = 'header-right-group';
         container.innerHTML = `
-            <div class="linha">
-                <span class="selo selo-aviso">
+            <div class="cabecalho-admin">
+                <span class="selo selo-aviso cabecalho-admin-selo">
                     <i class="ph ph-shield-check" aria-hidden="true"></i>
                     <span class="nome-admin"></span>
                 </span>
@@ -989,7 +989,10 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
                 </a>
             </div>
         `;
-        container.querySelector('.nome-admin').textContent = (usuarioLogadoAdm.name || 'Admin') + ' · Super Admin';
+        const rotuloAdmin = (usuarioLogadoAdm.name || 'Admin') + ' · Super Admin';
+        container.querySelector('.nome-admin').textContent = rotuloAdmin;
+        // Em telas estreitas o selo mostra só o escudo (layout.css); o nome continua no title e para leitores de tela
+        container.querySelector('.cabecalho-admin-selo').title = rotuloAdmin;
         return;
     }
 

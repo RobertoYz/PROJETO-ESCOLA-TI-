@@ -257,6 +257,47 @@
 }
 
 /* ======================= ÁREA PRINCIPAL & CABEÇALHO ======================= */
+/* Cabeçalho do Administrador Global: selo com o nome + botão do painel, numa linha só */
+.cabecalho-admin {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--esp-2);
+    min-width: 0;
+}
+
+.cabecalho-admin-selo {
+    min-width: 0;
+}
+
+.cabecalho-admin .nome-admin {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cabecalho-admin .btn {
+    flex-shrink: 0;
+}
+
+/* Telas estreitas: o selo vira só o escudo (o nome fica no title e acessível a leitores de tela) */
+@media (max-width: 640px) {
+    .cabecalho-admin-selo {
+        min-height: var(--controle-sm);
+        min-width: var(--controle-sm);
+        justify-content: center;
+    }
+
+    .cabecalho-admin .nome-admin {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
 .main-content {
     flex: 1;
     min-width: 0;
@@ -530,22 +571,37 @@
         display: inline-flex;
     }
 
+    /* Na gaveta do celular o menu fica sempre expandido. O #sidebar garante a mesma
+       especificidade das regras de "recolhido" do computador, que senão venciam */
+    #sidebar.sidebar.collapsed .nav-menu,
     .sidebar.collapsed .nav-menu {
         padding: var(--esp-3);
         align-items: stretch;
     }
 
+    #sidebar.sidebar.collapsed .nav-item,
     .sidebar.collapsed .nav-item {
         width: 100%;
         justify-content: flex-start;
         padding: 0 var(--esp-3);
     }
 
+    #sidebar.sidebar.collapsed .nav-text,
     .sidebar.collapsed .nav-text,
+    #sidebar.sidebar.collapsed .nav-badge,
     .sidebar.collapsed .nav-badge {
         display: inline;
     }
 
+    #sidebar.sidebar.collapsed .sidebar-footer,
+    .sidebar.collapsed .sidebar-footer {
+        display: block;
+        padding: var(--esp-3);
+    }
+
+    /* Mesma especificidade do #sidebar.sidebar acima (que esconde a gaveta com translateX(-100%));
+       só com .sidebar.mobile-open a regra de esconder vencia e a gaveta nunca aparecia */
+    #sidebar.sidebar.mobile-open,
     .sidebar.mobile-open {
         transform: translateX(0);
     }

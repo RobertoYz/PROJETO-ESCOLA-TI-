@@ -1,37 +1,14 @@
-import { inicializarTema } from '../componentes/tema.js?v=20261206';
+import { inicializarTema } from '../componentes/tema.js?v=20261212';
+import { inicializarTopoPublico } from '../componentes/topoPublico.js?v=20261212';
 
 inicializarTema();
+inicializarTopoPublico();
 
-// Atualiza a URL do QR Code e ajusta links conforme o estado de autenticação
-
-const token = localStorage.getItem('token_autenticacao');
-const navLink = document.getElementById('linkNavTopo');
-const brandLogo = document.getElementById('linkBrandLogo');
+// Quem já está logado vai direto para o painel pelo botão da versão web
 const btnTestarWebMobile = document.getElementById('btnTestarWebMobile');
-
-if (token) {
-    if (navLink) {
-        navLink.href = 'busca-editais.html';
-        navLink.textContent = 'Ver editais';
-    }
-    if (brandLogo) {
-        brandLogo.href = 'busca-editais.html';
-    }
-    if (btnTestarWebMobile) {
-        btnTestarWebMobile.href = 'busca-editais.html';
-        btnTestarWebMobile.textContent = 'Acessar plataforma';
-    }
-} else {
-    if (navLink) {
-        navLink.href = 'login.html';
-        navLink.textContent = 'Entrar';
-    }
-    if (brandLogo) {
-        brandLogo.href = 'login.html';
-    }
-    if (btnTestarWebMobile) {
-        btnTestarWebMobile.href = 'login.html';
-    }
+if (btnTestarWebMobile && localStorage.getItem('token_autenticacao')) {
+    btnTestarWebMobile.href = 'inicio.html';
+    btnTestarWebMobile.textContent = 'Acessar plataforma';
 }
 
 const mobileUrl = `${window.location.origin}/paginas/login.html`;

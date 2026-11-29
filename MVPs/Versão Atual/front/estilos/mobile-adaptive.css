@@ -470,12 +470,6 @@ body.is-capacitor:not(:has(.top-navbar)):not(:has(.admin-header)):not(:has(.topb
         border-bottom: none !important;
     }
 
-    .card-title {
-        font-size: 1.2rem !important;
-        font-weight: 700 !important;
-        color: #fff !important;
-    }
-
     .card-body {
         overflow: visible !important;
         padding: 0 !important;
@@ -766,41 +760,7 @@ body.is-capacitor:not(:has(.top-navbar)):not(:has(.admin-header)):not(:has(.topb
         touch-action: pan-y !important;
     }
 
-    /* Ações touch no card do Kanban para celular */
-    .card-mobile-actions {
-        display: flex !important;
-        gap: 8px !important;
-        margin-top: 10px !important;
-        padding-top: 8px !important;
-        border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-    }
-
-    .btn-card-move {
-        flex: 1 !important;
-        background: rgba(255, 255, 255, 0.08) !important;
-        border: 1px solid rgba(255, 255, 255, 0.15) !important;
-        color: #e2e8f0 !important;
-        padding: 8px 10px !important;
-        font-size: 0.8rem !important;
-        font-weight: 600 !important;
-        border-radius: 8px !important;
-        cursor: pointer !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 4px !important;
-        transition: 0.15s !important;
-    }
-
-    .btn-card-move:active {
-        background: #2563eb !important;
-        color: #fff !important;
-    }
-
-    .btn-card-move:disabled {
-        opacity: 0.25 !important;
-        cursor: not-allowed !important;
-    }
+    /* Ações touch do card do Kanban: estilos em kanban.css (design system) */
 
     .actions-section {
         flex-wrap: wrap !important;

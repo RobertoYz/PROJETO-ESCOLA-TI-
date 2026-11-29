@@ -2,7 +2,7 @@ import {
     exigirStartupAtiva,
     obterStartupAtiva,
     obterUsuarioLogado
-} from '../servicos/servicoAutenticacao.js?v=20261206';
+} from '../servicos/servicoAutenticacao.js?v=20261212';
 import {
     listarEditais,
     alternarFavoritoEdital,
@@ -10,14 +10,14 @@ import {
     calcularDiasRestantes,
     resolverBadgePrazo,
     configurarBotaoUrlOficial
-} from '../servicos/servicoEditais.js?v=20261206';
-import { inicializarTema } from '../componentes/tema.js?v=20261206';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261206';
-import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261206';
+} from '../servicos/servicoEditais.js?v=20261212';
+import { inicializarTema } from '../componentes/tema.js?v=20261212';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261212';
+import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261212';
 
 inicializarTema();
 
-await exigirStartupAtiva();
+await exigirStartupAtiva({ permitirAdminGlobal: true });
 
 const CHAVE_ESTADO_RADAR = 'radar_editais_estado_retorno_v1';
 const CHAVE_CACHE_EDITAL = 'radar_edital_aberto_cache_v1';

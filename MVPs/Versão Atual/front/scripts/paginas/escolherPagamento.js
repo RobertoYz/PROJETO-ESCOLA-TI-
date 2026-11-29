@@ -5,10 +5,10 @@ import {
     salvarTokenPendencia,
     salvarEmailPendencia,
     salvarAgenciaPendencia
-} from '../servicos/servicoAutenticacao.js?v=20261206';
-import { requisicaoApi } from '../servicos/api.js?v=20261206';
-import { gerarNovaCobranca } from '../servicos/servicoPlanos.js?v=20261206';
-import { inicializarTema } from '../componentes/tema.js?v=20261206';
+} from '../servicos/servicoAutenticacao.js?v=20261212';
+import { requisicaoApi } from '../servicos/api.js?v=20261212';
+import { gerarNovaCobranca } from '../servicos/servicoPlanos.js?v=20261212';
+import { inicializarTema } from '../componentes/tema.js?v=20261212';
 
 inicializarTema();
 

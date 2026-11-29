@@ -1,5 +1,6 @@
-import { inicializarTema } from '../componentes/tema.js?v=20261206';
-import { buscarPlanos } from '../servicos/servicoPlanos.js?v=20261206';
+import { inicializarTema } from '../componentes/tema.js?v=20261212';
+import { buscarPlanos } from '../servicos/servicoPlanos.js?v=20261212';
+import { inicializarTopoPublico } from '../componentes/topoPublico.js?v=20261212';
 
 inicializarTema();
 
@@ -13,38 +14,8 @@ if (ehCapacitorApp) {
     window.location.replace('paginas/login.html');
 }
 
+inicializarTopoPublico({ prefixoPaginas: 'paginas/' });
 const topbar = document.getElementById('topbar');
-const btnMenu = document.getElementById('btnMenuMobile');
-
-if (topbar && btnMenu) {
-    btnMenu.addEventListener('click', () => {
-        const aberto = topbar.classList.toggle('menu-open');
-        btnMenu.setAttribute('aria-expanded', String(aberto));
-    });
-
-    topbar.querySelectorAll('.nav-list a').forEach((link) => {
-        link.addEventListener('click', () => {
-            topbar.classList.remove('menu-open');
-            btnMenu.setAttribute('aria-expanded', 'false');
-        });
-    });
-}
-
-if (localStorage.getItem('token_autenticacao')) {
-    document.querySelectorAll('[data-auth-entrar]').forEach((link) => {
-        link.textContent = 'Acessar painel';
-        link.setAttribute('href', 'paginas/inicio.html');
-    });
-
-    document.querySelectorAll('[data-auth-cadastro]').forEach((link) => {
-        const itemLista = link.closest('.nav-mobile-item');
-        if (itemLista) {
-            itemLista.style.display = 'none';
-        } else {
-            link.style.display = 'none';
-        }
-    });
-}
 
 // Seção de planos: quem já tem conta vai para a própria assinatura
 if (localStorage.getItem('token_autenticacao')) {
@@ -113,7 +84,6 @@ if (document.getElementById('planos')) {
 
 const tabs = Array.from(document.querySelectorAll('[data-app-tab]'));
 const panels = Array.from(document.querySelectorAll('[data-app-panel]'));
-const sidebarItems = Array.from(document.querySelectorAll('[data-sidebar-item]'));
 
 function ativarTela(tabAlvo) {
     const chave = tabAlvo.getAttribute('data-app-tab');
@@ -126,10 +96,6 @@ function ativarTela(tabAlvo) {
 
     panels.forEach((panel) => {
         panel.hidden = panel.getAttribute('data-app-panel') !== chave;
-    });
-
-    sidebarItems.forEach((item) => {
-        item.classList.toggle('is-active', item.getAttribute('data-sidebar-item') === chave);
     });
 }
 
@@ -145,3 +111,15 @@ tabs.forEach((tab, index) => {
         ativarTela(tabs[proximo]);
     });
 });
+
+// A marca grande do topo e o logo do cabeçalho não aparecem juntos: o logo do cabeçalho
+// fica escondido enquanto a marca grande está visível e surge quando ela sai da tela.
+// Sem JavaScript (ou sem IntersectionObserver), o logo do cabeçalho fica sempre visível.
+const marcaHero = document.querySelector('.hero-marca');
+if (topbar && marcaHero && 'IntersectionObserver' in window) {
+    const alturaTopo = parseFloat(getComputedStyle(document.body).getPropertyValue('--altura-topbar')) || 92;
+    const observador = new IntersectionObserver(([entrada]) => {
+        topbar.classList.toggle('topbar-marca-oculta', entrada.isIntersecting);
+    }, { rootMargin: `-${alturaTopo}px 0px 0px 0px` });
+    observador.observe(marcaHero);
+}
