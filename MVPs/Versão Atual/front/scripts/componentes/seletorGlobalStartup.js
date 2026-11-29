@@ -16,10 +16,10 @@ import {
     removerToken,
     usuarioEhTitular,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js?v=20261205';
-import { atualizarVisibilidadeSidebarEquipe } from './sidebarGlobal.js?v=20261205';
-import { requisicaoApi, tratarStartupIndisponivel } from '../servicos/api.js?v=20261205';
-import { listarStartupsDaConsultoria } from '../servicos/servicoStartups.js?v=20261205';
+} from '../servicos/servicoAutenticacao.js?v=20261206';
+import { atualizarVisibilidadeSidebarEquipe } from './sidebarGlobal.js?v=20261206';
+import { requisicaoApi, tratarStartupIndisponivel } from '../servicos/api.js?v=20261206';
+import { listarStartupsDaConsultoria } from '../servicos/servicoStartups.js?v=20261206';
 import {
     verificarAlertasMatch,
     marcarAlertaComoLido,
@@ -28,10 +28,10 @@ import {
     marcarAlertaPrazoComoLido,
     marcarTodosAlertasPrazoComoLidos,
     dispararEmailAlertaPrazo
-} from '../servicos/servicoAlertas.js?v=20261205';
-import { listarEditais, calcularDiasRestantes } from '../servicos/servicoEditais.js?v=20261205';
+} from '../servicos/servicoAlertas.js?v=20261206';
+import { listarEditais, calcularDiasRestantes } from '../servicos/servicoEditais.js?v=20261206';
 
-const VERSAO_ASSETS = '20261205';
+const VERSAO_ASSETS = '20261206';
 
 function obterIniciais(nome) {
     const partes = String(nome || 'AN').trim().split(/\s+/).filter(Boolean);

@@ -3,8 +3,8 @@
  * Sem emojis: utiliza exclusivamente ícones Phosphor e variáveis de tokens.css.
  */
 
-import { URL_BASE_API } from '../servicos/api.js?v=20261205';
-import { notificacaoMobile } from './notificacaoMobile.js?v=20261205';
+import { URL_BASE_API } from '../servicos/api.js?v=20261206';
+import { notificacaoMobile } from './notificacaoMobile.js?v=20261206';
 
 class CentralPrazosService {
     constructor() {

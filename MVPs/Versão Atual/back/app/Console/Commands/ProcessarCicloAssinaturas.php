@@ -269,7 +269,7 @@ class ProcessarCicloAssinaturas extends Command
 
             // 1. Minutas
             if (!empty($idsUsuarios) || !empty($idsStartups) || !empty($idsCards)) {
-                Minuta::where(function ($query) use ($idsStartups, $idsUsuarios, $idsCards) {
+                Minuta::withTrashed()->where(function ($query) use ($idsStartups, $idsUsuarios, $idsCards) {
                     if (!empty($idsUsuarios)) {
                         $query->whereIn('user_id', $idsUsuarios);
                     }
@@ -279,7 +279,7 @@ class ProcessarCicloAssinaturas extends Command
                     if (!empty($idsCards)) {
                         $query->orWhereIn('kanban_card_id', $idsCards);
                     }
-                })->delete();
+                })->forceDelete();
             }
 
             // 2. Alertas e Notificações

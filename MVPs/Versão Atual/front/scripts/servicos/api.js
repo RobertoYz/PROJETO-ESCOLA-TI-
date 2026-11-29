@@ -1,5 +1,5 @@
-import './guardaPortal.js?v=20261205';
-import { limparStartupAtiva } from './servicoAutenticacao.js?v=20261205';
+import './guardaPortal.js?v=20261206';
+import { limparStartupAtiva } from './servicoAutenticacao.js?v=20261206';
 
 export const CHAVE_AVISO_STARTUP_INDISPONIVEL = 'aviso_startup_indisponivel';
 const MENSAGEM_STARTUP_INDISPONIVEL = 'A startup selecionada não está mais disponível. Escolha outra.';
@@ -110,8 +110,6 @@ if (typeof window !== 'undefined') {
 export async function requisicaoApi(endpoint, opcoes = {}) {
     const tokenPendencia = sessionStorage.getItem('token_pendencia') || localStorage.getItem('token_pendencia');
     const tokenAutenticacao = localStorage.getItem('token_autenticacao');
-    const emailPendencia = sessionStorage.getItem('email_pendencia') || localStorage.getItem('email_pendencia');
-
     const ehFluxoPendencia = endpoint.includes('/pagamentos/consultar-anterior')
         || endpoint.includes('/planos/gerar-nova-cobranca')
         || endpoint.includes('/auth/cancelar-cadastro-pendente')
@@ -140,9 +138,7 @@ export async function requisicaoApi(endpoint, opcoes = {}) {
         cabecalhos['X-Pending-Token'] = tokenPendencia;
     }
 
-    if (ehFluxoPendencia && emailPendencia && !cabecalhos['X-Pending-Email']) {
-        cabecalhos['X-Pending-Email'] = emailPendencia;
-    }
+    // O e-mail não é mais enviado: a API só identifica a conta pendente pelo token (auditoria A1)
 
     if (startupAtivaId && !cabecalhos['X-Startup-Id']) {
         cabecalhos['X-Startup-Id'] = startupAtivaId;
@@ -157,6 +153,7 @@ export async function requisicaoApi(endpoint, opcoes = {}) {
         headers: cabecalhos
     });
 
+    if (resposta.ok && opcoes.respostaArquivo) return resposta;
     if (resposta.ok && opcoes.respostaBlob) return resposta.blob();
 
     let dados = null;

@@ -60,6 +60,15 @@ class Agencia extends Model
         return $this->assinatura_expira_em->copy()->addDays(2)->isFuture();
     }
 
+    /**
+     * Cadastro que nunca concluiu nenhum pagamento (nunca teve data de expiração definida).
+     * Mesma regra usada em ProcessarCicloAssinaturas para limpar cadastros abandonados.
+     */
+    public function nuncaPagou(): bool
+    {
+        return $this->status_pagamento === 'pendente' && $this->assinatura_expira_em === null;
+    }
+
     public function emPeriodoCarencia(): bool
     {
         return $this->status_pagamento === 'ativo'

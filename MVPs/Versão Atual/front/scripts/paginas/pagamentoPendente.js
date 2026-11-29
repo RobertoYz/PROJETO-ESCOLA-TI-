@@ -9,8 +9,8 @@ import {
     limparDadosPendencia,
     salvarToken,
     removerToken
-} from '../servicos/servicoAutenticacao.js?v=20261205';
-import { inicializarTema } from '../componentes/tema.js?v=20261205';
+} from '../servicos/servicoAutenticacao.js?v=20261206';
+import { inicializarTema } from '../componentes/tema.js?v=20261206';
 
 inicializarTema();
 
@@ -39,8 +39,8 @@ if (!emailPendencia) {
     }
 }
 
-// Se não houver nenhum identificador de conta, retorna ao login corporativo
-if (!tokenPendencia && !emailPendencia) {
+// Sem token não há como identificar a conta (o e-mail serve só para exibição): volta ao login
+if (!tokenPendencia && !localStorage.getItem('token_autenticacao')) {
     window.location.href = 'login.html';
 }
 

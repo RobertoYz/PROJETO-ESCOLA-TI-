@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Models\Startup;
-use App\Models\Plano;
 use App\Models\Minuta;
 use Carbon\Carbon;
 
@@ -13,30 +12,22 @@ class MinutaLimitService
     /**
      * EDTAN-250: Calcula o consumo de minutas geradas por IA no ciclo atual pelo plano
      */
-    public function obterConsumoMinutas(?User $usuario = null, ?Startup $startup = null): array
+    public function obterConsumoMinutas(User $usuario): array
     {
-        $agencia = $usuario?->agencia ?? ($startup ? $startup->agencia : null);
-        $plano = $agencia?->plano ?? Plano::find($agencia?->plano_id) ?? Plano::first();
+        $agencia = $usuario->agencia()->firstOrFail();
+        $plano = $agencia->plano;
 
         $limite = $plano?->limite_minutas_ia ?? 5;
         $agora = Carbon::now();
         $inicioMes = (clone $agora)->startOfMonth();
 
-        $userIds = $agencia ? $agencia->usuarios()->pluck('id')->toArray() : ($usuario ? [$usuario->id] : []);
-        if (empty($userIds) && $usuario) {
-            $userIds = [$usuario->id];
-        }
-
-        $startupIds = $agencia ? $agencia->startups()->pluck('id')->toArray() : ($startup ? [$startup->id] : []);
-
-        $minutasUsadas = Minuta::where(function ($q) use ($userIds, $startupIds) {
-            $q->whereIn('user_id', $userIds);
-            if (!empty($startupIds)) {
-                $q->orWhereIn('startup_id', $startupIds);
-            }
-        })
-        ->where('created_at', '>=', $inicioMes)
-        ->count();
+        // Crédito = só minutas geradas por IA. Versões salvas à mão (origem 'manual') não contam,
+        // e excluir versão ou startup não devolve crédito (withTrashed nos dois níveis).
+        $minutasUsadas = Minuta::withTrashed()
+            ->where('origem', 'ia')
+            ->whereHas('startup', fn ($query) => $query->withTrashed()->where('agencia_id', $agencia->id))
+            ->whereBetween('created_at', [$inicioMes, (clone $agora)->endOfMonth()])
+            ->count();
 
         $disponiveis = max(0, $limite - $minutasUsadas);
         $atingiuLimite = $limite > 0 && $minutasUsadas >= $limite;
@@ -60,7 +51,7 @@ class MinutaLimitService
      */
     public function podeGerarMinuta(User $usuario, ?Startup $startup = null): bool
     {
-        $consumo = $this->obterConsumoMinutas($usuario, $startup);
+        $consumo = $this->obterConsumoMinutas($usuario);
         return !$consumo['atingiu_limite'];
     }
 }

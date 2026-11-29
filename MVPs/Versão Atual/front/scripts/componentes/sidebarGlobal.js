@@ -1,6 +1,6 @@
-import { obterUsuarioLogado, usuarioEhTitular, usuarioTemPermissao, removerToken } from '../servicos/servicoAutenticacao.js?v=20261205';
+import { obterUsuarioLogado, usuarioEhTitular, usuarioTemPermissao, removerToken } from '../servicos/servicoAutenticacao.js?v=20261206';
 
-const VERSAO_ASSETS = '20261205';
+const VERSAO_ASSETS = '20261206';
 
 function garantirDependenciasDesignSystem() {
     const head = document.head;

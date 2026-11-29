@@ -5,10 +5,10 @@ import {
     salvarTokenPendencia,
     salvarEmailPendencia,
     salvarAgenciaPendencia
-} from '../servicos/servicoAutenticacao.js?v=20261205';
-import { requisicaoApi } from '../servicos/api.js?v=20261205';
-import { gerarNovaCobranca } from '../servicos/servicoPlanos.js?v=20261205';
-import { inicializarTema } from '../componentes/tema.js?v=20261205';
+} from '../servicos/servicoAutenticacao.js?v=20261206';
+import { requisicaoApi } from '../servicos/api.js?v=20261206';
+import { gerarNovaCobranca } from '../servicos/servicoPlanos.js?v=20261206';
+import { inicializarTema } from '../componentes/tema.js?v=20261206';
 
 inicializarTema();
 
@@ -63,7 +63,8 @@ if (!modoTroca && !modoRenovacao && !sessionStorage.getItem('aceite_cadastro')) 
     window.location.replace('cadastro.html');
 } else if (!planoSelecionado || !planoSelecionado.id) {
     window.location.replace(urlVoltarPlano);
-} else if (modoRenovacao && !tokenPendencia && !emailPendencia) {
+} else if (modoRenovacao && !tokenPendencia && !localStorage.getItem('token_autenticacao')) {
+    // Sem token não há como identificar a conta (o e-mail serve só para exibição)
     window.location.replace('login.html');
 }
 

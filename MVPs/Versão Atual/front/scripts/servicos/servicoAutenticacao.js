@@ -1,4 +1,4 @@
-import { requisicaoApi } from './api.js?v=20261205';
+import { requisicaoApi } from './api.js?v=20261206';
 
 const CHAVE_TOKEN = 'token_autenticacao';
 const CHAVE_TOKEN_PENDENCIA = 'token_pendencia';
@@ -205,33 +205,18 @@ export async function realizarLogin(credenciais) {
     return resposta;
 }
 
+// O token de pendência vai no cabeçalho X-Pending-Token (requisicaoApi cuida disso).
+// Nada de e-mail ou token na URL: a API não aceita mais e-mail como identificação (auditoria A1)
+// e URL fica registrada em logs e no histórico do navegador.
 export async function consultarPagamentoAnterior() {
-    const email = obterEmailPendencia();
-    const tokenPend = obterTokenPendencia();
-    const params = new URLSearchParams();
-    if (email) params.set('email', email);
-    if (tokenPend) params.set('token_pendencia', tokenPend);
-    const query = params.toString() ? `?${params.toString()}` : '';
-
-    return await requisicaoApi(`/pagamentos/consultar-anterior${query}`, {
+    return await requisicaoApi('/pagamentos/consultar-anterior', {
         method: 'GET'
     });
 }
 
 export async function cancelarCadastroPendente() {
-    const email = obterEmailPendencia();
-    const tokenPend = obterTokenPendencia();
-    const params = new URLSearchParams();
-    if (email) params.set('email', email);
-    if (tokenPend) params.set('token_pendencia', tokenPend);
-    const query = params.toString() ? `?${params.toString()}` : '';
-
-    return await requisicaoApi(`/auth/cancelar-cadastro-pendente${query}`, {
-        method: 'DELETE',
-        body: JSON.stringify({
-            email: email || undefined,
-            token_pendencia: tokenPend || undefined
-        })
+    return await requisicaoApi('/auth/cancelar-cadastro-pendente', {
+        method: 'DELETE'
     });
 }
 

@@ -171,3 +171,7 @@
         min-height: 22rem;
     }
 }
+
+.minutas-versao { flex-wrap: wrap; }
+.minutas-versao .btn, .minutas-acoes .btn { min-height: var(--controle-md); }
+.minutas-versao-textos { flex: 1 1 12rem; min-width: 0; }

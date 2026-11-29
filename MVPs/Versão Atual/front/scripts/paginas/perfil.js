@@ -5,10 +5,10 @@ import {
     atualizarPerfilUsuario,
     cancelarContaDefinitivamente,
     usuarioEhTitular
-} from '../servicos/servicoAutenticacao.js?v=20261205';
-import { inicializarTema } from '../componentes/tema.js?v=20261205';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261205';
-import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261205';
+} from '../servicos/servicoAutenticacao.js?v=20261206';
+import { inicializarTema } from '../componentes/tema.js?v=20261206';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261206';
+import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261206';
 
 inicializarTema();
 

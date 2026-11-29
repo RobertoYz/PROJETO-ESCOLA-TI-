@@ -1,5 +1,5 @@
-import { inicializarTema } from '../componentes/tema.js?v=20261205';
-import { buscarPlanos } from '../servicos/servicoPlanos.js?v=20261205';
+import { inicializarTema } from '../componentes/tema.js?v=20261206';
+import { buscarPlanos } from '../servicos/servicoPlanos.js?v=20261206';
 
 inicializarTema();
 

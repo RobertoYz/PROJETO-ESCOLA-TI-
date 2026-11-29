@@ -22,6 +22,7 @@ return new class extends Migration
             
             // Versionamento de Histórico (RF-33)
             $table->unsignedInteger('versao')->default(1);
+            $table->enum('origem', ['ia', 'manual'])->default('ia'); // ia = gerada pela IA (consome crédito); manual = versão salva à mão
             $table->foreignId('parent_minuta_id')->nullable()->constrained('minutas')->onDelete('set null');
 
             // Conteúdo e Metadados do Projeto
@@ -36,6 +37,10 @@ return new class extends Migration
             $table->string('autor_nome')->nullable(); // Cache do nome do autor para auditoria rápida
             
             $table->timestamps();
+            $table->softDeletes(); // versão excluída continua contando crédito e reservando o número
+
+            // A numeração é por par startup + edital e nunca se repete
+            $table->unique(['startup_id', 'edital_id', 'versao']);
         });
     }
 
