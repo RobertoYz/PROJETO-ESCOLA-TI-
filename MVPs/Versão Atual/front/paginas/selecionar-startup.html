@@ -5,18 +5,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#F4F6FB">
+    <link rel="icon" href="../favicon.svg?v=20261205" type="image/svg+xml">
+    <link rel="icon" href="../favicon.ico?v=20261205" sizes="any">
     <title>Selecionar startup — Anjo Nexus</title>
-    <script src="../scripts/componentes/tema-inicial.js?v=20261202"></script>
+    <script src="../scripts/componentes/tema-inicial.js?v=20261205"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261202">
-    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261202">
-    <link rel="stylesheet" href="../estilos/tokens.css?v=20261202">
-    <link rel="stylesheet" href="../estilos/base.css?v=20261202">
-    <link rel="stylesheet" href="../estilos/componentes.css?v=20261202">
-    <link rel="stylesheet" href="../estilos/paginas-internas.css?v=20261202">
-    <link rel="stylesheet" href="../estilos/startups.css?v=20261202">
+    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261205">
+    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/tokens.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/base.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/componentes.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/paginas-internas.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/startups.css?v=20261205">
 </head>
 <body>
     <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
@@ -48,10 +50,11 @@
         <label class="campo"><span class="campo-rotulo">Buscar startup (opcional)</span>
             <input type="search" id="campo-busca-startup" class="entrada" placeholder="Nome ou CNPJ">
         </label>
+        <div id="mensagem-info" class="alerta alerta-info" role="status" hidden></div>
         <div id="mensagem-sucesso" class="alerta alerta-sucesso" role="status" hidden></div>
         <div id="mensagem-erro" class="alerta alerta-erro" role="alert" hidden></div>
         <div id="lista-startups" class="startups-lista" aria-live="polite"></div>
     </main>
-    <script type="module" src="../scripts/paginas/selecionarStartup.js?v=20261202"></script>
+    <script type="module" src="../scripts/paginas/selecionarStartup.js?v=20261205"></script>
 </body>
 </html>

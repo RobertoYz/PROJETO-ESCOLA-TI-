@@ -5,18 +5,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#F4F6FB">
+    <link rel="icon" href="favicon.svg?v=20261205" type="image/svg+xml">
+    <link rel="icon" href="favicon.ico?v=20261205" sizes="any">
     <title>Editais de fomento, pipeline e minutas — Anjo Nexus</title>
-    <script src="scripts/componentes/tema-inicial.js?v=20261202"></script>
+    <script src="scripts/componentes/tema-inicial.js?v=20261205"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="vendor/phosphor/regular/style.css?v=20261202">
-    <link rel="stylesheet" href="vendor/phosphor/fill/style.css?v=20261202">
-    <link rel="stylesheet" href="estilos/tokens.css?v=20261202">
-    <link rel="stylesheet" href="estilos/base.css?v=20261202">
-    <link rel="stylesheet" href="estilos/componentes.css?v=20261202">
-    <link rel="stylesheet" href="estilos/paginas-internas.css?v=20261202">
-    <link rel="stylesheet" href="estilos/pagina-inicial.css?v=20261202">
+    <link rel="stylesheet" href="vendor/phosphor/regular/style.css?v=20261205">
+    <link rel="stylesheet" href="vendor/phosphor/fill/style.css?v=20261205">
+    <link rel="stylesheet" href="estilos/tokens.css?v=20261205">
+    <link rel="stylesheet" href="estilos/base.css?v=20261205">
+    <link rel="stylesheet" href="estilos/componentes.css?v=20261205">
+    <link rel="stylesheet" href="estilos/paginas-internas.css?v=20261205">
+    <link rel="stylesheet" href="estilos/pagina-inicial.css?v=20261205">
 </head>
 
 <body>
@@ -32,7 +34,7 @@
             <nav aria-label="Navegação principal">
                 <ul class="nav-list">
                     <li><a href="#recursos">Plataforma</a></li>
-                    <li><a href="#planos">Planos e App</a></li>
+                    <li><a href="#planos">Planos</a></li>
                     <li><a href="paginas/baixar-app.html">App Android</a></li>
                     <li class="nav-mobile-item"><a href="paginas/login.html" data-auth-entrar>Entrar</a></li>
                     <li class="nav-mobile-item"><a href="paginas/cadastro.html" class="nav-mobile-primary" data-auth-cadastro>Criar conta</a></li>
@@ -58,9 +60,9 @@
         <section class="hero">
             <div class="container">
                 <div class="hero-head">
-                    <h1 class="hero-title">Encontre editais de fomento e gerencie submissões em um só lugar</h1>
+                    <h1 class="hero-title">Encontre editais<br>de fomento e gerencie submissões em um só lugar</h1>
                     <p class="hero-sub">
-                        Para consultorias e startups que captam via FINEP, FAPESC e FAPESP. Monitore chamadas abertas, organize o pipeline em Kanban e acelere o plano de trabalho com minutas geradas por IA.
+                        Para consultorias e startups que captam via FINEP, FAPESC, FAPESP e de outros estados. Monitore chamadas abertas, organize o pipeline em Kanban e acelere o plano de trabalho com minutas geradas por IA.
                     </p>
                     <div class="hero-cta-row">
                         <a href="paginas/cadastro.html" class="btn btn-primario btn-lg">Criar conta da consultoria</a>
@@ -286,8 +288,57 @@
             </div>
         </section>
 
-        <!-- Faixa Final Escura -->
-        <section id="planos" class="cta-band">
+        <!-- Planos (valores do PlanoSeeder; atualizados por GET /api/planos quando a API responde) -->
+        <section id="planos" class="planos-section" aria-labelledby="tituloPlanos">
+            <div class="container">
+                <div class="bento-head">
+                    <h2 id="tituloPlanos">Planos para cada tamanho de carteira</h2>
+                    <p>Todos com Radar de Editais, Kanban, minutas por IA e app Android. Ciclo mensal de 30 dias, sem fidelidade.</p>
+                </div>
+
+                <div class="planos-grid">
+                    <article class="plano-landing" data-plano-id="1">
+                        <h3 data-plano-nome>Standard</h3>
+                        <p class="plano-landing-preco"><strong data-plano-preco>R$ 49,90</strong><span>/mês</span></p>
+                        <ul class="plano-landing-lista">
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-startups>Até 2 startups</span></li>
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-membros>1 usuário (o titular)</span></li>
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-minutas>Até 3 minutas por IA por mês</span></li>
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-armazenamento>1 GB de arquivos no Kanban</span></li>
+                        </ul>
+                        <a href="paginas/cadastro.html" class="btn btn-secundario plano-landing-acao" data-plano-acao>Começar com Standard</a>
+                    </article>
+
+                    <article class="plano-landing plano-landing-destaque" data-plano-id="2">
+                        <span class="selo selo-primario">Recomendado</span>
+                        <h3 data-plano-nome>Pro</h3>
+                        <p class="plano-landing-preco"><strong data-plano-preco>R$ 99,90</strong><span>/mês</span></p>
+                        <ul class="plano-landing-lista">
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-startups>Até 10 startups</span></li>
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-membros>Até 5 usuários</span></li>
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-minutas>Até 15 minutas por IA por mês</span></li>
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-armazenamento>5 GB de arquivos no Kanban</span></li>
+                        </ul>
+                        <a href="paginas/cadastro.html" class="btn btn-primario plano-landing-acao" data-plano-acao>Começar com Pro</a>
+                    </article>
+
+                    <article class="plano-landing" data-plano-id="3">
+                        <h3 data-plano-nome>Enterprise</h3>
+                        <p class="plano-landing-preco"><strong data-plano-preco>R$ 299,90</strong><span>/mês</span></p>
+                        <ul class="plano-landing-lista">
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-startups>Até 50 startups</span></li>
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-membros>Até 15 usuários</span></li>
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-minutas>Até 50 minutas por IA por mês</span></li>
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-armazenamento>25 GB de arquivos no Kanban</span></li>
+                        </ul>
+                        <a href="paginas/cadastro.html" class="btn btn-secundario plano-landing-acao" data-plano-acao>Começar com Enterprise</a>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Faixa Final -->
+        <section id="comecar" class="cta-band">
             <div class="container cta-grid">
                 <div>
                     <h2>Comece com ativação imediata via PIX</h2>
@@ -335,7 +386,7 @@
         </div>
     </footer>
 
-    <script type="module" src="scripts/paginas/pagina-inicial.js?v=20261202"></script>
+    <script type="module" src="scripts/paginas/pagina-inicial.js?v=20261205"></script>
 </body>
 
 </html>

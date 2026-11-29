@@ -8,8 +8,8 @@ import {
     salvarAgenciaPendencia,
     limparDadosPendencia,
     salvarUsuarioLogado
-} from '../servicos/servicoAutenticacao.js?v=20261202';
-import { inicializarTema } from '../componentes/tema.js?v=20261202';
+} from '../servicos/servicoAutenticacao.js?v=20261205';
+import { inicializarTema } from '../componentes/tema.js?v=20261205';
 
 inicializarTema();
 

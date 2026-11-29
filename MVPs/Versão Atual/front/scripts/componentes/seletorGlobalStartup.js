@@ -16,10 +16,10 @@ import {
     removerToken,
     usuarioEhTitular,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js?v=20261202';
-import { atualizarVisibilidadeSidebarEquipe } from './sidebarGlobal.js?v=20261202';
-import { requisicaoApi } from '../servicos/api.js?v=20261202';
-import { listarStartupsDaConsultoria } from '../servicos/servicoStartups.js?v=20261202';
+} from '../servicos/servicoAutenticacao.js?v=20261205';
+import { atualizarVisibilidadeSidebarEquipe } from './sidebarGlobal.js?v=20261205';
+import { requisicaoApi, tratarStartupIndisponivel } from '../servicos/api.js?v=20261205';
+import { listarStartupsDaConsultoria } from '../servicos/servicoStartups.js?v=20261205';
 import {
     verificarAlertasMatch,
     marcarAlertaComoLido,
@@ -28,10 +28,10 @@ import {
     marcarAlertaPrazoComoLido,
     marcarTodosAlertasPrazoComoLidos,
     dispararEmailAlertaPrazo
-} from '../servicos/servicoAlertas.js?v=20261202';
-import { listarEditais, calcularDiasRestantes } from '../servicos/servicoEditais.js?v=20261202';
+} from '../servicos/servicoAlertas.js?v=20261205';
+import { listarEditais, calcularDiasRestantes } from '../servicos/servicoEditais.js?v=20261205';
 
-const VERSAO_ASSETS = '20261202';
+const VERSAO_ASSETS = '20261205';
 
 function obterIniciais(nome) {
     const partes = String(nome || 'AN').trim().split(/\s+/).filter(Boolean);
@@ -274,6 +274,39 @@ function injetarEstilosHeaderGlobal() {
 
         .btn-engrenagem-startup .ph {
             font-size: 1.15rem;
+        }
+
+        /* Sem startup ativa: botão "Nenhuma startup" e estado vazio no menu */
+        .seletor-startup-botao.sem-startup {
+            border-style: dashed;
+            color: var(--cor-texto-2);
+        }
+
+        .seletor-startup-botao.sem-startup .avatar-startup-sigla {
+            background: var(--cor-superficie-2);
+            color: var(--cor-texto-2);
+        }
+
+        .startup-dropdown-vazio {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--esp-3);
+            padding: var(--esp-4);
+        }
+
+        .startup-dropdown-vazio[hidden],
+        .startup-dropdown-lista[hidden],
+        .startup-dropdown-header[hidden],
+        .startup-dropdown-criar[hidden] {
+            display: none;
+        }
+
+        .startup-dropdown-vazio p {
+            margin: 0;
+            color: var(--cor-texto-2);
+            font-size: var(--texto-md);
+            line-height: 1.5;
         }
 
         .startup-dropdown-criar {
@@ -960,13 +993,8 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
         return;
     }
 
+    // Nunca inventa uma startup: sem startup ativa o seletor mostra o estado vazio
     let startupAtiva = obterStartupAtiva();
-    if (!startupAtiva) {
-        startupAtiva = { id: '1', nome: 'Startup Piloto' };
-        salvarStartupAtiva('1', 'Startup Piloto');
-    }
-
-    const siglaInicial = obterIniciais(startupAtiva.nome);
     const usuarioLocal = obterUsuarioLogado();
     const nomeInicialUsuario = usuarioLocal?.name || 'Usuário';
     const iniciaisUsuario = obterIniciais(nomeInicialUsuario);
@@ -983,8 +1011,15 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
             </button>
 
             <div class="startup-dropdown-menu" id="startupDropdownMenu" role="menu" aria-label="Startups assessoradas">
-                <div class="startup-dropdown-header">Trocar ou configurar startup</div>
+                <div class="startup-dropdown-header" id="startupDropdownTitulo">Trocar ou configurar startup</div>
                 <div class="startup-dropdown-lista" id="startupDropdownLista"></div>
+                <div class="startup-dropdown-vazio" id="startupDropdownVazio" hidden>
+                    <p>Cadastre a primeira startup para usar o Radar, o Kanban e as Minutas.</p>
+                    <a href="cadastrar-startup.html" class="btn btn-primario btn-sm" id="btnVazioCadastrarStartup">
+                        <i class="ph ph-plus" aria-hidden="true"></i>
+                        <span>Cadastrar startup</span>
+                    </a>
+                </div>
                 <a href="cadastrar-startup.html" class="startup-dropdown-criar" id="btnHeaderCriarStartup">
                     <i class="ph ph-plus" aria-hidden="true"></i>
                     <span>Nova startup</span>
@@ -1057,8 +1092,6 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
             </div>
         </div>
     `;
-    container.querySelector('#avatar-startup-sigla').textContent = siglaInicial;
-    container.querySelector('#startupTriggerNome').textContent = startupAtiva.nome;
     container.querySelector('#headerUserIniciais').textContent = iniciaisUsuario;
     container.querySelector('#headerUserName').textContent = nomeInicialUsuario;
     container.querySelector('#btnMenuVisualizarAssinatura').style.display = ehTitular ? 'flex' : 'none';
@@ -1069,6 +1102,41 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
     const startupDropdownLista = document.getElementById('startupDropdownLista');
     const startupTriggerNome = document.getElementById('startupTriggerNome');
     const avatarSigla = document.getElementById('avatar-startup-sigla');
+    const startupDropdownTitulo = document.getElementById('startupDropdownTitulo');
+    const startupDropdownVazio = document.getElementById('startupDropdownVazio');
+    const btnHeaderCriar = document.getElementById('btnHeaderCriarStartup');
+
+    // Atualiza o botão do cabeçalho conforme exista ou não startup ativa
+    function atualizarGatilhoStartup() {
+        if (!startupTriggerBox || !startupTriggerNome || !avatarSigla) return;
+        if (startupAtiva) {
+            startupTriggerBox.classList.remove('sem-startup');
+            startupTriggerBox.setAttribute('aria-label', 'Selecionar startup assessorada');
+            avatarSigla.replaceChildren(document.createTextNode(obterIniciais(startupAtiva.nome)));
+            startupTriggerNome.textContent = startupAtiva.nome || 'Startup';
+        } else {
+            startupTriggerBox.classList.add('sem-startup');
+            startupTriggerBox.setAttribute('aria-label', 'Nenhuma startup selecionada');
+            const icone = document.createElement('i');
+            icone.className = 'ph ph-buildings';
+            avatarSigla.replaceChildren(icone);
+            startupTriggerNome.textContent = 'Nenhuma startup';
+        }
+        if (startupDropdownTitulo) {
+            startupDropdownTitulo.textContent = startupAtiva ? 'Trocar ou configurar startup' : 'Escolha uma startup';
+        }
+    }
+
+    // Mostra a lista de startups ou o estado vazio ("Cadastrar startup")
+    function exibirEstadoVazioStartups(vazio) {
+        if (startupDropdownVazio) startupDropdownVazio.hidden = !vazio;
+        if (startupDropdownLista) startupDropdownLista.hidden = vazio;
+        if (startupDropdownTitulo) startupDropdownTitulo.hidden = vazio;
+        if (btnHeaderCriar) btnHeaderCriar.hidden = vazio;
+    }
+
+    atualizarGatilhoStartup();
+    exibirEstadoVazioStartups(!startupAtiva);
 
     const userMenuBtn = document.getElementById('userMenuBtn');
     const userTriggerBtn = userMenuBtn?.querySelector('.user-trigger-btn');
@@ -1166,10 +1234,13 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
         if (btnVisualizarAssinatura) {
             btnVisualizarAssinatura.style.display = ehOwner ? 'flex' : 'none';
         }
+        const podeCriarStartup = usuarioTemPermissao('startups.criar_editar', usuarioApi || usuarioLocal);
         const btnCriar = document.getElementById('btnHeaderCriarStartup');
         if (btnCriar) {
-            btnCriar.style.display = usuarioTemPermissao('startups.criar_editar', usuarioApi || usuarioLocal) ? 'flex' : 'none';
+            btnCriar.style.display = podeCriarStartup ? '' : 'none';
         }
+        const btnVazioCriar = document.getElementById('btnVazioCadastrarStartup');
+        if (btnVazioCriar) btnVazioCriar.hidden = !podeCriarStartup;
         atualizarVisibilidadeSidebarEquipe(usuarioApi || usuarioLocal);
 
         if (ehOwner) {
@@ -1188,7 +1259,7 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
 
         listaStartups.forEach((st) => {
             const nomeExibicao = st.nome_fantasia || st.razao_social || st.nome || 'Startup';
-            const ehAtiva = String(st.id) === String(ativaAtual.id);
+            const ehAtiva = Boolean(ativaAtual) && String(st.id) === String(ativaAtual.id);
 
             const itemEl = document.createElement('div');
             itemEl.className = `startup-dropdown-item ${ehAtiva ? 'ativa' : ''}`;
@@ -1242,8 +1313,7 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
                 e.stopPropagation();
                 salvarStartupAtiva(st.id, nomeExibicao);
                 startupAtiva = { id: String(st.id), nome: nomeExibicao };
-                if (startupTriggerNome) startupTriggerNome.textContent = nomeExibicao;
-                if (avatarSigla) avatarSigla.textContent = obterIniciais(nomeExibicao);
+                atualizarGatilhoStartup();
                 fecharDropdownStartups();
                 renderizarItensDropdown(listaStartups);
 
@@ -1270,20 +1340,29 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
         }
     });
 
-    renderizarItensDropdown([{ id: startupAtiva.id, nome_fantasia: startupAtiva.nome }]);
+    if (startupAtiva) {
+        renderizarItensDropdown([{ id: startupAtiva.id, nome_fantasia: startupAtiva.nome }]);
+    }
 
     try {
         const startups = await listarStartupsDaConsultoria();
-        if (Array.isArray(startups) && startups.length > 0) {
+        if (Array.isArray(startups)) {
             if (startups[0]?.cota) cotaHeaderStartups = startups[0].cota;
-            const encontrada = startups.find(st => String(st.id) === String(startupAtiva.id)) || startups[0];
-            if (encontrada) {
-                const nomeEncontrado = encontrada.nome_fantasia || encontrada.razao_social;
-                salvarStartupAtiva(encontrada.id, nomeEncontrado);
-                startupAtiva = { id: String(encontrada.id), nome: nomeEncontrado };
-                if (startupTriggerNome) startupTriggerNome.textContent = nomeEncontrado;
-                if (avatarSigla) avatarSigla.textContent = obterIniciais(nomeEncontrado);
+            if (startupAtiva) {
+                const encontrada = startups.find(st => String(st.id) === String(startupAtiva.id));
+                if (encontrada) {
+                    const nomeEncontrado = encontrada.nome_fantasia || encontrada.razao_social || startupAtiva.nome;
+                    salvarStartupAtiva(encontrada.id, nomeEncontrado);
+                    startupAtiva = { id: String(encontrada.id), nome: nomeEncontrado };
+                } else {
+                    // Startup salva não existe mais (apagada ou de outra conta)
+                    startupAtiva = null;
+                    tratarStartupIndisponivel();
+                }
+                atualizarGatilhoStartup();
             }
+            // Sem startup ativa nenhuma é escolhida automaticamente: o usuário escolhe na lista
+            exibirEstadoVazioStartups(startups.length === 0);
             renderizarItensDropdown(startups);
         }
     } catch (_) {}
@@ -1422,12 +1501,18 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
             const vazio = document.createElement('div');
             vazio.className = 'alertas-vazio';
             const icone = document.createElement('i');
-            icone.className = abaAtiva === 'historico' ? 'ph ph-clock-counter-clockwise' : 'ph ph-check-circle';
+            icone.className = !startupAtiva
+                ? 'ph ph-buildings'
+                : (abaAtiva === 'historico' ? 'ph ph-clock-counter-clockwise' : 'ph ph-check-circle');
             icone.setAttribute('aria-hidden', 'true');
             const texto = document.createElement('p');
-            texto.textContent = abaAtiva === 'historico'
-                ? 'Nenhuma notificação no histórico.'
-                : 'Tudo em dia! Nenhum alerta exige sua ação agora.';
+            if (!startupAtiva) {
+                texto.textContent = 'Escolha ou cadastre uma startup para ver as notificações.';
+            } else {
+                texto.textContent = abaAtiva === 'historico'
+                    ? 'Nenhuma notificação no histórico.'
+                    : 'Tudo em dia! Nenhum alerta exige sua ação agora.';
+            }
             vazio.append(icone, texto);
             listaAlertasDropdown.appendChild(vazio);
             return;
@@ -1577,6 +1662,7 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
 
     btnMarcarTodosLidos?.addEventListener('click', async (e) => {
         e.stopPropagation();
+        if (!startupAtiva) return;
         try {
             await Promise.allSettled([
                 marcarTodosAlertasComoLidos(startupAtiva.id),
@@ -1659,5 +1745,10 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
         }
     }
 
-    atualizarTodosAlertas(startupAtiva.id);
+    // O sino só busca alertas quando existe startup ativa
+    if (startupAtiva) {
+        atualizarTodosAlertas(startupAtiva.id);
+    } else {
+        renderizarCentralAlertas();
+    }
 }

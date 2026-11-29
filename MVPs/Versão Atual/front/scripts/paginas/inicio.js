@@ -1,26 +1,21 @@
 import {
-    usuarioEstaAutenticado,
-    possuiStartupSelecionada,
+    exigirStartupAtiva,
     obterStartupAtiva,
     obterUsuarioLogado,
     usuarioEhTitular,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js?v=20261202';
-import { inicializarTema } from '../componentes/tema.js?v=20261202';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261202';
+} from '../servicos/servicoAutenticacao.js?v=20261205';
+import { inicializarTema } from '../componentes/tema.js?v=20261205';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261205';
 import {
     inicializarSeletorGlobal,
     abrirModalEditarPerfil,
     abrirModalMinhaAssinatura
-} from '../componentes/seletorGlobalStartup.js?v=20261202';
+} from '../componentes/seletorGlobalStartup.js?v=20261205';
 
 inicializarTema();
 
-if (!usuarioEstaAutenticado()) {
-    window.location.href = 'login.html';
-} else if (!possuiStartupSelecionada()) {
-    window.location.href = 'selecionar-startup.html';
-}
+await exigirStartupAtiva();
 
 const usuario = obterUsuarioLogado();
 if (usuario?.perfil_acesso === 'admin_global') {

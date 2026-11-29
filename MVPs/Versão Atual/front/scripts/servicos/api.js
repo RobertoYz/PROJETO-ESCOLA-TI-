@@ -1,4 +1,61 @@
-import './guardaPortal.js?v=20261202';
+import './guardaPortal.js?v=20261205';
+import { limparStartupAtiva } from './servicoAutenticacao.js?v=20261205';
+
+export const CHAVE_AVISO_STARTUP_INDISPONIVEL = 'aviso_startup_indisponivel';
+const MENSAGEM_STARTUP_INDISPONIVEL = 'A startup selecionada não está mais disponível. Escolha outra.';
+const MENSAGEM_ERRO_GENERICA = 'Não foi possível concluir a operação agora. Tente novamente em instantes.';
+const PADRAO_ERRO_TECNICO = /App\\Models|SQLSTATE|No query results/i;
+
+// Páginas da conta: funcionam sem startup ativa e nunca redirecionam para a seleção.
+export const PAGINAS_DA_CONTA = [
+    'assinatura.html',
+    'perfil.html',
+    'equipe.html',
+    'convidar-usuario.html',
+    'permissoes-usuario.html',
+    'minhas-startups.html',
+    'cadastrar-startup.html',
+    'selecionar-startup.html'
+];
+
+function paginaAtual() {
+    if (typeof window === 'undefined' || !window.location) return '';
+    return window.location.pathname.split('/').pop().toLowerCase();
+}
+
+/**
+ * Indica se a resposta da API significa que a startup ativa salva no navegador
+ * não existe mais (apagada ou de outra conta).
+ */
+export function respostaIndicaStartupInexistente(status, dados) {
+    const mensagem = String(dados?.message || '');
+    if (status === 404) {
+        const marcador = 'No query results for model [App\\Models\\Startup]';
+        if (!mensagem.includes(marcador)) return false;
+        // Só é a startup ativa se o id citado for o dela (ex.: edição de outra startup por ?id=).
+        const idCitado = mensagem.slice(mensagem.indexOf(marcador) + marcador.length).trim().split(/\s+/)[0];
+        const idAtivo = localStorage.getItem('startup_ativa_id');
+        return !idCitado || !idAtivo || idCitado === idAtivo;
+    }
+    if (status === 403) {
+        return mensagem.includes('A startup selecionada não pertence à sua consultoria');
+    }
+    return false;
+}
+
+/**
+ * Limpa a startup ativa inválida, guarda o aviso e leva o usuário para a seleção
+ * (exceto quando ele já está em uma página da conta).
+ */
+export function tratarStartupIndisponivel() {
+    limparStartupAtiva();
+    try {
+        sessionStorage.setItem(CHAVE_AVISO_STARTUP_INDISPONIVEL, MENSAGEM_STARTUP_INDISPONIVEL);
+    } catch (_) {}
+    if (!PAGINAS_DA_CONTA.includes(paginaAtual()) && typeof window !== 'undefined') {
+        window.location.replace('selecionar-startup.html');
+    }
+}
 
 // Detecta se o aplicativo está rodando em ambiente Capacitor (APK Android)
 const ehCapacitorApp = typeof window !== 'undefined' && (
@@ -116,6 +173,17 @@ export async function requisicaoApi(endpoint, opcoes = {}) {
             if (Array.isArray(primeiroErro) && primeiroErro.length > 0) {
                 mensagemErro = primeiroErro[0];
             }
+        }
+
+        if (respostaIndicaStartupInexistente(resposta.status, dados)) {
+            tratarStartupIndisponivel();
+            mensagemErro = MENSAGEM_STARTUP_INDISPONIVEL;
+        } else if (PADRAO_ERRO_TECNICO.test(String(mensagemErro))) {
+            // Nunca exibe ao usuário mensagens internas do Laravel
+            mensagemErro = MENSAGEM_ERRO_GENERICA;
+        }
+        if (dados && typeof dados.message === 'string' && PADRAO_ERRO_TECNICO.test(dados.message)) {
+            dados.message = mensagemErro;
         }
 
         // Intercepta bloqueio por Pagamento Pendente em qualquer chamada da API

@@ -526,7 +526,91 @@
     color: var(--cor-aviso);
 }
 
-/* Faixa Final Escura */
+/* Planos */
+.planos-section {
+    padding: 8px 0 72px;
+}
+
+/* Âncoras do menu do topo não ficam escondidas atrás do cabeçalho fixo */
+#recursos,
+#planos {
+    scroll-margin-top: 72px;
+}
+
+.planos-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    align-items: stretch;
+}
+
+.plano-landing {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: 10px;
+    padding: 26px;
+}
+
+.plano-landing-destaque {
+    border: 2px solid var(--cor-primaria);
+    box-shadow: var(--sombra-lg);
+}
+
+.plano-landing h3 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin: 0;
+}
+
+.plano-landing-preco {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin: 0;
+    color: var(--cor-texto-2);
+}
+
+.plano-landing-preco strong {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--cor-texto);
+}
+
+.plano-landing-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    font-size: 0.95rem;
+}
+
+.plano-landing-lista li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.plano-landing-lista .ph {
+    color: var(--cor-sucesso);
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+.plano-landing-acao {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+}
+
+/* Faixa Final */
 .cta-band {
     background: var(--cor-superficie-2);
     color: var(--cor-texto);
@@ -635,6 +719,11 @@
 
     .cta-grid {
         grid-template-columns: 1fr;
+    }
+
+    .planos-grid {
+        grid-template-columns: 1fr;
+        max-width: 480px;
     }
 }
 

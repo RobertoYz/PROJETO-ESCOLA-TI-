@@ -1,4 +1,4 @@
-import { inicializarTema } from '../componentes/tema.js?v=20261202';
+import { inicializarTema } from '../componentes/tema.js?v=20261205';
 
 inicializarTema();
 

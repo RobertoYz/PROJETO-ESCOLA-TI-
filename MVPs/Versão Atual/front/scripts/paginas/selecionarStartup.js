@@ -6,13 +6,14 @@ import {
     removerToken,
     usuarioEhTitular,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js?v=20261202';
-import { listarStartupsComCota } from '../servicos/servicoStartups.js?v=20261202';
+} from '../servicos/servicoAutenticacao.js?v=20261205';
+import { listarStartupsComCota } from '../servicos/servicoStartups.js?v=20261205';
+import { CHAVE_AVISO_STARTUP_INDISPONIVEL } from '../servicos/api.js?v=20261205';
 import {
     abrirModalMinhaAssinatura,
     exibirModalLimiteStartups
-} from '../componentes/seletorGlobalStartup.js?v=20261202';
-import { inicializarTema } from '../componentes/tema.js?v=20261202';
+} from '../componentes/seletorGlobalStartup.js?v=20261205';
+import { inicializarTema } from '../componentes/tema.js?v=20261205';
 
 inicializarTema();
 
@@ -350,5 +351,32 @@ botaoNovaStartup?.addEventListener('click', () => {
     window.location.href = 'cadastrar-startup.html';
 });
 
+// Aviso quando o usuário chega aqui vindo de uma página que exige startup
+function exibirAvisoSemStartup() {
+    const divMensagemInfo = document.getElementById('mensagem-info');
+    if (!divMensagemInfo) return;
+
+    let aviso = '';
+    try {
+        aviso = sessionStorage.getItem(CHAVE_AVISO_STARTUP_INDISPONIVEL) || '';
+        sessionStorage.removeItem(CHAVE_AVISO_STARTUP_INDISPONIVEL);
+    } catch (_) {}
+
+    const params = new URLSearchParams(window.location.search);
+    if (!aviso && params.get('motivo') === 'sem-startup') {
+        aviso = 'Escolha ou cadastre uma startup para continuar.';
+    }
+    if (!aviso) return;
+
+    const icone = document.createElement('i');
+    icone.className = 'ph-fill ph-info';
+    icone.setAttribute('aria-hidden', 'true');
+    const texto = document.createElement('span');
+    texto.textContent = aviso;
+    divMensagemInfo.replaceChildren(icone, texto);
+    divMensagemInfo.hidden = false;
+}
+
+exibirAvisoSemStartup();
 verificarFeedbackPosExclusao();
 carregarStartups();

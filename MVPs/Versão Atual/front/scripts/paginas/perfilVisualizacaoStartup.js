@@ -1,23 +1,21 @@
 import {
-    usuarioEstaAutenticado,
+    exigirStartupAtiva,
     obterUsuarioLogado,
     obterStartupAtiva,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js?v=20261202';
+} from '../servicos/servicoAutenticacao.js?v=20261205';
 import {
     obterStartupPorId,
     listarStartupsDaConsultoria
-} from '../servicos/servicoStartups.js?v=20261202';
-import { requisicaoApi } from '../servicos/api.js?v=20261202';
-import { inicializarTema } from '../componentes/tema.js?v=20261202';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261202';
-import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261202';
+} from '../servicos/servicoStartups.js?v=20261205';
+import { requisicaoApi } from '../servicos/api.js?v=20261205';
+import { inicializarTema } from '../componentes/tema.js?v=20261205';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261205';
+import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261205';
 
 inicializarTema();
 
-if (!usuarioEstaAutenticado()) {
-    window.location.href = 'login.html';
-}
+await exigirStartupAtiva();
 
 const usuarioLogado = obterUsuarioLogado();
 if (usuarioLogado?.perfil_acesso === 'admin_global') {
@@ -30,7 +28,7 @@ inicializarSidebarGlobal('startups');
 inicializarSeletorGlobal('container-seletor-global');
 
 const paramsUrl = new URLSearchParams(window.location.search);
-const startupIdParam = paramsUrl.get('id') || obterStartupAtiva()?.id || '1';
+const startupIdParam = paramsUrl.get('id') || obterStartupAtiva()?.id;
 
 const tituloPagina = document.getElementById('tituloPortalStartup');
 const seloEstado = document.getElementById('seloEstadoPortalStartup');
@@ -197,7 +195,7 @@ async function carregarStartupPortal() {
         try {
             const lista = await listarStartupsDaConsultoria();
             const encontrada = Array.isArray(lista)
-                ? lista.find((s) => String(s.id) === String(startupIdParam)) || lista[0]
+                ? lista.find((s) => String(s.id) === String(startupIdParam))
                 : null;
             if (encontrada) {
                 sessionStorage.setItem(CHAVE_CACHE_STARTUP_PORTAL, JSON.stringify(encontrada));
@@ -208,17 +206,9 @@ async function carregarStartupPortal() {
     }
 
     if (!startupAtual) {
-        const ativa = obterStartupAtiva();
-        preencherTelaStartup({
-            id: startupIdParam,
-            nome_fantasia: ativa?.nome || 'Startup Piloto',
-            cnpj: '12.345.678/0001-90',
-            portal_acesso: {
-                existe: false,
-                ativo: true,
-                login: 'startup.piloto'
-            }
-        });
+        // Nunca inventa uma startup: sem dados reais, mostra o erro e bloqueia o formulário
+        exibirFeedback('Não foi possível carregar os dados desta startup. Volte para Minhas Startups e tente novamente.', 'erro');
+        document.getElementById('formPortalVisualizacaoStartup')?.querySelectorAll('input, button').forEach((controle) => { controle.disabled = true; });
     }
 }
 
