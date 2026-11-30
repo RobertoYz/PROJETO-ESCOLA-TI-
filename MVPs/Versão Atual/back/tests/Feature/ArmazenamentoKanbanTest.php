@@ -84,7 +84,7 @@ class ArmazenamentoKanbanTest extends TestCase
             ->assertJsonPath('arquivos.1.id', $pequeno->id)->assertJsonPath('arquivos.0.card_titulo', 'Inscrição')
             ->assertJsonPath('arquivos.0.etapa_nome', 'Backlog');
         $this->getJson('/api/assinatura/consumo')->assertOk()->assertJsonPath('armazenamento.usado_bytes', 18)
-            ->assertJsonPath('creditos_minutas.limite', 15)->assertJsonPath('armazenamento.sem_startup.bytes', 3)
+            ->assertJsonPath('creditos_minutas.limite', 25)->assertJsonPath('armazenamento.sem_startup.bytes', 3)
             ->assertJsonPath('armazenamento.por_startup.1.startup_id', $vazia->id)
             ->assertJsonPath('armazenamento.por_startup.1.usado_bytes', 0);
     }

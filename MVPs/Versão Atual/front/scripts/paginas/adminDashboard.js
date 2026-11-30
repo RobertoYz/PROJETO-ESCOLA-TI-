@@ -1,7 +1,7 @@
-import { requisicaoApi } from '../servicos/api.js?v=20261216';
-import { obterUsuarioLogado, removerToken, limparDadosPendencia } from '../servicos/servicoAutenticacao.js?v=20261216';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261216';
-import { inicializarTema } from '../componentes/tema.js?v=20261216';
+import { requisicaoApi } from '../servicos/api.js?v=20261217';
+import { obterUsuarioLogado, removerToken, limparDadosPendencia } from '../servicos/servicoAutenticacao.js?v=20261217';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261217';
+import { inicializarTema } from '../componentes/tema.js?v=20261217';
 
 inicializarTema();
 

@@ -109,7 +109,7 @@ if (planoSelecionado) {
     if (resumoPlanoCotas) {
         const startups = planoSelecionado.limite_startups ?? 1;
         const membros = planoSelecionado.limite_membros_equipe;
-        const minutas = planoSelecionado.limite_minutas_ia ?? 3;
+        const minutas = planoSelecionado.limite_minutas_ia ?? 5;
         
         let textoMembros = 'Membros ilimitados';
         if (membros !== null && membros !== undefined) {

@@ -16,10 +16,10 @@ import {
     removerToken,
     usuarioEhTitular,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js?v=20261216';
-import { atualizarVisibilidadeSidebarEquipe } from './sidebarGlobal.js?v=20261216';
-import { requisicaoApi, tratarStartupIndisponivel } from '../servicos/api.js?v=20261216';
-import { listarStartupsDaConsultoria } from '../servicos/servicoStartups.js?v=20261216';
+} from '../servicos/servicoAutenticacao.js?v=20261217';
+import { atualizarVisibilidadeSidebarEquipe } from './sidebarGlobal.js?v=20261217';
+import { requisicaoApi, tratarStartupIndisponivel } from '../servicos/api.js?v=20261217';
+import { listarStartupsDaConsultoria } from '../servicos/servicoStartups.js?v=20261217';
 import {
     listarAlertasMatch,
     verificarAlertasMatch,
@@ -30,9 +30,9 @@ import {
     marcarAlertaPrazoComoLido,
     marcarTodosAlertasPrazoComoLidos,
     dispararEmailAlertaPrazo
-} from '../servicos/servicoAlertas.js?v=20261216';
+} from '../servicos/servicoAlertas.js?v=20261217';
 
-const VERSAO_ASSETS = '20261216';
+const VERSAO_ASSETS = '20261217';
 
 // Mapa em memória para deduplicar requisições concorrentes de verificação de alertas na mesma página
 const promessasVerificacaoEmAndamento = new Map();

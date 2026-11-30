@@ -1,5 +1,5 @@
-import './guardaPortal.js?v=20261216';
-import { limparStartupAtiva } from './servicoAutenticacao.js?v=20261216';
+import './guardaPortal.js?v=20261217';
+import { limparStartupAtiva } from './servicoAutenticacao.js?v=20261217';
 
 export const CHAVE_AVISO_STARTUP_INDISPONIVEL = 'aviso_startup_indisponivel';
 const MENSAGEM_STARTUP_INDISPONIVEL = 'A startup selecionada não está mais disponível. Escolha outra.';

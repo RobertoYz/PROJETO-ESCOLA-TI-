@@ -1,4 +1,4 @@
-import { requisicaoApi } from './api.js?v=20261216';
+import { requisicaoApi } from './api.js?v=20261217';
 
 export async function listarEquipeConsultoria() {
     return await requisicaoApi('/equipe', {
