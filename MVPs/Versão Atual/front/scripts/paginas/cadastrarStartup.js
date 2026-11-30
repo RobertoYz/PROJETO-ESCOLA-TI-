@@ -1,11 +1,11 @@
-﻿import {
+import {
     usuarioEstaAutenticado,
     obterUsuarioLogado,
     removerToken
-} from '../servicos/servicoAutenticacao.js?v=20261213';
-import { criarNovaStartup, consultarDadosCnpj } from '../servicos/servicoStartups.js?v=20261213';
-import { exibirModalLimiteStartups } from '../componentes/seletorGlobalStartup.js?v=20261213';
-import { inicializarTema } from '../componentes/tema.js?v=20261213';
+} from '../servicos/servicoAutenticacao.js?v=20261214';
+import { criarNovaStartup, consultarDadosCnpj } from '../servicos/servicoStartups.js?v=20261214';
+import { exibirModalLimiteStartups } from '../componentes/seletorGlobalStartup.js?v=20261214';
+import { inicializarTema } from '../componentes/tema.js?v=20261214';
 
 inicializarTema();
 

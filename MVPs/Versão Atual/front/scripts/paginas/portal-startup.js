@@ -1,7 +1,7 @@
-﻿import { requisicaoApi } from '../servicos/api.js?v=20261213';
-import { removerToken } from '../servicos/servicoAutenticacao.js?v=20261213';
-import { calcularDiasRestantes } from '../servicos/servicoEditais.js?v=20261213';
-import { inicializarTema } from '../componentes/tema.js?v=20261213';
+import { requisicaoApi } from '../servicos/api.js?v=20261214';
+import { removerToken } from '../servicos/servicoAutenticacao.js?v=20261214';
+import { calcularDiasRestantes } from '../servicos/servicoEditais.js?v=20261214';
+import { inicializarTema } from '../componentes/tema.js?v=20261214';
 
 inicializarTema();
 

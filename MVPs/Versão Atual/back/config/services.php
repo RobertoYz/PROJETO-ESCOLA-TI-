@@ -14,6 +14,12 @@ return [
     |
     */
 
+    'ia' => [
+        'gemini_keys' => env('GEMINI_API_KEY'),
+        'deepseek_keys' => env('DEEPSEEK_API_KEY'),
+        'groq_keys' => env('GROQ_API_KEY'),
+    ],
+
     'abacatepay' => [
         'api_key' => env('ABACATEPAY_API_KEY'),
         'webhook_secret' => env('ABACATEPAY_WEBHOOK_SECRET'),

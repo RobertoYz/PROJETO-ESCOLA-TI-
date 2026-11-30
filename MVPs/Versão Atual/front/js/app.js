@@ -1,7 +1,7 @@
-﻿import { inicializarSeletorGlobal } from '../scripts/componentes/seletorGlobalStartup.js?v=20261213';
-import { inicializarSidebarGlobal } from '../scripts/componentes/sidebarGlobal.js?v=20261213';
-import { obterStartupAtiva, usuarioEstaAutenticado } from '../scripts/servicos/servicoAutenticacao.js?v=20261213';
-import { exibirModalAlerta, exibirModalConfirmacao } from '../scripts/componentes/modalGlobal.js?v=20261213';
+import { inicializarSeletorGlobal } from '../scripts/componentes/seletorGlobalStartup.js?v=20261214';
+import { inicializarSidebarGlobal } from '../scripts/componentes/sidebarGlobal.js?v=20261214';
+import { obterStartupAtiva, usuarioEstaAutenticado } from '../scripts/servicos/servicoAutenticacao.js?v=20261214';
+import { exibirModalAlerta, exibirModalConfirmacao } from '../scripts/componentes/modalGlobal.js?v=20261214';
 import {
     listarEditais,
     alternarFavoritoEdital,
@@ -19,7 +19,7 @@ import {
     renderizarDiagnosticoNoPainel,
     configurarBotaoUrlOficial,
     exibirToastFeedback
-} from '../scripts/servicos/servicoEditais.js?v=20261213';
+} from '../scripts/servicos/servicoEditais.js?v=20261214';
 
 if (!usuarioEstaAutenticado()) {
     window.location.replace('login.html');

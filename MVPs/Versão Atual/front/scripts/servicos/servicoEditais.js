@@ -1,4 +1,4 @@
-﻿import { requisicaoApi } from './api.js?v=20261213';
+import { requisicaoApi } from './api.js?v=20261214';
 
 /**
  * Busca a listagem de editais da API com suporte a filtro por fonte, favoritos e startup ativa.

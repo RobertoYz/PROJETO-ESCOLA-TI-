@@ -61,7 +61,7 @@
    - Consulte [LOG-REDESIGN-FRONT.md](LOG-REDESIGN-FRONT.md) para o redesign e as telas `inicio.html`, `minutas.html`, `perfil.html`, `assinatura.html` e `detalhe-edital.html`. Use tokens para cores, ícones Phosphor, alvos de pelo menos 44 px e `.campo-erro` com `aria-invalid`. Renderize dados de API com `createElement` e `textContent`. Não use `!important`, cores hexadecimais fora de `tokens.css` ou emojis na interface.
    - **Camadas de CSS:** `tokens.css` → `base.css` → `componentes.css` (botões, campos, cartões, selos, chips, alertas, modal `<dialog>`, tabela, etapas, estados vazio/carregando/erro e `.topo-simples`) → `layout.css` (app-shell, menu lateral recolhido e cabeçalho) → `paginas-internas.css` + um CSS por área (`autenticacao.css`, `radar.css`, `minutas.css`, `startups.css`, `equipe.css`, `kanban.css`, `cadastrar-startup.css`, `portal-startup.css`, `admin-dashboard.css`, `pagina-inicial.css`). A vitrine viva dos componentes é `paginas/amostra-design.html` (`amostra-design.css` + `amostraDesign.js`).
    - **Regras obrigatórias:** zero `!important` e zero cor hexadecimal fora de `tokens.css`; sem emojis na interface; nada vindo da API entra por `innerHTML` com interpolação (montar com DOM/`textContent`); erros de formulário exibidos por campo (`.campo-erro` + `aria-invalid`); alvos de toque com no mínimo 44px. Na interface, o termo é **"Usuário"** (não "Consultor").
-   - **Versão de cache (`?v=AAAAMMDD`):** Todo `<link>`/`<script>` local e todo `import` entre módulos carrega `?v=`. Sempre que algo mudar no front, trocar o número em **todos** os arquivos de uma vez (inclusive o `VERSAO_ASSETS` de `seletorGlobalStartup.js`). (e o de `sidebarGlobal.js`). **Versão atual: `20261213`.**
+   - **Versão de cache (`?v=AAAAMMDD`):** Todo `<link>`/`<script>` local e todo `import` entre módulos carrega `?v=`. Sempre que algo mudar no front, trocar o número em **todos** os arquivos de uma vez (inclusive o `VERSAO_ASSETS` de `seletorGlobalStartup.js`). (e o de `sidebarGlobal.js`). **Versão atual: `20261214`.**
    - **Larguras de tela:** as páginas foram conferidas em 768, 1024, 1280, 1920 e 2560px, nos dois temas (sem rolagem lateral, sem elemento saindo da tela e sem texto com contraste abaixo de 3). A partir de 1800px, `--largura-conteudo` passa de 1200px para 1440px (`@media` em `tokens.css`); `.pagina-estreita` (formulários) não muda. O Kanban tem rolagem lateral de propósito nas colunas.
    - **Kanban em telas estreitas (até 900px):** os botões "Voltar etapa" / "Avançar" de cada card aparecem com estilos do `kanban.css` (`.kanban-card .card-mobile-actions`). As regras antigas do `mobile-adaptive.css` que pintavam o título do card de branco e os botões com cores do tema escuro foram removidas (deixavam o texto invisível no tema claro).
    - **Kanban no computador (a partir de 901px):** o quadro ocupa a altura que sobra da tela (`.main-content` com `100dvh` e `overflow: hidden`, só nesta página), então a barra de rolagem horizontal fica sempre no rodapé; cada coluna rola na vertical por dentro (`.column-body`).
@@ -92,18 +92,28 @@
 9. **Melhorias de Desempenho e Governança Web (Novembro/2026 - Branch `EDTAN-370-Ajustes-de-Performance`):**
    - **Servidor Web e Deploy (`front/.htaccess` e `routes/api.php`):**
      - Compressão ativa via `mod_deflate` para `text/html`, `text/css`, `application/javascript`, `text/javascript`, `application/json`, `image/svg+xml` e `text/plain`.
-     - Cache estático longo (1 ano, `max-age=31536000, public, immutable`) via `mod_expires` e `mod_headers` para CSS, JS, fontes, `.webp`, `.png`, `.jpg` e `.svg`, controlado pelo versionamento de query string (`?v=`).
+     - Cache estático longo (1 ano, `max-age=31536000, public, immutable`) via `mod_expires` e `mod_headers` para CSS, JS e fontes, controlado pelo versionamento de query string (`?v=`).
+     - Imagens (`.webp`, `.png`, `.jpg`, `.svg`) com cache de 7 dias (`max-age=604800, public`), sem diretiva `immutable`, permitindo atualização visual sem dependência de query string.
+     - Pacotes Android (`.apk`) com bypass total de cache (`Cache-Control: no-cache, must-revalidate` e `Expires: 0`) para downloads de versões novas sem retenção local.
      - Arquivos `.html` configurados com `Cache-Control: no-cache, no-store, must-revalidate` para garantir validação imediata e recebimento de novas versões de assets.
      - Respostas da API (`/api/...` e `/sanctum/...`) com cabeçalho estrito `Cache-Control: no-store, no-cache, must-revalidate, max-age=0` impedindo qualquer cache de dados de usuários ou agências.
-     - Rota `/api/deploy/executar-migracoes` executa `optimize:clear` seguido imediatamente por `optimize` (gerando cache compilado de rotas e configurações para produção) e exibindo a saída do Artisan.
+     - Rota `/api/deploy/executar-migracoes` reordenada para segurança estrita de cache: `optimize:clear` → `migrate` → `db:seed AdminGlobalSeeder` → `optimize`. Dessa forma o cache prévio é limpo antes das migrações e do seeder, gerando a compilação final somente no término.
+   - **Governança de Configuração do Laravel (`config:cache` / `artisan optimize`):**
+     - Proibição absoluta de chamadas `env()` fora do diretório `config/` (o cache compilado anula a leitura do `.env` em runtime, fazendo `env()` retornar `null`).
+     - Chaves de IA consolidadas em `config/services.php` (`services.ia.gemini_keys`, `deepseek_keys`, `groq_keys`), com sorteio de chaves separadas por vírgula em `MinutaAiService` e `DeepSeekService`.
+     - Criação de `config/admin.php` para credenciais iniciais do `AdminGlobalSeeder` (`admin.email` e `admin.password`).
+     - Criação de `config/assinaturas.php` para prazos de expurgo do comando `ProcessarCicloAssinaturas` (`assinaturas.dias_expurgo_nunca_pago` e `assinaturas.dias_expurgo_suspensa`).
+     - Testes automatizados dedicados em `tests/Feature/ConfigOptimizacaoTest.php` cobrindo rotação de chaves e seeder de admin.
    - **Configuração de Produção (`back/.env.production.example`):**
      - `LOG_LEVEL=warning` e `CACHE_STORE=file` (aliviando conexões MySQL na hospedagem compartilhada sem Redis).
    - **Redução de Requisições no Front-end (`seletorGlobalStartup.js` e `servicoAutenticacao.js`):**
      - O cabeçalho global realiza apenas leitura leve de alertas no carregamento (`GET /alertas/match` e `GET /alertas/prazos-criticos`). O recálculo pesado (`POST /alertas/verificar` e `POST /alertas/prazos-criticos/verificar`) roda no máximo uma vez a cada 6 horas por startup (chave `localStorage` `alertas_verificados_em_<id>`) ou na troca de startup ativa.
      - Fallback redundante que baixava todos os editais (`listarEditais()`) foi totalmente removido.
      - Dados do usuário (`/auth/perfil`) e assinatura do titular (`/assinatura/atual`) possuem cache de 10 minutos em `sessionStorage` (`perfil_atualizado_em` e `assinatura_atualizada_em`), evitando requisições repetidas na navegação interna. Telas específicas (`perfil.html` e `assinatura.html`) continuam consultando a API de forma atualizada.
+     - `limparUsuarioLogado()` e `salvarToken()` em `servicoAutenticacao.js` limpam as chaves `assinatura_atual_cache` e `assinatura_atualizada_em` do `sessionStorage`, prevenindo herança indevida de dados na troca de conta ou novo login.
+     - Remoção de BOM UTF-8 invisível de todos os arquivos do front.
      - Remoção definitiva de `front/scripts/componentes/centralPrazos.js` (código não referenciado que chamava rota inexistente).
-     - Versão de cache atualizada para `20261213`.
+     - Versão de cache atualizada para `20261214`.
    - **Otimização de Banco de Dados e Detecção de N+1:**
      - Índices adicionados direto nas migrations `create_*`:
        - `editals`: índices em `deadline`, `status` e `fonte` (agilizando filtros do Radar, syncs de spiders e varreduras de prazos).
@@ -141,7 +151,10 @@ MVPs/Versão Atual/back/
 ├── bootstrap/
 │   └── app.php                                                 # Registra rotas (web, api, console) e aliases de middleware ('check.pagamento', 'startup.ativa')
 ├── config/
-│   └── cors.php                                                # Configuração CORS permitindo http://localhost:5500, http://127.0.0.1:5500 e headers customizados (X-Startup-Id, X-Pending-Token, X-Pending-Email, X-Frontend-Url)
+│   ├── admin.php                                               # Configuração de credenciais do Administrador Global (ADMIN_GLOBAL_EMAIL, ADMIN_GLOBAL_PASSWORD)
+│   ├── assinaturas.php                                         # Configuração de prazos de expurgo LGPD (ASSINATURA_DIAS_EXPURGO_NUNCA_PAGO, ASSINATURA_DIAS_EXPURGO_SUSPENSA)
+│   ├── cors.php                                                # Configuração CORS permitindo http://localhost:5500, http://127.0.0.1:5500 e headers customizados (X-Startup-Id, X-Pending-Token, X-Pending-Email, X-Frontend-Url)
+│   └── services.php                                            # Credenciais de serviços de terceiros (AbacatePay, Postmark, AWS e chaves de IA com rotatividade: gemini_keys, deepseek_keys, groq_keys)
 ├── routes/
 │   ├── api.php                                                 # Definição de endpoints REST da API (públicos, convites 2 canais, auth:sanctum, equipe, check.pagamento, kanban, minutas, cnpj)
 │   ├── console.php                                             # Comandos Artisan base (inspire) e agendamento diário do ciclo de assinaturas (assinaturas:processar-ciclo às 03:00)
@@ -275,6 +288,7 @@ MVPs/Versão Atual/back/
     ├── AuthApiTest.php                                         # Testa verificar-email, registrar-com-plano, login ativo (200), login pendente (403) e recuperação/redefinição de senha (60 min)
     ├── CancelamentoContaApiTest.php                            # Testa hard delete em cascata LGPD (EDTAN-158), validação de senha/ciente_lgpd, liberação de e-mail, RBAC e carência de 2 dias em isPagamentoAtivo()
     ├── CnpjApiTest.php                                         # Testa consulta BrasilAPI, fallback ReceitaWS, rejeição 422 Módulo 11 sem chamada HTTP, erro 404 e cache de 7 dias
+    ├── ConfigOptimizacaoTest.php                               # Testa blindagem de config() sob artisan optimize, rotatividade de chaves de IA (MinutaAiService/DeepSeekService) e override do AdminGlobalSeeder
     ├── EditalFavoritoTest.php                                  # Testa toggle de favoritos, filtro ?favoritos=1 e isolamento de favoritos entre usuários
     ├── EquipeManagementAndInviteTest.php                       # Testa convite em 2 canais (PIN 6 dígitos + token), bloqueio login pendente/inativo, limite de 5 tentativas, proibição de delegação transitiva, Anti-IDOR, enforcement RBAC e revogação Sanctum (EDTAN-163)
     ├── EquipeQuotaLimitTest.php                                # Testa governança de cotas de equipe (8 cenários: inclusão titular, convite pendente, inativação liberando vaga, bloqueio reativação cheia, reativação liberada, cancelamento pendente, reenvio liberado, upgrade/ilimitado - EDTAN-309)

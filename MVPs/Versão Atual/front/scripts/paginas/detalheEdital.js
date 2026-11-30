@@ -1,8 +1,8 @@
-﻿import {
+import {
     exigirStartupAtiva,
     obterStartupAtiva,
     obterUsuarioLogado
-} from '../servicos/servicoAutenticacao.js?v=20261213';
+} from '../servicos/servicoAutenticacao.js?v=20261214';
 import {
     listarEditais,
     alternarFavoritoEdital,
@@ -10,10 +10,10 @@ import {
     calcularDiasRestantes,
     resolverBadgePrazo,
     configurarBotaoUrlOficial
-} from '../servicos/servicoEditais.js?v=20261213';
-import { inicializarTema } from '../componentes/tema.js?v=20261213';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261213';
-import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261213';
+} from '../servicos/servicoEditais.js?v=20261214';
+import { inicializarTema } from '../componentes/tema.js?v=20261214';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261214';
+import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261214';
 
 inicializarTema();
 

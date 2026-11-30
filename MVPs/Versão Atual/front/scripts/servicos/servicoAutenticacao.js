@@ -1,4 +1,4 @@
-﻿import { requisicaoApi } from './api.js?v=20261213';
+import { requisicaoApi } from './api.js?v=20261213';
 
 const CHAVE_TOKEN = 'token_autenticacao';
 const CHAVE_TOKEN_PENDENCIA = 'token_pendencia';
@@ -104,6 +104,8 @@ export function limparUsuarioLogado() {
         localStorage.removeItem(CHAVE_USUARIO_NOME);
         localStorage.removeItem(CHAVE_USUARIO_EMAIL);
         sessionStorage.removeItem(CHAVE_PERFIL_ATUALIZADO_EM);
+        sessionStorage.removeItem('assinatura_atual_cache');
+        sessionStorage.removeItem('assinatura_atualizada_em');
     } catch (_) {}
 }
 
@@ -217,6 +219,7 @@ export async function cadastrarUsuario(dadosCadastro) {
 }
 
 export async function realizarLogin(credenciais) {
+    limparUsuarioLogado();
     const resposta = await requisicaoApi('/auth/login', {
         method: 'POST',
         body: JSON.stringify(credenciais)
@@ -254,6 +257,11 @@ export async function cancelarContaDefinitivamente({ password, ciente_lgpd = tru
 }
 
 export function salvarToken(token) {
+    try {
+        sessionStorage.removeItem('assinatura_atual_cache');
+        sessionStorage.removeItem('assinatura_atualizada_em');
+        sessionStorage.removeItem(CHAVE_PERFIL_ATUALIZADO_EM);
+    } catch (_) {}
     localStorage.setItem(CHAVE_TOKEN, token);
 }
 
