@@ -1058,11 +1058,55 @@ body.dark-mode .modal-overlay {
     border: 1px solid var(--border-subtle);
     padding: 10px 14px;
     border-radius: 8px;
-    transition: border-color 0.15s;
+    gap: 12px;
+    transition: border-color 0.15s, background-color 0.15s;
 }
 
 .anexo-item-card:hover {
     border-color: var(--border-focus);
+}
+
+.anexo-item-acoes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.btn-anexo-acao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 5px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    font-family: inherit;
+    border-radius: 6px;
+    border: 1px solid var(--border-field, rgba(255, 255, 255, 0.15));
+    background: var(--bg-surface-elevated, #1e293b);
+    color: var(--text-main, #e2e8f0);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-anexo-acao:hover {
+    background: var(--accent-action, #0284c7);
+    border-color: var(--accent-action, #0284c7);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.btn-anexo-excluir {
+    background: transparent;
+    border-color: rgba(239, 68, 68, 0.35);
+    color: #f87171;
+}
+
+.btn-anexo-excluir:hover {
+    background: #ef4444;
+    border-color: #ef4444;
+    color: #ffffff;
 }
 
 .minuta-editor-area {

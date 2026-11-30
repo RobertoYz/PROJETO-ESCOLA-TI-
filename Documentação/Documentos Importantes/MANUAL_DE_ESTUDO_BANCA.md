@@ -9,6 +9,7 @@ A coleta automatizada de editais é executada pela camada de Spiders (baseada no
      b) Rota de Contingência (Headless Chrome): Caso a chamada direta seja bloqueada por WAF ou desafios de sessão, o Spider aciona o `Browsershot::url($url)` (Puppeteer / Chromium sem interface visual), injetando uma Promise JavaScript no contexto do navegador com headers da sessão para retornar o JSON compilado.
    - Resultado: Mais de 470 chamadas públicas indexadas com 100% de integridade estrutural em segundos.
 
+
 2. FAPEMIG - Minas Gerais (FapemigSpider.php) — SSR Nuxt.js, Regex e Subpáginas:
    - Desafio Técnico: O novo portal da FAPEMIG (`fapemig.br`) foi construído com Vue.js / Nuxt.js com renderização Server-Side (SSR) e hidratação dinâmica no cliente. Os anexos (PDFs oficiais) residem em um subdomínio de backend WordPress (`api.site.fapemig.br/wp-content/uploads/`) com URLs codificadas em Unicode (`\\u002F`).
    - Solução em Código:

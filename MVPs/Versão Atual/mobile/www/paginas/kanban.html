@@ -1802,14 +1802,29 @@
                 item.className = 'anexo-item-card';
 
                 const nome = document.createElement('span');
+                nome.style.flex = '1';
+                nome.style.minWidth = '0';
+                nome.style.overflow = 'hidden';
+                nome.style.textOverflow = 'ellipsis';
+                nome.style.whiteSpace = 'nowrap';
                 nome.textContent = arq.nome_arquivo + ' · ' + (arq.tamanho_bytes / 1048576).toLocaleString('pt-BR', {maximumFractionDigits: 2}) + ' MB';
+                nome.title = arq.nome_arquivo;
+
+                const acoes = document.createElement('div');
+                acoes.className = 'anexo-item-acoes';
+
                 const baixar = document.createElement('button');
-                baixar.textContent = 'Baixar';
+                baixar.type = 'button';
+                baixar.className = 'btn-anexo-acao';
+                baixar.innerHTML = '⬇ Baixar';
                 baixar.onclick = () => baixarAnexo(arq.id, arq.nome_arquivo).catch(erro => exibirAlertaLimiteUpload(erro.message));
-                item.append(nome, baixar);
+                acoes.appendChild(baixar);
+
                 if (usuarioTemPermissao('kanban.gerenciar')) {
                     const excluir = document.createElement('button');
-                    excluir.textContent = 'Excluir';
+                    excluir.type = 'button';
+                    excluir.className = 'btn-anexo-acao btn-anexo-excluir';
+                    excluir.innerHTML = '🗑 Excluir';
                     excluir.onclick = async () => {
                         if (!window.confirm('Excluir permanentemente ' + arq.nome_arquivo + '?')) return;
                         try {
@@ -1820,8 +1835,10 @@
                             exibirAlertaLimiteUpload(erro.message);
                         }
                     };
-                    item.append(excluir);
+                    acoes.appendChild(excluir);
                 }
+
+                item.append(nome, acoes);
                 container.appendChild(item);
             });
         }
