@@ -5,10 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#F4F6FB">
-    <link rel="icon" href="../favicon.svg?v=20261212" type="image/svg+xml">
-    <link rel="icon" href="../favicon.ico?v=20261212" sizes="any">
+    <link rel="icon" href="../favicon.svg?v=20261217" type="image/svg+xml">
+    <link rel="icon" href="../favicon.ico?v=20261217" sizes="any">
     <title>Kanban — Anjo Nexus</title>
-    <script src="../scripts/componentes/tema-inicial.js?v=20261212"></script>
+    <script src="../scripts/componentes/tema-inicial.js?v=20261217"></script>
     <script>
         if (!localStorage.getItem('token_autenticacao')) {
             window.location.replace('login.html');
@@ -23,14 +23,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261212">
-    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261212">
-    <link rel="stylesheet" href="../estilos/tokens.css?v=20261212">
-    <link rel="stylesheet" href="../estilos/base.css?v=20261212">
-    <link rel="stylesheet" href="../estilos/componentes.css?v=20261212">
-    <link rel="stylesheet" href="../estilos/layout.css?v=20261212">
-    <link rel="stylesheet" href="../estilos/kanban.css?v=20261212">
-    <link rel="stylesheet" href="../estilos/mobile-adaptive.css?v=20261212">
+    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261217">
+    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/tokens.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/base.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/componentes.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/layout.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/kanban.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/mobile-adaptive.css?v=20261217">
 </head>
 
 <body>
@@ -243,13 +243,13 @@
 
 
     <script type="module">
-        import { inicializarSeletorGlobal } from '../scripts/componentes/seletorGlobalStartup.js?v=20261212';
-        import { inicializarSidebarGlobal } from '../scripts/componentes/sidebarGlobal.js?v=20261212';
-        import { exibirModalAlerta, exibirModalConfirmacao } from '../scripts/componentes/modalGlobal.js?v=20261212';
-        import { baixarAnexo, excluirAnexo } from '../scripts/servicos/arquivosKanban.js?v=20261212';
-        import { usuarioTemPermissao, exigirStartupAtiva } from '../scripts/servicos/servicoAutenticacao.js?v=20261212';
-        import { respostaIndicaStartupInexistente, tratarStartupIndisponivel } from '../scripts/servicos/api.js?v=20261212';
-        import { inicializarTema } from '../scripts/componentes/tema.js?v=20261212';
+        import { inicializarSeletorGlobal } from '../scripts/componentes/seletorGlobalStartup.js?v=20261217';
+        import { inicializarSidebarGlobal } from '../scripts/componentes/sidebarGlobal.js?v=20261217';
+        import { exibirModalAlerta, exibirModalConfirmacao } from '../scripts/componentes/modalGlobal.js?v=20261217';
+        import { baixarAnexo, excluirAnexo } from '../scripts/servicos/arquivosKanban.js?v=20261217';
+        import { usuarioTemPermissao, exigirStartupAtiva } from '../scripts/servicos/servicoAutenticacao.js?v=20261217';
+        import { respostaIndicaStartupInexistente, tratarStartupIndisponivel } from '../scripts/servicos/api.js?v=20261217';
+        import { inicializarTema } from '../scripts/componentes/tema.js?v=20261217';
 
         inicializarTema();
         await exigirStartupAtiva();

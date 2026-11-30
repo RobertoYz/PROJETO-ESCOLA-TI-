@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -e
 
+# Se existir o entrypoint montado no volume, executa-o preferencialmente para refletir alteracoes no host
+if [ -f "/var/www/html/docker/entrypoint.sh" ] && [ "$(realpath "$0" 2>/dev/null)" != "$(realpath "/var/www/html/docker/entrypoint.sh" 2>/dev/null)" ]; then
+    exec bash /var/www/html/docker/entrypoint.sh "$@"
+fi
+
 cd /var/www/html
 
 echo "=================================================="
@@ -93,8 +98,10 @@ rm -rf public/storage >/dev/null 2>&1 || true
 php artisan storage:link --force >/dev/null 2>&1 || true
 php artisan optimize:clear || true
 
+export PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-8}"
+
 echo "=================================================="
-echo " 🚀 [Anjo Nexus API] Servidor pronto em 0.0.0.0:8000"
+echo " 🚀 [Anjo Nexus API] Servidor pronto em 0.0.0.0:8000 (${PHP_CLI_SERVER_WORKERS} workers)"
 echo "=================================================="
 
 cd /var/www/html/public

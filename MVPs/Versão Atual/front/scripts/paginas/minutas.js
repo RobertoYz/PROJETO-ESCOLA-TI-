@@ -3,13 +3,13 @@ import {
     obterUsuarioLogado,
     usuarioTemPermissao,
     obterStartupAtiva
-} from '../servicos/servicoAutenticacao.js?v=20261212';
-import { requisicaoApi } from '../servicos/api.js?v=20261212';
-import { inicializarTema } from '../componentes/tema.js?v=20261212';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261212';
-import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261212';
+} from '../servicos/servicoAutenticacao.js?v=20261217';
+import { requisicaoApi } from '../servicos/api.js?v=20261217';
+import { inicializarTema } from '../componentes/tema.js?v=20261217';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261217';
+import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261217';
 
-import { exibirModalConfirmacao } from '../componentes/modalGlobal.js?v=20261212';
+import { exibirModalConfirmacao } from '../componentes/modalGlobal.js?v=20261217';
 
 inicializarTema();
 

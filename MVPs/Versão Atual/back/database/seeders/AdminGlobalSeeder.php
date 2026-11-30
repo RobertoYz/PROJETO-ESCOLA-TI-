@@ -13,8 +13,8 @@ class AdminGlobalSeeder extends Seeder
      */
     public function run(): void
     {
-        $email = env('ADMIN_GLOBAL_EMAIL', 'admin@anjonexus.com.br');
-        $senha = env('ADMIN_GLOBAL_PASSWORD', 'AnjoNexus@2026Admin!');
+        $email = config('admin.email', 'admin@anjonexus.com.br');
+        $senha = config('admin.password', 'AnjoNexus@2026Admin!');
 
         User::updateOrCreate(
             ['email' => strtolower(trim($email))],

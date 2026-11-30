@@ -20,8 +20,11 @@ class StartupController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        $agencia = $user->agencia;
-        $agenciaId = $user->agencia_id;
+        if ($user) {
+            $user->loadMissing('agencia');
+        }
+        $agencia = $user?->agencia;
+        $agenciaId = $user?->agencia_id;
         $termoBusca = $request->query('busca');
 
         $query = Startup::with('portalAcesso:id,startup_id,ativo,login,ultimo_acesso_em')->where('agencia_id', $agenciaId);

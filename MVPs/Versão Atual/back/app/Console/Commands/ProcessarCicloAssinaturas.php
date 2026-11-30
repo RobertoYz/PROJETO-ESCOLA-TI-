@@ -41,8 +41,8 @@ class ProcessarCicloAssinaturas extends Command
      */
     public function handle(): int
     {
-        $diasExpurgoNuncaPago = (int) env('ASSINATURA_DIAS_EXPURGO_NUNCA_PAGO', 3);
-        $diasExpurgoSuspensa = (int) env('ASSINATURA_DIAS_EXPURGO_SUSPENSA', 30);
+        $diasExpurgoNuncaPago = (int) config('assinaturas.dias_expurgo_nunca_pago', 3);
+        $diasExpurgoSuspensa = (int) config('assinaturas.dias_expurgo_suspensa', 30);
 
         $alertasPreventivosEnviados = 0;
         $expurgadasNuncaPagas = 0;

@@ -1,23 +1,32 @@
-import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261212';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261212';
-import { inicializarTema } from '../componentes/tema.js?v=20261212';
-import { obterStartupAtiva, exigirStartupAtiva, obterUsuarioLogado } from '../servicos/servicoAutenticacao.js?v=20261212';
+import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261217';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261217';
+import { inicializarTema } from '../componentes/tema.js?v=20261217';
+import { obterStartupAtiva, exigirStartupAtiva, obterUsuarioLogado } from '../servicos/servicoAutenticacao.js?v=20261217';
 import {
-    listarEditais,
+    buscarEditaisRadar,
     alternarFavoritoEdital,
     enviarEditalParaKanban,
-    normalizarTextoBusca,
-    extrairValorOrcamento,
-    extrairTimestampPrazo,
     calcularDiasRestantes,
-    editalCorrespondeATermo,
     resolverBadgePrazo
-} from '../servicos/servicoEditais.js?v=20261212';
+} from '../servicos/servicoEditais.js?v=20261217';
 
 await exigirStartupAtiva({ permitirAdminGlobal: true });
 
-let catalogoEditais = [];
-let resultadosFiltrados = [];
+// Editais já carregados (páginas 1..N) e metadados da última resposta paginada
+let editaisCarregados = [];
+let totalResultados = 0;
+let totalCatalogo = 0;
+let ultimaPagina = 1;
+let paginaAtual = 0;
+const contagens = { fontes: {}, favoritos: 0 };
+
+const POR_PAGINA = 20;
+const ATRASO_BUSCA_MS = 350;
+const MAX_PAGINAS_RESTAURADAS = 10;
+
+let controladorRequisicao = null;
+let temporizadorBusca = null;
+let paginasParaRestaurar = 1;
 
 const CHAVE_ESTADO_RADAR = 'radar_editais_estado_retorno_v1';
 const CHAVE_CACHE_EDITAL = 'radar_edital_aberto_cache_v1';
@@ -97,6 +106,7 @@ function salvarEstadoRadarParaRetorno(editalId = null) {
         orcamentoMinimo: Number(estadoFiltros.orcamentoMinimo || 0),
         abrangencia: estadoFiltros.abrangencia || '',
         ordenacao: estadoFiltros.ordenacao || 'match_desc',
+        paginasCarregadas: Math.max(1, paginaAtual),
         scrollListaTop: 0,
         scrollMainTop: 0,
         scrollWindowY: window.scrollY || document.documentElement.scrollTop || 0,
@@ -154,7 +164,7 @@ function inicializarBuscaEditais() {
             carregarCatalogo();
         }
     });
-    carregarCatalogo();
+    carregarCatalogoInicial();
 }
 
 if (document.readyState === 'loading') {
@@ -184,6 +194,7 @@ function lerParametrosIniciaisUrl() {
         estadoFiltros.orcamentoMinimo = Number(estadoSalvo.orcamentoMinimo || 0);
         estadoFiltros.abrangencia = estadoSalvo.abrangencia || '';
         estadoFiltros.ordenacao = estadoSalvo.ordenacao || 'match_desc';
+        paginasParaRestaurar = Math.min(MAX_PAGINAS_RESTAURADAS, Math.max(1, Number(estadoSalvo.paginasCarregadas || 1)));
         if (estadoSalvo.filtrosAbertos) alternarPainelFiltros(true);
         sincronizarControlesComEstadoFiltros();
         return;
@@ -210,10 +221,11 @@ function alternarPainelFiltros(forcarAberto) {
 function configurarEventos() {
     const inputBusca = document.getElementById('searchKeywordInput');
 
+    // Busca por texto espera o usuário parar de digitar antes de consultar o servidor
     inputBusca?.addEventListener('input', () => {
         estadoFiltros.termo = inputBusca.value;
         atualizarBotaoLimparBusca();
-        aplicarFiltrosERenderizar();
+        aplicarFiltrosERenderizar({ comAtraso: true });
     });
 
     document.getElementById('btnLimparBusca')?.addEventListener('click', () => {
@@ -270,6 +282,8 @@ function configurarEventos() {
 
     document.getElementById('btnToggleFiltrosMobile')?.addEventListener('click', () => alternarPainelFiltros());
 
+    document.getElementById('btnCarregarMais')?.addEventListener('click', carregarMaisEditais);
+
     // Atalhos: "/" foca a busca; "Esc" limpa o campo de busca focado
     document.addEventListener('keydown', (e) => {
         const ativo = document.activeElement;
@@ -290,25 +304,145 @@ function configurarEventos() {
     });
 }
 
-async function carregarCatalogo() {
+/* ------------------------------------------------------------------ */
+/* Consulta paginada ao servidor                                       */
+/* ------------------------------------------------------------------ */
+
+function montarConsulta(pagina, signal) {
+    const startupAtiva = obterStartupAtiva();
+    return {
+        pagina,
+        porPagina: POR_PAGINA,
+        busca: estadoFiltros.termo,
+        fontes: Array.from(estadoFiltros.fontes),
+        apenasFavoritos: estadoFiltros.apenasFavoritos,
+        perfil: estadoFiltros.perfilBeneficiario,
+        matchMinimo: estadoFiltros.matchMinimo,
+        orcamentoMinimo: estadoFiltros.orcamentoMinimo,
+        abrangencia: estadoFiltros.abrangencia,
+        ordenacao: estadoFiltros.ordenacao,
+        startupId: startupAtiva?.id || null,
+        signal
+    };
+}
+
+function guardarMeta(meta) {
+    totalResultados = Number(meta.total || 0);
+    ultimaPagina = Math.max(1, Number(meta.last_page || 1));
+    paginaAtual = Number(meta.current_page || 1);
+    if (meta.total_catalogo !== undefined) totalCatalogo = Number(meta.total_catalogo || 0);
+    if (meta.contagens) {
+        contagens.fontes = meta.contagens.fontes || {};
+        contagens.favoritos = Number(meta.contagens.favoritos || 0);
+    }
+}
+
+function ehCancelamento(err) {
+    return err?.name === 'AbortError';
+}
+
+/**
+ * Busca a primeira página com os filtros atuais (cancelando a consulta anterior).
+ * Ao voltar do detalhe, recarrega as páginas que estavam abertas.
+ */
+async function carregarCatalogo({ paginas = 1 } = {}) {
+    window.clearTimeout(temporizadorBusca);
+    controladorRequisicao?.abort();
+    const controlador = new AbortController();
+    controladorRequisicao = controlador;
+
     renderizarCarregamento();
     try {
-        const startupAtiva = obterStartupAtiva();
-        catalogoEditais = await listarEditais({
-            startupId: startupAtiva?.id || null
-        });
+        const primeira = await buscarEditaisRadar(montarConsulta(1, controlador.signal));
+        let itens = primeira.data;
+        guardarMeta(primeira.meta);
 
-        atualizarContadoresFiltros();
-        aplicarFiltrosERenderizar();
-        restaurarPosicaoRolagemSeNecessario();
-
-        const editalUrlId = new URLSearchParams(window.location.search).get('edital_id');
-        if (editalUrlId) {
-            abrirEdital(editalUrlId);
+        for (let pagina = 2; pagina <= Math.min(paginas, ultimaPagina); pagina += 1) {
+            const proxima = await buscarEditaisRadar(montarConsulta(pagina, controlador.signal));
+            itens = itens.concat(proxima.data);
+            guardarMeta(proxima.meta);
         }
+
+        if (controlador.signal.aborted) return false;
+        controladorRequisicao = null;
+        editaisCarregados = itens;
+        atualizarContadoresFiltros();
+        renderizarChipsAtivos();
+        renderizarListaResultados();
+        return true;
     } catch (err) {
+        if (ehCancelamento(err)) return false;
         console.error('Erro ao carregar catálogo de editais:', err);
         renderizarErro();
+        return false;
+    } finally {
+        if (controladorRequisicao === controlador) controladorRequisicao = null;
+    }
+}
+
+async function carregarMaisEditais() {
+    if (paginaAtual >= ultimaPagina || controladorRequisicao) return;
+
+    const botao = document.getElementById('btnCarregarMais');
+    const rotulo = botao?.querySelector('span');
+    const textoOriginal = rotulo?.textContent || '';
+    if (botao) {
+        botao.disabled = true;
+        botao.setAttribute('aria-busy', 'true');
+        if (rotulo) rotulo.textContent = 'Carregando…';
+    }
+
+    const controlador = new AbortController();
+    controladorRequisicao = controlador;
+    let focarEm = null;
+    try {
+        const resposta = await buscarEditaisRadar(montarConsulta(paginaAtual + 1, controlador.signal));
+        if (controlador.signal.aborted) return;
+        controladorRequisicao = null;
+        editaisCarregados = editaisCarregados.concat(resposta.data);
+        guardarMeta(resposta.meta);
+        renderizarChipsAtivos();
+        renderizarListaResultados();
+        focarEm = resposta.data[0] ? String(resposta.data[0].id) : null;
+    } catch (err) {
+        if (ehCancelamento(err)) return;
+        console.error('Erro ao carregar mais editais:', err);
+        exibirFeedback('Não foi possível carregar mais editais. Tente novamente.');
+    } finally {
+        if (controladorRequisicao === controlador) controladorRequisicao = null;
+        if (botao) {
+            botao.disabled = false;
+            botao.removeAttribute('aria-busy');
+            if (rotulo) rotulo.textContent = textoOriginal;
+        }
+    }
+
+    // Leva o foco ao primeiro edital novo, para quem navega pelo teclado ou leitor de tela
+    if (focarEm) {
+        document.querySelector(`[data-edital-link="${CSS.escape(focarEm)}"]`)?.focus();
+    }
+}
+
+async function carregarCatalogoInicial() {
+    const restaurando = deveRestaurarEstado();
+    const carregou = await carregarCatalogo({ paginas: paginasParaRestaurar });
+    paginasParaRestaurar = 1;
+    if (!carregou) return;
+
+    if (restaurando) restaurarPosicaoRolagemSeNecessario();
+
+    const editalUrlId = new URLSearchParams(window.location.search).get('edital_id');
+    if (editalUrlId) {
+        abrirEdital(editalUrlId);
+    }
+}
+
+function deveRestaurarEstado() {
+    try {
+        const estado = JSON.parse(sessionStorage.getItem(CHAVE_ESTADO_RADAR) || 'null');
+        return new URLSearchParams(window.location.search).get('restaurar') === '1' || Boolean(estado?.restaurar);
+    } catch (_) {
+        return false;
     }
 }
 
@@ -346,143 +480,28 @@ function restaurarPosicaoRolagemSeNecessario() {
     });
 }
 
+/** Contadores dos chips: catálogo inteiro, vindos da página 1 da resposta paginada. */
 function atualizarContadoresFiltros() {
-    const porFonte = Object.fromEntries(AGENCIAS.map((sigla) => [sigla, 0]));
-    let totalFav = 0;
-
-    catalogoEditais.forEach((ed) => {
-        const org = String(ed.org || '').toUpperCase();
-        // Mesma ordem de verificação da versão anterior (FAPESC antes de FAPESP etc.)
-        const sigla = AGENCIAS.find((s) => org.includes(s));
-        if (sigla) porFonte[sigla] += 1;
-        if (ed.favorite) totalFav += 1;
-    });
-
     AGENCIAS.forEach((sigla) => {
         const el = document.getElementById(`countFonte${sigla}`);
-        if (el) el.textContent = String(porFonte[sigla]);
+        if (el) el.textContent = String(Number(contagens.fontes[sigla] || 0));
     });
     const elFav = document.getElementById('countFavoritosBusca');
-    if (elFav) elFav.textContent = String(totalFav);
+    if (elFav) elFav.textContent = String(contagens.favoritos);
 }
 
-function aplicarFiltrosERenderizar() {
-    const termoNorm = normalizarTextoBusca(estadoFiltros.termo);
-
-    resultadosFiltrados = catalogoEditais.filter((edital) => {
-        if (!editalCorrespondeATermo(edital, termoNorm)) return false;
-
-        if (estadoFiltros.fontes.size > 0) {
-            const orgUpper = String(edital.org || '').toUpperCase();
-            const bateFonte = Array.from(estadoFiltros.fontes).some((f) => orgUpper.includes(f));
-            if (!bateFonte) return false;
-        }
-
-        if (estadoFiltros.apenasFavoritos && !edital.favorite) return false;
-
-        if (estadoFiltros.matchMinimo > 0 && Number(edital.match || 0) < estadoFiltros.matchMinimo) {
-            return false;
-        }
-
-        if (estadoFiltros.orcamentoMinimo > 0 && extrairValorOrcamento(edital.budget) < estadoFiltros.orcamentoMinimo) {
-            return false;
-        }
-
-        if (estadoFiltros.abrangencia) {
-            const regiaoNorm = normalizarTextoBusca(edital.region || '');
-            const orgUpper = String(edital.org || '').toUpperCase();
-            if (estadoFiltros.abrangencia === 'mg') {
-                const ehMg = regiaoNorm === 'mg' || regiaoNorm.includes('minas gerais') || orgUpper.includes('FAPEMIG');
-                if (!ehMg) return false;
-            } else if (estadoFiltros.abrangencia === 'mt') {
-                const ehMt = regiaoNorm === 'mt' || regiaoNorm.includes('mato grosso') || orgUpper.includes('FAPEMAT');
-                if (!ehMt) return false;
-            } else if (estadoFiltros.abrangencia === 'go') {
-                const ehGo = regiaoNorm === 'go' || regiaoNorm.includes('goias') || regiaoNorm.includes('goiás') || orgUpper.includes('FAPEG');
-                if (!ehGo) return false;
-            } else if (estadoFiltros.abrangencia === 'df') {
-                const ehDf = regiaoNorm === 'df' || regiaoNorm.includes('distrito federal') || regiaoNorm.includes('brasilia') || regiaoNorm.includes('brasília') || orgUpper.includes('FAPDF');
-                if (!ehDf) return false;
-            } else if (estadoFiltros.abrangencia === 'centro-oeste') {
-                const ehCentroOeste = ['go', 'df', 'mt', 'ms'].includes(regiaoNorm)
-                    || regiaoNorm.includes('goias') || regiaoNorm.includes('goiás')
-                    || regiaoNorm.includes('distrito federal') || regiaoNorm.includes('brasilia') || regiaoNorm.includes('brasília')
-                    || regiaoNorm.includes('mato grosso') || regiaoNorm.includes('centro-oeste')
-                    || orgUpper.includes('FAPEG') || orgUpper.includes('FAPDF') || orgUpper.includes('FAPEMAT');
-                if (!ehCentroOeste) return false;
-            } else if (estadoFiltros.abrangencia === 'estadual') {
-                const ehEstadual = regiaoNorm.includes('estadual')
-                    || ['mg', 'sp', 'sc', 'rj', 'rs', 'mt', 'go', 'df'].includes(regiaoNorm)
-                    || orgUpper.includes('FAPEMIG')
-                    || orgUpper.includes('FAPESC')
-                    || orgUpper.includes('FAPESP')
-                    || orgUpper.includes('FAPERJ')
-                    || orgUpper.includes('FAPERGS')
-                    || orgUpper.includes('FAPEMAT')
-                    || orgUpper.includes('FAPEG')
-                    || orgUpper.includes('FAPDF');
-                if (!ehEstadual) return false;
-            } else if (!regiaoNorm.includes(estadoFiltros.abrangencia)) {
-                return false;
-            }
-        }
-
-        if (estadoFiltros.perfilBeneficiario) {
-            const ctx = `${edital.name || ''} ${edital.target || ''} ${edital.objetivo || ''}`.toLowerCase();
-            const perfil = estadoFiltros.perfilBeneficiario;
-
-            if (perfil === 'empresa_sozinha') {
-                const exigeIctObrig = (ctx.includes('obrigatoriamente') || ctx.includes('apenas')) && (ctx.includes('ict') || ctx.includes('pesquisador'));
-                const temEmpresa = ctx.includes('empresa') || ctx.includes('startup') || ctx.includes('sociedade') || ctx.includes('pdi');
-                if (exigeIctObrig || !temEmpresa) return false;
-            } else if (perfil === 'pesquisador_empresa') {
-                const ehContratacaoPesquisador = ctx.includes('inova talentos') 
-                    || ctx.includes('pesquisador na empresa') 
-                    || ctx.includes('fixação de doutor')
-                    || ctx.includes('rhae')
-                    || (ctx.includes('bolsa') && ctx.includes('empresa'))
-                    || ctx.includes('atracao') || ctx.includes('atração');
-                if (!ehContratacaoPesquisador) return false;
-            } else if (perfil === 'apenas_pesquisador') {
-                const ehApenasPesquisador = ctx.includes('pesquisador visitante')
-                    || ctx.includes('bolsa nota 10')
-                    || ctx.includes('recém-doutor')
-                    || ctx.includes('recém doutor')
-                    || ctx.includes('apenas ict')
-                    || ctx.includes('somente pesquisador')
-                    || (ctx.includes('pesquisador') && !ctx.includes('empresa') && !ctx.includes('startup'));
-                if (!ehApenasPesquisador) return false;
-            } else if (perfil === 'consorcio') {
-                const ehConsorcio = ctx.includes('consórcio') 
-                    || ctx.includes('consorcio') 
-                    || ctx.includes('cooperação internacional')
-                    || ctx.includes('eureka')
-                    || ctx.includes('chamada bilateral')
-                    || ctx.includes('parceria obrigatória');
-                if (!ehConsorcio) return false;
-            }
-        }
-
-        return true;
-    });
-
-    resultadosFiltrados.sort((a, b) => {
-        if (estadoFiltros.ordenacao === 'prazo_asc') {
-            const ta = extrairTimestampPrazo(a.deadline) ?? Number.MAX_SAFE_INTEGER;
-            const tb = extrairTimestampPrazo(b.deadline) ?? Number.MAX_SAFE_INTEGER;
-            return ta - tb;
-        }
-        if (estadoFiltros.ordenacao === 'orcamento_desc') {
-            return extrairValorOrcamento(b.budget) - extrairValorOrcamento(a.budget);
-        }
-        if (estadoFiltros.ordenacao === 'titulo_asc') {
-            return String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR');
-        }
-        return Number(b.match || 0) - Number(a.match || 0);
-    });
-
+/**
+ * Filtros e ordenação são aplicados no servidor: os chips mudam na hora e a
+ * lista é buscada de novo a partir da página 1.
+ */
+function aplicarFiltrosERenderizar({ comAtraso = false } = {}) {
     renderizarChipsAtivos();
-    renderizarListaResultados();
+    window.clearTimeout(temporizadorBusca);
+    if (comAtraso) {
+        temporizadorBusca = window.setTimeout(() => carregarCatalogo(), ATRASO_BUSCA_MS);
+        return;
+    }
+    carregarCatalogo();
 }
 
 /* ------------------------------------------------------------------ */
@@ -502,9 +521,10 @@ function renderizarChipsAtivos() {
     const counterEl = document.getElementById('searchResultsCounter');
     const chipsWrap = document.getElementById('activeFilterChips');
 
-    if (counterEl) {
-        const total = catalogoEditais.length;
-        const exibidos = resultadosFiltrados.length;
+    // Totais da resposta paginada: resultado dos filtros e catálogo inteiro
+    if (counterEl && !controladorRequisicao) {
+        const total = totalCatalogo;
+        const exibidos = totalResultados;
         counterEl.textContent = exibidos === total
             ? `${exibidos} ${exibidos === 1 ? 'edital disponível' : 'editais disponíveis'}`
             : `Mostrando ${exibidos} de ${total} editais`;
@@ -615,7 +635,7 @@ function criarCardEdital(edital) {
     const matchVal = Number(edital.match || 0);
     const dias = calcularDiasRestantes(edital.deadline);
     const prazo = resolverBadgePrazo(edital.status, edital.statusClass, dias);
-    const resumo = edital.objetivo || 'Consulte os detalhes completos do edital para verificar critérios e cronograma.';
+    const resumo = edital.resumo || edital.objetivo || 'Consulte os detalhes completos do edital para verificar critérios e cronograma.';
     const href = `detalhe-edital.html?id=${encodeURIComponent(id)}`;
 
     // Topo: selos + favorito
@@ -633,6 +653,7 @@ function criarCardEdital(edital) {
     btnFav.setAttribute('aria-label', edital.favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos');
     btnFav.title = btnFav.getAttribute('aria-label');
     btnFav.append(criarIcone(edital.favorite ? 'ph-fill ph-star' : 'ph ph-star'));
+    btnFav.dataset.favoritoId = id;
     btnFav.addEventListener('click', () => alternarFavoritoNaBusca(id));
     topo.append(selos, btnFav);
 
@@ -676,7 +697,7 @@ function renderizarListaResultados() {
     if (!container) return;
     container.removeAttribute('aria-busy');
 
-    if (resultadosFiltrados.length === 0) {
+    if (editaisCarregados.length === 0) {
         const vazio = criarElemento('div', 'estado');
         const icone = criarElemento('div', 'estado-icone');
         icone.append(criarIcone('ph ph-magnifying-glass'));
@@ -693,12 +714,29 @@ function renderizarListaResultados() {
             acoes
         );
         container.replaceChildren(vazio);
+        atualizarPaginacao();
         return;
     }
 
     const fragmento = document.createDocumentFragment();
-    resultadosFiltrados.forEach((edital) => fragmento.appendChild(criarCardEdital(edital)));
+    editaisCarregados.forEach((edital) => fragmento.appendChild(criarCardEdital(edital)));
     container.replaceChildren(fragmento);
+    atualizarPaginacao();
+}
+
+/** "Exibindo X de Y" e botão "Carregar mais" abaixo da lista. */
+function atualizarPaginacao() {
+    const bloco = document.getElementById('radarPaginacao');
+    const status = document.getElementById('radarPaginacaoStatus');
+    const botao = document.getElementById('btnCarregarMais');
+    if (!bloco) return;
+
+    const exibidos = editaisCarregados.length;
+    bloco.hidden = exibidos === 0;
+    if (status) {
+        status.textContent = `Exibindo ${exibidos} de ${totalResultados} ${totalResultados === 1 ? 'edital' : 'editais'}`;
+    }
+    if (botao) botao.hidden = paginaAtual >= ultimaPagina;
 }
 
 /* ------------------------------------------------------------------ */
@@ -706,7 +744,8 @@ function renderizarListaResultados() {
 /* ------------------------------------------------------------------ */
 
 function prepararAberturaEdital(id) {
-    const edital = catalogoEditais.find((e) => String(e.id) === String(id));
+    // Resumo do card para o detalhe pintar o topo na hora; o restante vem de GET /editais/{id}
+    const edital = editaisCarregados.find((e) => String(e.id) === String(id));
     if (edital) {
         try {
             sessionStorage.setItem(CHAVE_CACHE_EDITAL, JSON.stringify(edital));
@@ -723,30 +762,45 @@ function abrirEdital(id) {
 // Usado pela central de notificações para abrir um edital a partir do alerta
 window.selectEdital = abrirEdital;
 
+function definirFavoritoLocal(edital, favorito) {
+    if (Boolean(edital.favorite) === favorito) return;
+    edital.favorite = favorito;
+    contagens.favoritos = Math.max(0, contagens.favoritos + (favorito ? 1 : -1));
+}
+
+function rerenderizarMantendoFoco(id) {
+    const rolagem = window.scrollY;
+    atualizarContadoresFiltros();
+    renderizarListaResultados();
+    window.scrollTo({ top: rolagem, behavior: 'instant' });
+    document.querySelector(`[data-favorito-id="${CSS.escape(String(id))}"]`)?.focus({ preventScroll: true });
+}
+
 async function alternarFavoritoNaBusca(id) {
-    const edital = catalogoEditais.find((e) => String(e.id) === String(id));
+    const edital = editaisCarregados.find((e) => String(e.id) === String(id));
     if (!edital) return;
 
     const estadoAnterior = Boolean(edital.favorite);
-    const rolagem = window.scrollY;
-    edital.favorite = !estadoAnterior;
-    atualizarContadoresFiltros();
-    aplicarFiltrosERenderizar();
-    window.scrollTo({ top: rolagem, behavior: 'instant' });
+    definirFavoritoLocal(edital, !estadoAnterior);
+    rerenderizarMantendoFoco(id);
 
     try {
         const startupAtiva = obterStartupAtiva();
         const json = await alternarFavoritoEdital(id, startupAtiva?.id || null);
-        if (Boolean(json.favorito) !== edital.favorite) {
-            edital.favorite = Boolean(json.favorito);
-            atualizarContadoresFiltros();
-            aplicarFiltrosERenderizar();
+        definirFavoritoLocal(edital, Boolean(json.favorito));
+
+        // Em "Somente favoritos", desfavoritar tira o edital do resultado: recarrega as páginas abertas
+        if (estadoFiltros.apenasFavoritos && !edital.favorite) {
+            const rolagem = window.scrollY;
+            const carregou = await carregarCatalogo({ paginas: Math.max(1, paginaAtual) });
+            if (carregou) window.scrollTo({ top: rolagem, behavior: 'instant' });
+            return;
         }
+        rerenderizarMantendoFoco(id);
     } catch (err) {
         console.error('Erro ao atualizar favorito:', err);
-        edital.favorite = estadoAnterior;
-        atualizarContadoresFiltros();
-        aplicarFiltrosERenderizar();
+        definirFavoritoLocal(edital, estadoAnterior);
+        rerenderizarMantendoFoco(id);
         exibirFeedback('Não foi possível salvar o favorito. Tente novamente.');
     }
 }
@@ -768,7 +822,7 @@ async function enviarParaKanbanComFeedback(editalId, botao) {
 
     const startupAtiva = obterStartupAtiva();
     const nomeStartup = startupAtiva ? startupAtiva.nome : 'Startup assessorada';
-    const edital = catalogoEditais.find((e) => String(e.id) === String(editalId));
+    const edital = editaisCarregados.find((e) => String(e.id) === String(editalId));
 
     try {
         await enviarEditalParaKanban(editalId, nomeStartup);
@@ -821,8 +875,10 @@ function renderizarCarregamento() {
         return card;
     });
     container.replaceChildren(...itens);
+    const paginacao = document.getElementById('radarPaginacao');
+    if (paginacao) paginacao.hidden = true;
     const contador = document.getElementById('searchResultsCounter');
-    if (contador) contador.textContent = 'Carregando catálogo…';
+    if (contador) contador.textContent = 'Carregando editais…';
 }
 
 function renderizarErro() {
@@ -835,7 +891,7 @@ function renderizarErro() {
     const botao = criarElemento('button', 'btn');
     botao.type = 'button';
     botao.append(criarIcone('ph ph-arrow-clockwise'), criarElemento('span', null, 'Tentar novamente'));
-    botao.addEventListener('click', carregarCatalogo);
+    botao.addEventListener('click', () => carregarCatalogo());
     const acoes = criarElemento('div', 'estado-acoes');
     acoes.append(botao);
     erro.append(
@@ -845,6 +901,8 @@ function renderizarErro() {
         acoes
     );
     container.replaceChildren(erro);
+    const paginacao = document.getElementById('radarPaginacao');
+    if (paginacao) paginacao.hidden = true;
     const contador = document.getElementById('searchResultsCounter');
     if (contador) contador.textContent = 'Catálogo indisponível';
 }

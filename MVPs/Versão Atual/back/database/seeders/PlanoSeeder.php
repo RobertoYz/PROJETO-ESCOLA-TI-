@@ -19,7 +19,7 @@ class PlanoSeeder extends Seeder
                 'limite_armazenamento_mb' => 1024,
                 'limite_arquivo_mb' => 50,
                 'limite_membros_equipe' => 1,
-                'limite_minutas_ia' => 3
+                'limite_minutas_ia' => 5
             ],
             [
                 'id' => 2,
@@ -30,7 +30,7 @@ class PlanoSeeder extends Seeder
                 'limite_armazenamento_mb' => 5120,
                 'limite_arquivo_mb' => 50,
                 'limite_membros_equipe' => 5,
-                'limite_minutas_ia' => 15
+                'limite_minutas_ia' => 25
             ],
             [
                 'id' => 3,
@@ -41,7 +41,7 @@ class PlanoSeeder extends Seeder
                 'limite_armazenamento_mb' => 25600,
                 'limite_arquivo_mb' => 50,
                 'limite_membros_equipe' => 15,
-                'limite_minutas_ia' => 50
+                'limite_minutas_ia' => 70
             ]
         ];
 

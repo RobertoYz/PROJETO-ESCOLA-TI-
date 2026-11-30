@@ -5,10 +5,10 @@ import {
     salvarTokenPendencia,
     salvarEmailPendencia,
     salvarAgenciaPendencia
-} from '../servicos/servicoAutenticacao.js?v=20261212';
-import { requisicaoApi } from '../servicos/api.js?v=20261212';
-import { gerarNovaCobranca } from '../servicos/servicoPlanos.js?v=20261212';
-import { inicializarTema } from '../componentes/tema.js?v=20261212';
+} from '../servicos/servicoAutenticacao.js?v=20261217';
+import { requisicaoApi } from '../servicos/api.js?v=20261217';
+import { gerarNovaCobranca } from '../servicos/servicoPlanos.js?v=20261217';
+import { inicializarTema } from '../componentes/tema.js?v=20261217';
 
 inicializarTema();
 
@@ -113,7 +113,7 @@ if (planoSelecionado) {
     if (resumoPlanoCotas) {
         const startups = planoSelecionado.limite_startups ?? 1;
         const membros = planoSelecionado.limite_membros_equipe;
-        const minutas = planoSelecionado.limite_minutas_ia ?? 3;
+        const minutas = planoSelecionado.limite_minutas_ia ?? 5;
         
         let textoMembros = 'Membros ilimitados';
         if (membros !== null && membros !== undefined) {

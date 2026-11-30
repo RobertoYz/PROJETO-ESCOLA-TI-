@@ -77,7 +77,9 @@ class User extends Authenticatable
             return true;
         }
 
-        $agencia = $this->agencia;
+        $agencia = $this->relationLoaded('agencia')
+            ? $this->agencia
+            : ($this->agencia_id ? $this->loadMissing('agencia')->agencia : null);
         if ($agencia && $agencia->owner_id !== null) {
             return (int) $agencia->owner_id === (int) $this->id;
         }

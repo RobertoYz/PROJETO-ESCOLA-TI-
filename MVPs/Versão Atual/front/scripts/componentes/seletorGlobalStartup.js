@@ -16,22 +16,26 @@ import {
     removerToken,
     usuarioEhTitular,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js?v=20261212';
-import { atualizarVisibilidadeSidebarEquipe } from './sidebarGlobal.js?v=20261212';
-import { requisicaoApi, tratarStartupIndisponivel } from '../servicos/api.js?v=20261212';
-import { listarStartupsDaConsultoria } from '../servicos/servicoStartups.js?v=20261212';
+} from '../servicos/servicoAutenticacao.js?v=20261217';
+import { atualizarVisibilidadeSidebarEquipe } from './sidebarGlobal.js?v=20261217';
+import { requisicaoApi, tratarStartupIndisponivel } from '../servicos/api.js?v=20261217';
+import { listarStartupsDaConsultoria } from '../servicos/servicoStartups.js?v=20261217';
 import {
+    listarAlertasMatch,
     verificarAlertasMatch,
     marcarAlertaComoLido,
     marcarTodosAlertasComoLidos,
+    listarAlertasPrazosCriticos,
     verificarAlertasPrazosCriticos,
     marcarAlertaPrazoComoLido,
     marcarTodosAlertasPrazoComoLidos,
     dispararEmailAlertaPrazo
-} from '../servicos/servicoAlertas.js?v=20261212';
-import { listarEditais, calcularDiasRestantes } from '../servicos/servicoEditais.js?v=20261212';
+} from '../servicos/servicoAlertas.js?v=20261217';
 
-const VERSAO_ASSETS = '20261212';
+const VERSAO_ASSETS = '20261217';
+
+// Mapa em memória para deduplicar requisições concorrentes de verificação de alertas na mesma página
+const promessasVerificacaoEmAndamento = new Map();
 
 function obterIniciais(nome) {
     const partes = String(nome || 'AN').trim().split(/\s+/).filter(Boolean);
@@ -1248,7 +1252,26 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
 
         if (ehOwner) {
             try {
-                const dadosAssinatura = await requisicaoApi('/assinatura/atual', { method: 'GET' });
+                let dadosAssinatura = null;
+                const agora = Date.now();
+                const ultimaAssinaturaEm = sessionStorage.getItem('assinatura_atualizada_em');
+                const cacheAssinatura = sessionStorage.getItem('assinatura_atual_cache');
+
+                if (cacheAssinatura && ultimaAssinaturaEm) {
+                    const diffAssinatura = agora - Number(ultimaAssinaturaEm);
+                    if (!Number.isNaN(diffAssinatura) && diffAssinatura < 10 * 60 * 1000) {
+                        dadosAssinatura = JSON.parse(cacheAssinatura);
+                    }
+                }
+
+                if (!dadosAssinatura) {
+                    dadosAssinatura = await requisicaoApi('/assinatura/atual', { method: 'GET' });
+                    try {
+                        sessionStorage.setItem('assinatura_atual_cache', JSON.stringify(dadosAssinatura));
+                        sessionStorage.setItem('assinatura_atualizada_em', String(agora));
+                    } catch (_) {}
+                }
+
                 aplicarAlertaProativoAssinatura(dadosAssinatura);
             } catch (_) {}
         }
@@ -1322,6 +1345,7 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
 
                 if (options.onTrocarStartup) {
                     options.onTrocarStartup(st.id, nomeExibicao);
+                    atualizarTodosAlertas(st.id);
                 } else {
                     window.location.reload();
                 }
@@ -1677,75 +1701,128 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
         renderizarCentralAlertas();
     });
 
-    async function atualizarTodosAlertas(stId) {
+    const INTERVALO_VERIFICACAO_ALERTAS_MS = 6 * 60 * 60 * 1000; // 6 horas
+    const TIMEOUT_LOCK_VERIFICACAO_MS = 30 * 1000; // 30 segundos (anti-concorrência entre páginas/abas)
+
+    async function atualizarTodosAlertas(stId, forcarVerificacao = false) {
         if (!stId) return;
-        try {
-            const [resMatch, resPrazos] = await Promise.allSettled([
-                verificarAlertasMatch(stId),
-                verificarAlertasPrazosCriticos(stId, 15)
-            ]);
 
-            if (resMatch.status === 'fulfilled' && resMatch.value?.sucesso) {
-                alertasMatch = (resMatch.value.dados || []).map(a => ({ ...a, _tipo: 'match' }));
-            }
-            if (resPrazos.status === 'fulfilled' && resPrazos.value?.sucesso) {
-                alertasPrazos = (resPrazos.value.dados || []).map(a => ({ ...a, _tipo: 'prazos' }));
-            }
+        const chaveStartup = String(stId);
 
-            if (alertasMatch.length === 0 && alertasPrazos.length === 0) {
-                try {
-                    const cacheLocal = JSON.parse(localStorage.getItem('alertas_cache_local') || 'null');
-                    if (cacheLocal) {
-                        alertasPrazos = (cacheLocal.prazos || []).map(a => ({ ...a, _tipo: 'prazos' }));
-                        alertasMatch = (cacheLocal.match || []).map(a => ({ ...a, _tipo: 'match' }));
-                    }
-                } catch (_) {}
-            }
-
-            if (alertasMatch.length === 0 && alertasPrazos.length === 0) {
-                try {
-                    const editais = await listarEditais({ startupId: stId });
-                    if (Array.isArray(editais) && editais.length > 0) {
-                        const calculados = [];
-                        editais.forEach((ed) => {
-                            const dias = calcularDiasRestantes(ed.deadline);
-                            if (dias !== null && dias >= 0 && dias <= 15) {
-                                const nivel = dias <= 3 ? 'critico' : (dias <= 7 ? 'urgente' : 'atencao');
-                                calculados.push({
-                                    id: `fallback_prazo_${ed.id}`,
-                                    edital_id: ed.id,
-                                    _tipo: 'prazos',
-                                    nivel_urgencia: nivel,
-                                    dias_restantes: dias,
-                                    titulo: ed.name || ed.title,
-                                    mensagem: dias === 0
-                                        ? `O edital encerra hoje (${ed.deadline}). Conclua sua submissão.`
-                                        : `Faltam ${dias} dias para o encerramento das inscrições (${ed.deadline}).`,
-                                    lido: false,
-                                    edital: { title: ed.name || ed.title }
-                                });
-                            }
-                        });
-                        calculados.sort((a, b) => a.dias_restantes - b.dias_restantes);
-                        alertasPrazos = calculados.slice(0, 10);
-                    }
-                } catch (_) {}
-            }
-
-            renderizarCentralAlertas();
-
-            const alertaMaisCritico = alertasPrazos.find(a => !a.lido && a.nivel_urgencia === 'critico');
-            if (alertaMaisCritico && !sessionStorage.getItem('anjo_popup_silenciado_sessao')) {
-                const chaveDispensado = `anjo_notif_dispensada_${alertaMaisCritico._tipo}_${alertaMaisCritico.id}`;
-                const chaveSessao = `anjo_notif_visto_${alertaMaisCritico._tipo}_${alertaMaisCritico.id}`;
-                if (!localStorage.getItem(chaveDispensado) && !sessionStorage.getItem(chaveSessao)) {
-                    sessionStorage.setItem(chaveSessao, '1');
-                    setTimeout(() => exibirPopUpNotificacao(alertaMaisCritico), 1200);
-                }
-            }
-        } catch (_) {
-            renderizarCentralAlertas();
+        // Deduplica chamadas simultâneas na mesma página reaproveitando a promessa em andamento
+        if (promessasVerificacaoEmAndamento.has(chaveStartup)) {
+            return promessasVerificacaoEmAndamento.get(chaveStartup);
         }
+
+        const promessaExecucao = (async () => {
+            try {
+                let deveVerificar = Boolean(forcarVerificacao);
+                if (!deveVerificar) {
+                    try {
+                        const ultimaVerificacao = localStorage.getItem(`alertas_verificados_em_${chaveStartup}`);
+                        if (!ultimaVerificacao) {
+                            deveVerificar = true;
+                        } else {
+                            const diff = Date.now() - Number(ultimaVerificacao);
+                            if (Number.isNaN(diff) || diff > INTERVALO_VERIFICACAO_ALERTAS_MS) {
+                                deveVerificar = true;
+                            }
+                        }
+                    } catch (_) {
+                        deveVerificar = true;
+                    }
+                }
+
+                // Protege contra disparos concorrentes entre páginas/abas (lock transitório com timeout de 30s)
+                if (deveVerificar) {
+                    try {
+                        const verificandoEm = localStorage.getItem(`alertas_verificando_${chaveStartup}`);
+                        if (verificandoEm) {
+                            const diffLock = Date.now() - Number(verificandoEm);
+                            if (!Number.isNaN(diffLock) && diffLock < TIMEOUT_LOCK_VERIFICACAO_MS) {
+                                deveVerificar = false;
+                            }
+                        }
+                    } catch (_) {}
+                }
+
+                let resMatch;
+                let resPrazos;
+
+                if (deveVerificar) {
+                    try {
+                        localStorage.setItem(`alertas_verificando_${chaveStartup}`, String(Date.now()));
+                    } catch (_) {}
+
+                    try {
+                        [resMatch, resPrazos] = await Promise.allSettled([
+                            verificarAlertasMatch(chaveStartup),
+                            verificarAlertasPrazosCriticos(chaveStartup, 15)
+                        ]);
+                    } finally {
+                        try {
+                            localStorage.removeItem(`alertas_verificando_${chaveStartup}`);
+                        } catch (_) {}
+                    }
+
+                    // Grava o timestamp de 6 h SOMENTE se a verificação tiver sucesso.
+                    // Se falhar (erro de rede/API), NÃO grava para permitir nova tentativa imediata.
+                    const matchOk = resMatch?.status === 'fulfilled' && resMatch.value?.sucesso !== false;
+                    const prazosOk = resPrazos?.status === 'fulfilled' && resPrazos.value?.sucesso !== false;
+
+                    if (matchOk && prazosOk) {
+                        try {
+                            localStorage.setItem(`alertas_verificados_em_${chaveStartup}`, String(Date.now()));
+                        } catch (_) {}
+                    }
+                } else {
+                    [resMatch, resPrazos] = await Promise.allSettled([
+                        listarAlertasMatch(chaveStartup),
+                        listarAlertasPrazosCriticos(chaveStartup)
+                    ]);
+                }
+
+                if (resMatch?.status === 'fulfilled' && resMatch.value?.sucesso) {
+                    alertasMatch = (resMatch.value.dados || []).map(a => ({ ...a, _tipo: 'match' }));
+                }
+                if (resPrazos?.status === 'fulfilled' && resPrazos.value?.sucesso) {
+                    alertasPrazos = (resPrazos.value.dados || []).map(a => ({ ...a, _tipo: 'prazos' }));
+                }
+
+                if (alertasMatch.length === 0 && alertasPrazos.length === 0) {
+                    try {
+                        const cacheLocal = JSON.parse(localStorage.getItem('alertas_cache_local') || 'null');
+                        if (cacheLocal) {
+                            alertasPrazos = (cacheLocal.prazos || []).map(a => ({ ...a, _tipo: 'prazos' }));
+                            alertasMatch = (cacheLocal.match || []).map(a => ({ ...a, _tipo: 'match' }));
+                        }
+                    } catch (_) {}
+                }
+
+                renderizarCentralAlertas();
+
+                const alertaMaisCritico = alertasPrazos.find(a => !a.lido && a.nivel_urgencia === 'critico');
+                if (alertaMaisCritico) {
+                    try {
+                        if (!sessionStorage.getItem('anjo_popup_silenciado_sessao')) {
+                            const chaveDispensado = `anjo_notif_dispensada_${alertaMaisCritico._tipo}_${alertaMaisCritico.id}`;
+                            const chaveSessao = `anjo_notif_visto_${alertaMaisCritico._tipo}_${alertaMaisCritico.id}`;
+                            if (!localStorage.getItem(chaveDispensado) && !sessionStorage.getItem(chaveSessao)) {
+                                sessionStorage.setItem(chaveSessao, '1');
+                                setTimeout(() => exibirPopUpNotificacao(alertaMaisCritico), 1200);
+                            }
+                        }
+                    } catch (_) {}
+                }
+            } catch (_) {
+                renderizarCentralAlertas();
+            } finally {
+                promessasVerificacaoEmAndamento.delete(chaveStartup);
+            }
+        })();
+
+        promessasVerificacaoEmAndamento.set(chaveStartup, promessaExecucao);
+        return promessaExecucao;
     }
 
     // O sino só busca alertas quando existe startup ativa

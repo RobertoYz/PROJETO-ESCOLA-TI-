@@ -23,6 +23,8 @@ return new class extends Migration
             $table->double('position')->default(65536.0);
             $table->json('metadata')->nullable();
             $table->timestamps();
+
+            $table->index(['column_id', 'position']);
         });
     }
 

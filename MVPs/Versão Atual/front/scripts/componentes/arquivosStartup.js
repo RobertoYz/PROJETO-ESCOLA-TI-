@@ -1,5 +1,5 @@
-import { requisicaoApi } from '../servicos/api.js?v=20261212';
-import { baixarAnexo, excluirAnexo } from '../servicos/arquivosKanban.js?v=20261212';
+import { requisicaoApi } from '../servicos/api.js?v=20261217';
+import { baixarAnexo, excluirAnexo } from '../servicos/arquivosKanban.js?v=20261217';
 
 const dialogo = document.getElementById('dialogoArquivos');
 const aviso = document.getElementById('avisoArquivos');

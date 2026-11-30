@@ -2,18 +2,18 @@ import {
     exigirStartupAtiva,
     obterStartupAtiva,
     obterUsuarioLogado
-} from '../servicos/servicoAutenticacao.js?v=20261212';
+} from '../servicos/servicoAutenticacao.js?v=20261217';
 import {
-    listarEditais,
+    obterEdital,
     alternarFavoritoEdital,
     enviarEditalParaKanban,
     calcularDiasRestantes,
     resolverBadgePrazo,
     configurarBotaoUrlOficial
-} from '../servicos/servicoEditais.js?v=20261212';
-import { inicializarTema } from '../componentes/tema.js?v=20261212';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261212';
-import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261212';
+} from '../servicos/servicoEditais.js?v=20261217';
+import { inicializarTema } from '../componentes/tema.js?v=20261217';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261217';
+import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261217';
 
 inicializarTema();
 
@@ -264,9 +264,13 @@ function renderizarEditalNaPagina(edital) {
         matchBar.className = `edital-match-preenchimento ${matchVal >= 75 ? '' : (matchVal >= 50 ? 'medio' : 'baixo')}`.trim();
     }
 
+    // O cache vindo do Radar só tem o resumo do card: o texto completo, documentos
+    // e diagnóstico são pintados quando GET /editais/{id} responde
+    const completo = Array.isArray(edital.documentos);
+
     // Parágrafos limpos, alinhados à esquerda (NUNCA text-align: justify)
     const objetivoContainer = document.getElementById('detEditalObjetivo');
-    if (objetivoContainer) {
+    if (objetivoContainer && completo) {
         objetivoContainer.replaceChildren();
         const paragrafos = formatarParagrafosResumo(edital.objetivo);
         paragrafos.forEach((textoParagrafo) => {
@@ -275,6 +279,10 @@ function renderizarEditalNaPagina(edital) {
             objetivoContainer.appendChild(p);
         });
     }
+
+    configurarBotaoUrlOficial(document.getElementById('btnAbrirUrlOficial'), edital.url);
+    atualizarBotaoFavorito(edital);
+    if (!completo) return;
 
     // Análise determinística de Elegibilidade e Parcerias
     const textoContexto = `${edital.name || ''} ${edital.target || ''} ${edital.objetivo || ''}`.toLowerCase();
@@ -306,8 +314,6 @@ function renderizarEditalNaPagina(edital) {
     setTexto('detEditalEmpresaSozinha', empresaSozinha);
     setTexto('detEditalParceria', parceria);
 
-    configurarBotaoUrlOficial(document.getElementById('btnAbrirUrlOficial'), edital.url);
-    atualizarBotaoFavorito(edital);
     renderizarDocumentos(edital.documentos);
     renderizarDiagnostico(edital.diagnosis);
 }
@@ -330,27 +336,23 @@ async function carregarEdital() {
         renderizarEditalNaPagina(cacheImediato);
     }
 
+    if (!editalIdParam) {
+        exibirFeedback('Nenhum edital foi informado. Volte ao Radar e escolha um edital.', 'erro');
+        return;
+    }
+
     try {
         const startupAtiva = obterStartupAtiva();
-        const lista = await listarEditais({
-            startupId: startupAtiva?.id || null
-        });
-
-        if (Array.isArray(lista) && lista.length > 0) {
-            const encontrado = editalIdParam
-                ? lista.find((e) => String(e.id) === String(editalIdParam)) || lista[0]
-                : lista[0];
-            if (encontrado) {
-                sessionStorage.setItem(CHAVE_CACHE_EDITAL, JSON.stringify(encontrado));
-                renderizarEditalNaPagina(encontrado);
-                return;
-            }
+        const edital = await obterEdital(editalIdParam, startupAtiva?.id || null);
+        try {
+            sessionStorage.setItem(CHAVE_CACHE_EDITAL, JSON.stringify(edital));
+        } catch (_) {}
+        renderizarEditalNaPagina(edital);
+    } catch (erro) {
+        if (erro?.status === 404) {
+            exibirFeedback('Este edital não foi encontrado. Ele pode ter sido removido do catálogo.', 'erro');
+            return;
         }
-
-        if (!cacheImediato) {
-            renderizarEditalNaPagina(EDITAL_FALLBACK_OFFLINE);
-        }
-    } catch (_) {
         if (!cacheImediato) {
             renderizarEditalNaPagina(EDITAL_FALLBACK_OFFLINE);
         }

@@ -1,10 +1,10 @@
 import {
     obterTokenPendencia,
     obterEmailPendencia
-} from '../servicos/servicoAutenticacao.js?v=20261212';
-import { requisicaoApi } from '../servicos/api.js?v=20261212';
-import { buscarPlanos } from '../servicos/servicoPlanos.js?v=20261212';
-import { inicializarTema } from '../componentes/tema.js?v=20261212';
+} from '../servicos/servicoAutenticacao.js?v=20261217';
+import { requisicaoApi } from '../servicos/api.js?v=20261217';
+import { buscarPlanos } from '../servicos/servicoPlanos.js?v=20261217';
+import { inicializarTema } from '../componentes/tema.js?v=20261217';
 
 inicializarTema();
 
@@ -114,9 +114,9 @@ function obterDescricaoPadrao(nomePlano) {
 
 function obterLimiteMinutasPadrao(nomePlano) {
     const nome = (nomePlano || '').toLowerCase();
-    if (nome.includes('enterprise')) return 50;
-    if (nome.includes('pro')) return 15;
-    return 3;
+    if (nome.includes('enterprise')) return 70;
+    if (nome.includes('pro')) return 25;
+    return 5;
 }
 
 function formatarPreco(preco) {
@@ -143,7 +143,7 @@ async function carregarPlanosNaTela() {
                 preco: 49.90,
                 limite_startups: 2,
                 limite_membros_equipe: 1,
-                limite_minutas_ia: 3,
+                limite_minutas_ia: 5,
                 descricao: 'Ideal para usuários individuais iniciando no ecossistema.'
             },
             {
@@ -152,7 +152,7 @@ async function carregarPlanosNaTela() {
                 preco: 99.90,
                 limite_startups: 10,
                 limite_membros_equipe: 5,
-                limite_minutas_ia: 15,
+                limite_minutas_ia: 25,
                 descricao: 'Para consultorias em expansão gerenciarem múltiplas startups.'
             },
             {
@@ -161,7 +161,7 @@ async function carregarPlanosNaTela() {
                 preco: 299.90,
                 limite_startups: 50,
                 limite_membros_equipe: 15,
-                limite_minutas_ia: 50,
+                limite_minutas_ia: 70,
                 descricao: 'Solução completa para grandes consultorias e hubs de inovação.'
             }
         ];
