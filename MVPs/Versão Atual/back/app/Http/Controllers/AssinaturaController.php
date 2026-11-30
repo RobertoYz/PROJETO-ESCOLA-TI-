@@ -27,9 +27,19 @@ class AssinaturaController extends Controller
     {
         $plano = $this->destinoValidado($requisicao, $trocas);
 
-        return response()->json($trocas->trocar(
-            $requisicao->user(), $plano, $requisicao->input('forma_pagamento'), $requisicao->input('tipo_simulado')
-        ));
+        try {
+            return response()->json($trocas->trocar(
+                $requisicao->user(), $plano, $requisicao->input('forma_pagamento'), $requisicao->input('tipo_simulado')
+            ));
+        } catch (\Illuminate\Http\Exceptions\HttpResponseException $e) {
+            throw $e;
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+            throw $e;
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Erro ao processar troca de plano: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
     private function destinoValidado(Request $requisicao, TrocaPlanoService $trocas): Plano

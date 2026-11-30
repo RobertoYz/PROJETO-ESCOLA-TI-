@@ -32,17 +32,23 @@ class PagamentoController extends Controller
         }
         $plano = $agencia->plano;
 
-        $cobranca = $servicoAbacatePay->gerarCobranca($agencia, $usuario, $plano);
-        $dadosCobranca = $adapter->normalizarRetornoCobranca($cobranca);
+        try {
+            $cobranca = $servicoAbacatePay->gerarCobranca($agencia, $usuario, $plano);
+            $dadosCobranca = $adapter->normalizarRetornoCobranca($cobranca);
 
-        $agencia->url_checkout = $dadosCobranca['url_checkout'];
-        if ($dadosCobranca['id_transacao']) {
-            $agencia->id_transacao = $dadosCobranca['id_transacao'];
+            $agencia->url_checkout = $dadosCobranca['url_checkout'];
+            if ($dadosCobranca['id_transacao']) {
+                $agencia->id_transacao = $dadosCobranca['id_transacao'];
+            }
+            $agencia->save();
+
+            return response()->json([
+                'url_checkout' => $dadosCobranca['url_checkout'],
+            ], 200);
+        } catch (\Exception $excecao) {
+            return response()->json([
+                'message' => 'Erro ao gerar cobrança: ' . $excecao->getMessage(),
+            ], 500);
         }
-        $agencia->save();
-
-        return response()->json([
-            'url_checkout' => $dadosCobranca['url_checkout'],
-        ], 200);
     }
 }
