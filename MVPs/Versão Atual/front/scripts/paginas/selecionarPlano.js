@@ -1,10 +1,10 @@
-import {
+﻿import {
     obterTokenPendencia,
     obterEmailPendencia
-} from '../servicos/servicoAutenticacao.js?v=20261217';
-import { requisicaoApi } from '../servicos/api.js?v=20261217';
-import { buscarPlanos } from '../servicos/servicoPlanos.js?v=20261217';
-import { inicializarTema } from '../componentes/tema.js?v=20261217';
+} from '../servicos/servicoAutenticacao.js?v=20261218';
+import { requisicaoApi } from '../servicos/api.js?v=20261218';
+import { buscarPlanos } from '../servicos/servicoPlanos.js?v=20261218';
+import { inicializarTema } from '../componentes/tema.js?v=20261218';
 
 inicializarTema();
 

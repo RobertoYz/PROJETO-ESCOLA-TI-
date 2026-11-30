@@ -1,4 +1,4 @@
-import { requisicaoApi } from './api.js?v=20261217';
+﻿import { requisicaoApi } from './api.js?v=20261218';
 
 /**
  * Radar paginado: filtros, busca, ordenação e compatibilidade são feitos no servidor.

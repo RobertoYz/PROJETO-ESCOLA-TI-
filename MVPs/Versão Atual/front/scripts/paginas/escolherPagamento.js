@@ -1,14 +1,14 @@
-import {
+﻿import {
     registrarComPlano,
     obterTokenPendencia,
     obterEmailPendencia,
     salvarTokenPendencia,
     salvarEmailPendencia,
     salvarAgenciaPendencia
-} from '../servicos/servicoAutenticacao.js?v=20261217';
-import { requisicaoApi } from '../servicos/api.js?v=20261217';
-import { gerarNovaCobranca } from '../servicos/servicoPlanos.js?v=20261217';
-import { inicializarTema } from '../componentes/tema.js?v=20261217';
+} from '../servicos/servicoAutenticacao.js?v=20261218';
+import { requisicaoApi } from '../servicos/api.js?v=20261218';
+import { gerarNovaCobranca } from '../servicos/servicoPlanos.js?v=20261218';
+import { inicializarTema } from '../componentes/tema.js?v=20261218';
 
 inicializarTema();
 

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Componente Global de Cabeçalho (Seletor Simples de Startup + Notificações Agrupadas + Menu do Usuário)
  * - Seletor de startup limpo: avatar + nome + seta (sem rótulo pequeno e sem caixa dentro de caixa).
  * - Ícone de engrenagem Phosphor (ph-gear) para configurar cada startup.
@@ -16,10 +16,10 @@ import {
     removerToken,
     usuarioEhTitular,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js?v=20261217';
-import { atualizarVisibilidadeSidebarEquipe } from './sidebarGlobal.js?v=20261217';
-import { requisicaoApi, tratarStartupIndisponivel } from '../servicos/api.js?v=20261217';
-import { listarStartupsDaConsultoria } from '../servicos/servicoStartups.js?v=20261217';
+} from '../servicos/servicoAutenticacao.js?v=20261218';
+import { atualizarVisibilidadeSidebarEquipe } from './sidebarGlobal.js?v=20261218';
+import { requisicaoApi, tratarStartupIndisponivel } from '../servicos/api.js?v=20261218';
+import { listarStartupsDaConsultoria } from '../servicos/servicoStartups.js?v=20261218';
 import {
     listarAlertasMatch,
     verificarAlertasMatch,
@@ -30,9 +30,9 @@ import {
     marcarAlertaPrazoComoLido,
     marcarTodosAlertasPrazoComoLidos,
     dispararEmailAlertaPrazo
-} from '../servicos/servicoAlertas.js?v=20261217';
+} from '../servicos/servicoAlertas.js?v=20261218';
 
-const VERSAO_ASSETS = '20261217';
+const VERSAO_ASSETS = '20261218';
 
 // Mapa em memória para deduplicar requisições concorrentes de verificação de alertas na mesma página
 const promessasVerificacaoEmAndamento = new Map();

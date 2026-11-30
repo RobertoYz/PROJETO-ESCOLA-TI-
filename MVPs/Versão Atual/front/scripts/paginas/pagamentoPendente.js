@@ -1,4 +1,4 @@
-import {
+﻿import {
     consultarPagamentoAnterior,
     cancelarCadastroPendente,
     obterTokenPendencia,
@@ -9,8 +9,8 @@ import {
     limparDadosPendencia,
     salvarToken,
     removerToken
-} from '../servicos/servicoAutenticacao.js?v=20261217';
-import { inicializarTema } from '../componentes/tema.js?v=20261217';
+} from '../servicos/servicoAutenticacao.js?v=20261218';
+import { inicializarTema } from '../componentes/tema.js?v=20261218';
 
 inicializarTema();
 

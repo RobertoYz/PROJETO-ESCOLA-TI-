@@ -1,4 +1,4 @@
-import { abrirArquivos } from './arquivosStartup.js?v=20261217';
+﻿import { abrirArquivos } from './arquivosStartup.js?v=20261218';
 
 const CHAVE_CACHE_STARTUP_PORTAL = 'startup_portal_visualizacao_cache_v1';
 
