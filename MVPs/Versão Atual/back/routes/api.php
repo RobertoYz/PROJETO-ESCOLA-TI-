@@ -180,11 +180,15 @@ Route::get('/deploy/executar-migracoes', function (\Illuminate\Http\Request $req
     \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
     $out2 = \Illuminate\Support\Facades\Artisan::output();
 
-    \Illuminate\Support\Facades\Artisan::call('db:seed', ['--class' => 'AdminGlobalSeeder', '--force' => true]);
+    // Termos de Uso e Política de Privacidade: sem eles o cadastro falha com "Documentos vigentes indisponíveis".
+    // O seeder só publica a versão inicial quando ainda não existe nenhuma, então pode rodar a cada deploy.
+    \Illuminate\Support\Facades\Artisan::call('db:seed', ['--class' => 'DocumentoLegalSeeder', '--force' => true]);
     $out3 = \Illuminate\Support\Facades\Artisan::output();
+    \Illuminate\Support\Facades\Artisan::call('db:seed', ['--class' => 'AdminGlobalSeeder', '--force' => true]);
+    $out3 .= \Illuminate\Support\Facades\Artisan::output();
 
     \Illuminate\Support\Facades\Artisan::call('optimize');
     $out4 = \Illuminate\Support\Facades\Artisan::output();
 
-    return response("<pre style='background:#0f172a;color:#38bdf8;padding:20px;border-radius:8px;font-family:monospace;font-size:14px;'><strong>🚀 DEPLOY EXECUTADO COM SUCESSO:</strong>\n\n[1] LIMPEZA DE CACHE:\n{$out1}\n[2] MIGRATIONS:\n{$out2}\n[3] SEEDER ADMIN GLOBAL:\n{$out3}\n[4] OTIMIZACAO (CACHE CONFIG/ROTAS):\n{$out4}</pre>");
+    return response("<pre style='background:#0f172a;color:#38bdf8;padding:20px;border-radius:8px;font-family:monospace;font-size:14px;'><strong>🚀 DEPLOY EXECUTADO COM SUCESSO:</strong>\n\n[1] LIMPEZA DE CACHE:\n{$out1}\n[2] MIGRATIONS:\n{$out2}\n[3] SEEDERS (DOCUMENTOS LEGAIS + ADMIN GLOBAL):\n{$out3}\n[4] OTIMIZACAO (CACHE CONFIG/ROTAS):\n{$out4}</pre>");
 });

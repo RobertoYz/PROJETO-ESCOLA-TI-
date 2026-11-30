@@ -1,4 +1,4 @@
-import { requisicaoApi } from './api.js?v=20261213';
+import { requisicaoApi } from './api.js?v=20261214';
 
 const CHAVE_TOKEN = 'token_autenticacao';
 const CHAVE_TOKEN_PENDENCIA = 'token_pendencia';
@@ -40,7 +40,7 @@ export function salvarUsuarioLogado(usuario) {
         if (dadosConsolidados.email) {
             localStorage.setItem(CHAVE_USUARIO_EMAIL, dadosConsolidados.email);
         }
-    } catch (_) {}
+    } catch (_) { }
 }
 
 export function usuarioEhTitular(usuario = null) {
@@ -77,7 +77,7 @@ export function obterUsuarioLogado() {
                 return parsed;
             }
         }
-    } catch (_) {}
+    } catch (_) { }
 
     const nomeSalvo = localStorage.getItem(CHAVE_USUARIO_NOME);
     const emailSalvo = localStorage.getItem(CHAVE_USUARIO_EMAIL);
@@ -93,7 +93,7 @@ export function obterUsuarioLogado() {
                 return { name: parsedPre.name || '', email: parsedPre.email || '' };
             }
         }
-    } catch (_) {}
+    } catch (_) { }
 
     return null;
 }
@@ -106,7 +106,7 @@ export function limparUsuarioLogado() {
         sessionStorage.removeItem(CHAVE_PERFIL_ATUALIZADO_EM);
         sessionStorage.removeItem('assinatura_atual_cache');
         sessionStorage.removeItem('assinatura_atualizada_em');
-    } catch (_) {}
+    } catch (_) { }
 }
 
 export async function obterPerfilUsuario(forcarAtualizacao = false) {
@@ -120,7 +120,7 @@ export async function obterPerfilUsuario(forcarAtualizacao = false) {
                     return usuarioSalvo;
                 }
             }
-        } catch (_) {}
+        } catch (_) { }
     }
 
     try {
@@ -132,7 +132,7 @@ export async function obterPerfilUsuario(forcarAtualizacao = false) {
             salvarUsuarioLogado(usuario);
             try {
                 sessionStorage.setItem(CHAVE_PERFIL_ATUALIZADO_EM, String(Date.now()));
-            } catch (_) {}
+            } catch (_) { }
             return usuario;
         }
     } catch (_) {
@@ -261,7 +261,7 @@ export function salvarToken(token) {
         sessionStorage.removeItem('assinatura_atual_cache');
         sessionStorage.removeItem('assinatura_atualizada_em');
         sessionStorage.removeItem(CHAVE_PERFIL_ATUALIZADO_EM);
-    } catch (_) {}
+    } catch (_) { }
     localStorage.setItem(CHAVE_TOKEN, token);
 }
 
@@ -306,7 +306,7 @@ export function salvarAgenciaPendencia(agencia) {
         const serializado = JSON.stringify(agencia);
         sessionStorage.setItem(CHAVE_AGENCIA_PENDENCIA, serializado);
         localStorage.setItem(CHAVE_AGENCIA_PENDENCIA, serializado);
-    } catch (_) {}
+    } catch (_) { }
 }
 
 export function obterAgenciaPendencia() {
@@ -339,7 +339,7 @@ export function salvarStartupAtiva(id, nome) {
         }
         localStorage.setItem(CHAVE_STARTUP_ID, String(id));
         localStorage.setItem(CHAVE_STARTUP_NOME, nome);
-    } catch (_) {}
+    } catch (_) { }
 }
 
 export function obterStartupAtiva() {
@@ -357,7 +357,7 @@ export function limparStartupAtiva() {
     try {
         localStorage.removeItem(CHAVE_STARTUP_ID);
         localStorage.removeItem(CHAVE_STARTUP_NOME);
-    } catch (_) {}
+    } catch (_) { }
 }
 
 export function possuiStartupSelecionada() {
@@ -381,7 +381,7 @@ export function possuiStartupSelecionada() {
  * Nesse caso a promessa resolve com null.
  */
 export function exigirStartupAtiva({ permitirAdminGlobal = false } = {}) {
-    const interromper = () => new Promise(() => {});
+    const interromper = () => new Promise(() => { });
     if (!usuarioEstaAutenticado()) {
         window.location.replace('login.html');
         return interromper();
