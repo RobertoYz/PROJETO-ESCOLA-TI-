@@ -52,29 +52,46 @@ graph TD
 > **Ponto Central para a Banca (ADRs 048 a 056 / EDTAN-370):**  
 > *"Como vocês garantem tecnicamente que o Anjo Nexus não vai cair sob tráfego massivo ou com 1 milhão de acessos mensais?"*
 
-Nossa validação não foi um "palpite", mas uma **análise empírica e matemática orientada a dados**, dividida em 5 pilares de engenharia:
+> [!IMPORTANT]
+> O k6 **não simulou 1 milhão de acessos**. Ele mediu o tempo de resposta do sistema sob carga. A conta abaixo usa essa medida para estimar se 1 milhão por mês cabe.
 
-### A. O Benchmark com k6 (Grafana k6 Docker)
-Implementamos uma suíte de teste de carga automatizada com o **k6** (`testes-carga/teste-carga.js`), que simula centenas de usuários virtuais simultâneos navegando ativamente pelo sistema (Radar, Kanban, Minutas, Alertas e Assinatura):
-- **Diagnóstico Inicial (Antes das Otimizações):** O endpoint do radar devolvia o catálogo inteiro em um payload de ~977 KB. Em 100 usuários simultâneos, o tempo de resposta do 95º percentil (`p95`) subiu para **13,6 segundos**, gerando gargalo no MySQL e saturando a banda.
-- **Resultado Pós-Otimizações:** O `p95` despencou de **13,6s para 0,38s (380 milissegundos)**, com **0% de falhas**, mantendo estabilidade estrita abaixo da meta contratual de 800 ms.
+### A. O que o k6 mediu (ADR 048)
+O script `testes-carga/teste-carga.js` simula usuários logados navegando (perfil, alertas, Radar, Kanban, minutas, consumo e assinatura), só com leituras, contra o Docker local. Perfis: `leve` (até 20 usuários), `medio` (até 100) e `pesado` (até 300). Metas: menos de 1% de erros e 95% das respostas abaixo de 800 ms.
 
-### B. A Matemática para 1 Milhão de Acessos
-- 1.000.000 de acessos mensais distribuídos em 30 dias comerciais equivalem a uma média contínua de **~0,38 a 1 requisição por segundo**, com picos típicos de horário comercial de **15 a 50 requisições simultâneas por segundo (RPS)**.
-- Com a rota de editais paginada e tempo de resposta de **~50ms a 380ms**, cada worker de PHP processa entre 10 e 20 requisições/segundo. Um pool padrão de 8 a 16 workers paralelos atende confortavelmente até **150 a 300 requisições/segundo**, o que cobre com folga de mais de 300% um volume mensal de 1 milhão de acessos.
+- **Antes das otimizações:** 95% das respostas em até **13,6 s** (`p95`), 6,4 req/s, e o Radar devolvia o catálogo inteiro (~977 KB por resposta).
+- **Depois das otimizações:** `p95` de **0,38 s**, abaixo da meta de 800 ms. O MySQL usou no máximo 7 de 151 conexões.
 
-### C. As 6 Otimizações Estruturais que Viabilizaram Essa Escala
+### B. A conta para 1 milhão de acessos (versão para falar)
+
+| Passo | Conta | Resultado |
+| :--- | :--- | :--- |
+| 1. Por dia | 1.000.000 ÷ 30 dias | ≈ 33 mil acessos/dia |
+| 2. Por segundo, em horário comercial (10 h) | 33.000 ÷ 36.000 s | ≈ 1 acesso/segundo |
+| 3. Pico (3x a média) | 1 × 3 | ≈ 3 acessos/segundo |
+| 4. Chamadas à API (cerca de 7 por acesso, como no roteiro do k6) | 3 × 7 | ≈ 21 requisições/segundo |
+| 5. Requisições em atendimento ao mesmo tempo | 21 × 0,38 s | ≈ 8 ao mesmo tempo |
+
+**Conclusão:** cerca de 8 requisições simultâneas cabem nos **8 processos PHP paralelos** usados no teste (ADR 056). A conta é pessimista, porque usa o tempo dos 5% mais lentos (`p95`).
+
+**O argumento mais forte é o antes e depois:** com 13,6 s, a mesma conta daria 21 × 13,6 ≈ **285 requisições ao mesmo tempo** (impossível). Com 0,38 s, dá **8** (cabe).
+
+### C. Limites que vocês mesmos documentaram (admitir se perguntarem)
+- O teste rodou no **Docker local**, não na HostGator. Os números indicam tendência, não a capacidade exata de produção (ADR 048).
+- No perfil `medio` houve **4,9% de falhas**. Elas vieram do servidor de teste (`php -S`), que recusa conexões quando os 8 processos estão ocupados, sem erro no Laravel (ADR 056).
+- A conta depende de premissas: 10 horas de uso, pico de 3x e 7 chamadas por acesso. São estimativas conservadoras, não medições.
+
+### D. As 6 Otimizações Estruturais que Viabilizaram Essa Escala
 1. **Radar Paginado Server-Side (ADR 049):**
-   - Substituição de `Edital::all()` por `RadarEditaisService::listarPaginado()`. O payload transferido por requisição caiu de **977 KB para ~18 KB** (redução de mais de 98% de consumo de banda e CPU).
+   - A rota deixou de devolver o catálogo inteiro com o texto integral (~950 KB por resposta). Agora filtra, ordena e pagina no banco (`LIMIT/OFFSET`, 20 por página, máximo 50), através do `RadarEditaisService`.
 2. **Eliminação de Consultas N+1 (ADR 052):**
    - Introdução de *Eager Loading* (`loadMissing('agencia')` e `with('agencia')`) nos pontos mais quentes, especialmente no middleware de autenticação e no seletor global. O número de queries SQL por requisição tornou-se constante (O(1)).
 3. **Indexação Estratégica no Banco de Dados (ADR 051):**
    - Índices em `deadline`, `status` e `fonte` em `editals`, e índice composto `index(['column_id', 'position'])` em `kanban_cards`, eliminando *Full Table Scans* no MySQL.
 4. **Cache de Borda no Apache e Cache-Busting (ADR 050):**
-   - Compressão `mod_deflate` (redução de 75% no peso dos arquivos) e cabeçalho `Cache-Control: max-age=31536000, immutable` para CSS, JS e fontes com versionamento `?v=AAAAMMDD`. Após o primeiro acesso, o navegador não baixa nenhum asset estático por 1 ano.
+   - Compressão `mod_deflate` (redução de 70% a 80% no tamanho do texto) e cabeçalho `Cache-Control: max-age=31536000, immutable` para CSS, JS e fontes com versionamento `?v=AAAAMMDD`. Após o primeiro acesso, o navegador não baixa nenhum asset estático por 1 ano.
 5. **Deduplicação de Requisições no Front-end (ADR 053):**
    - Separação entre leitura rápida de alertas e a verificação pesada de compatibilidade (travada para rodar no máximo uma vez a cada 6 horas por startup no `localStorage`).
-   - Cache de sessão de 10 minutos em `sessionStorage` para `/me` e `/assinatura/atual`, eliminando até 80% das chamadas redundantes em navegação entre abas.
+   - Cache de sessão de 10 minutos em `sessionStorage` para `/me` e `/assinatura/atual`, evitando repetir essas chamadas a cada troca de página.
 6. **Compilação de Configurações do Laravel (`php artisan optimize`) (ADR 054):**
    - Migração de todas as chamadas `env()` para `config()`. As rotas, eventos e configs ficam compilados em arrays nativos PHP de leitura direta em memória RAM.
 
@@ -165,9 +182,9 @@ Utilize este roteiro de **5 a 7 minutos** para guiar a fala de forma fluida, té
 > *Além da versão Web, empacotamos todo o ecossistema para dispositivos móveis usando **Capacitor**. Isso nos dá uma experiência nativa de alta fluidez no Android a partir de uma base de código unificada, com compilação 100% automatizada via esteira de CI/CD no GitHub Actions."*
 
 ### ⏱️ Minuto 3:30 a 5:00 — Alta Escala (1M de Acessos) e Testes de Carga com k6
-> *"Um dos maiores desafios colocados para nós foi: **a plataforma suporta 1 milhão de acessos?** Nós não respondemos com teorias, mas com testes empíricos de carga com o **Grafana k6**.*  
-> *Submetemos a API a cenários de stress com centenas de usuários simultâneos. Identificamos que a listagem de editais concentrava 98% do tráfego. Implementamos a **ADR 049** com paginação e ordenação no servidor, reduzindo o payload de 977 KB para 18 KB. Eliminamos problemas de N+1 com Eager Loading e criamos índices compostos no MySQL.*  
-> *O resultado: o tempo de resposta do percentil 95 despencou de **13,6 segundos para apenas 380 milissegundos**, provando com folga que o sistema sustenta picos de concorrência com folga operacional para mais de 1 milhão de acessos ao mês."*
+> *"Uma pergunta importante é: **a plataforma suporta 1 milhão de acessos por mês?** Para responder com números, fizemos testes de carga com o **k6**.*  
+> *O teste mostrou que a listagem de editais era o gargalo: ela devolvia o catálogo inteiro, quase 1 MB por resposta. Passamos a paginar e ordenar no banco, eliminamos consultas N+1 e criamos índices no MySQL. Com isso, 95% das respostas passaram de 13,6 segundos para 0,38 segundo.*  
+> *E a conta é simples: 1 milhão por mês dá cerca de 1 acesso por segundo em horário comercial, uns 3 no pico. Cada acesso faz umas 7 chamadas, então são 21 requisições por segundo. Com 0,38 segundo cada, ficam no máximo umas 8 sendo atendidas ao mesmo tempo, e isso cabe nos 8 processos paralelos do servidor. Com os 13,6 segundos de antes, seriam 285 ao mesmo tempo. Não caberia."*
 
 ### ⏱️ Minuto 5:00 a 6:00 — Qualidade de Software e Conclusão
 > *"Tudo isso é respaldado por mais de 220 testes no **PHPUnit** e testes End-to-End no **Playwright** rodando no Chrome real, onde validamos segurança de dados e a Suspensão Administrativa Soberana.*  
@@ -179,12 +196,12 @@ Utilize este roteiro de **5 a 7 minutos** para guiar a fala de forma fluida, té
 
 | Pergunta Típica da Banca | Resposta Técnica & Firme |
 | :--- | :--- |
-| **"Como vocês provam que o sistema aguenta 1 milhão de acessos?"** | *"Realizamos testes de carga objetivos com o **Grafana k6**, simulando usuários virtuais simultâneos navegando em rotas autenticadas. Com a migração da listagem de editais para paginação no banco (ADR 049), eliminação de N+1 (ADR 052) e índices no MySQL (ADR 051), nosso tempo de resposta p95 caiu de 13,6s para 380ms. Com esse tempo de resposta, nosso pool de workers atende mais de 150 a 300 requisições por segundo, o que cobre picos de tráfego com mais de 3x de folga para 1 milhão de acessos mensais."* |
+| **"Como vocês provam que o sistema aguenta 1 milhão de acessos?"** | *"Realizamos testes de carga objetivos com o **Grafana k6**, simulando usuários virtuais simultâneos navegando em rotas autenticadas. Com a migração da listagem de editais para paginação no banco (ADR 049), eliminação de N+1 (ADR 052) e índices no MySQL (ADR 051), nosso tempo de resposta p95 caiu de 13,6s para 0,38s. Com isso, 1 milhão de acessos por mês dá cerca de 21 requisições por segundo no pico e no máximo umas 8 sendo atendidas ao mesmo tempo, o que cabe nos 8 processos paralelos do servidor. O teste rodou no Docker local, então é uma estimativa conservadora, não a capacidade exata da hospedagem."* |
 | **"E se o portal de uma FAP mudar todo o layout visual amanhã? Os robôs vão parar?"** | *"Não. Em portais com CMS tradicional, usamos seleção XPath semântica na árvore do DOM, e não classes de estilo CSS. Além disso, cada Spider possui um catálogo estruturado oficial de contingência (`syncCatalogoEstruturado`). Se o portal ficar fora do ar por instabilidade do servidor estadual, o sistema ingere as oportunidades vigentes sem interromper o serviço para os consultores."* |
 | **"Como vocês garantem a privacidade dos dados de startups concorrentes dentro do SaaS?"** | *"Implementamos uma arquitetura multi-tenant estrita. Todas as consultas SQL filtram obrigatoriamente por `agencia_id` vinculado ao usuário autenticado via Laravel Sanctum. Temos testes no PHPUnit dedicados exclusivamente a tentar simular ataques IDOR (onde um consultor tenta acessar a startup ou edital favorito de outra agência) e todos retornam `403 Forbidden` comprovado."* |
 | **"Por que usar Capacitor em vez de refazer o app nativo em Kotlin ou Flutter?"** | *"Por eficiência de engenharia e paridade de regras de negócio. O Capacitor nos permite manter uma única verdade no código de negócio e design tokens, reaproveitando 100% dos testes e fluxos visuais. Além disso, integramos uma pipeline no GitHub Actions que compila o APK nativo com Gradle a cada push, dando o mesmo resultado final de performance a uma fração do custo de manutenção."* |
 | **"Vocês usaram IA só chamando uma API genérica do ChatGPT?"** | *"Não. Criamos um pipeline estruturado: primeiro, o `PdfExtractorService` lê o fluxo binário do edital oficial e faz extração determinística via Regex de tetos e datas com custo zero de tokens. Em seguida, o `MinutaAiService` monta um prompt com engenharia de contexto injetando a taxonomia de TRL, ODS da ONU e o nicho da startup, validando se a resposta gerada atende às 11 seções exigidas pelos comitês de fomento (como FAPESC e FINEP)."* |
-| **"Qual foi o maior gargalo encontrado e como resolveram?"** | *"O maior gargalo detectado pelo teste k6 foi a rota `/api/editais`, que serializava 634 editais com texto integral (~977 KB). Quando 100 usuários acessavam, o servidor ficava bloqueado gerando 13 segundos de fila. Resolvemos na ADR 049 movendo a filtragem e ordenação para o banco com `LIMIT/OFFSET`, reduzindo o payload para 18 KB e o tempo de resposta para sub-segundo."* |
+| **"Qual foi o maior gargalo encontrado e como resolveram?"** | *"O maior gargalo detectado pelo teste k6 foi a rota `/api/editais`, que devolvia o catálogo inteiro com o texto integral de cada edital (~977 KB por resposta). Na primeira medição, 95% das respostas levavam até 13,6 segundos. Resolvemos na ADR 049 movendo filtro, ordenação e paginação para o banco com `LIMIT/OFFSET` (20 editais por página), e o p95 caiu para 0,38 segundo."* |
 
 ---
 
