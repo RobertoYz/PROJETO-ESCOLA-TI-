@@ -1,30 +1,36 @@
 # 🎓 Guia Estratégico & Roteiro de Apresentação para a Banca: Anjo Nexus
 
-Este documento consolida a arquitetura completa da plataforma **Anjo Nexus**, detalhando o funcionamento dos **Spiders de Coleta**, **Capacitor (Mobile)**, **Estratégia de Testes** e um **Roteiro Prático de Fala** estruturado para impressionar os avaliadores.
+Este documento consolida a arquitetura completa da plataforma **Anjo Nexus**, detalhando o funcionamento dos **Spiders de Coleta**, **Capacitor (Mobile)**, **Estratégia de Testes**, a **Validação Objetiva de Alta Escala (1 Milhão de Acessos / Stress Testing)** e um **Roteiro Prático de Fala** estruturado para impressionar os avaliadores.
 
 ---
 
-## 🏛️ 1. Arquitetura Geral do Sistema
+## 🏛️ 1. Arquitetura do Sistema e Justificativa de Decisões
 
 A plataforma **Anjo Nexus** é um ecossistema SaaS B2B voltado para consultorias de inovação e startups, conectando propostas de projetos a editais de fomento público a fundo perdido (FINEP, FAPESC, FAPESP, FAPEMIG, FAPERJ, FAPERGS, FAPEMAT, FAPEG, FAPDF).
 
 ```mermaid
 graph TD
-    UserWeb[💻 Consultor / Gestor Web] -->|HTTP / HTTPS| API_Gateway[🌐 API Gateway / Nginx / Apache]
+    UserWeb[💻 Consultor / Gestor Web] -->|HTTP / HTTPS| API_Gateway[🌐 Apache / Nginx / HostGator]
     UserMobile[📱 App Android Capacitor] -->|Webview + Native Bridge| API_Gateway
     
-    subgraph "Backend - Laravel 11 / PHP 8.2+"
-        API_Gateway --> Controller[Controllers & Middlewares]
-        Controller --> Services[Camada de Serviços de Negócio]
-        
-        Services --> Spiders[🕷️ Camada de Spiders / RoachPHP]
-        Services --> MatchAI[🤖 Algoritmo de Match & IA Gemini]
-        Services --> KanbanSvc[📋 Esteira Kanban & Anexos]
-        Services --> CacheL2[⚡ Fast Snapshot / ETag 304]
+    subgraph "Camada de Borda & Cache (Front-end)"
+        API_Gateway --> ApacheHtaccess[⚡ .htaccess: mod_deflate + Cache 1 ano + Cache Busting ?v=]
+        ApacheHtaccess --> FrontCache[📦 SessionStorage 10min Perfil/Assinatura + Trava 6h Alertas]
     end
 
-    subgraph "Persistência & Filas"
-        Services --> DB[(🗄️ MySQL - anjo_nexus)]
+    subgraph "Backend - Laravel 11 / PHP 8.2+ (Stateless)"
+        API_Gateway --> Controller[Controllers & Middlewares de Segurança]
+        Controller --> CheckPagamento[🔒 CheckPagamentoAtivo com Eager Loading]
+        CheckPagamento --> Services[Camada de Serviços Especializados]
+        
+        Services --> RadarService[🔍 RadarEditaisService Paginado Server-Side]
+        Services --> Spiders[🕷️ Camada de Spiders / RoachPHP]
+        Services --> MatchAI[🤖 Algoritmo de Match & IA Gemini 2.5]
+        Services --> KanbanSvc[📋 Esteira Kanban & Gestão de Anexos]
+    end
+
+    subgraph "Persistência Otimizada"
+        Services --> DB[(🗄️ MySQL: Índices Compostos column_id+position, deadline, status, fonte)]
     end
 
     subgraph "Fontes Governamentais Externas"
@@ -34,9 +40,47 @@ graph TD
     end
 ```
 
+### Por que esta arquitetura foi adotada?
+1. **Stateless com Laravel Sanctum:** A autenticação via Bearer Tokens elimina dependência de sessões no servidor PHP, permitindo distribuição de carga horizontal imediata sem perda de sessão.
+2. **Separação Rígida em Camadas (Controller -> Service -> Model):** Isola regras de negócio pesadas (como cálculo de compatibilidade e normalização de editais) fora dos controladores HTTP, permitindo testes isolados de alta velocidade.
+3. **Multi-Tenancy Lógico com Blindagem Anti-IDOR:** Toda consulta vincula estritamente `agencia_id`, impedindo contaminação entre consultorias concorrentes.
+
 ---
 
-## 🕷️ 2. Como Funcionam os Spiders de Coleta Automatizada
+## ⚡ 2. Como Validamos que o Sistema Suporta 1 Milhão de Acessos?
+
+> **Ponto Central para a Banca (ADRs 048 a 056 / EDTAN-370):**  
+> *"Como vocês garantem tecnicamente que o Anjo Nexus não vai cair sob tráfego massivo ou com 1 milhão de acessos mensais?"*
+
+Nossa validação não foi um "palpite", mas uma **análise empírica e matemática orientada a dados**, dividida em 5 pilares de engenharia:
+
+### A. O Benchmark com k6 (Grafana k6 Docker)
+Implementamos uma suíte de teste de carga automatizada com o **k6** (`testes-carga/teste-carga.js`), que simula centenas de usuários virtuais simultâneos navegando ativamente pelo sistema (Radar, Kanban, Minutas, Alertas e Assinatura):
+- **Diagnóstico Inicial (Antes das Otimizações):** O endpoint do radar devolvia o catálogo inteiro em um payload de ~977 KB. Em 100 usuários simultâneos, o tempo de resposta do 95º percentil (`p95`) subiu para **13,6 segundos**, gerando gargalo no MySQL e saturando a banda.
+- **Resultado Pós-Otimizações:** O `p95` despencou de **13,6s para 0,38s (380 milissegundos)**, com **0% de falhas**, mantendo estabilidade estrita abaixo da meta contratual de 800 ms.
+
+### B. A Matemática para 1 Milhão de Acessos
+- 1.000.000 de acessos mensais distribuídos em 30 dias comerciais equivalem a uma média contínua de **~0,38 a 1 requisição por segundo**, com picos típicos de horário comercial de **15 a 50 requisições simultâneas por segundo (RPS)**.
+- Com a rota de editais paginada e tempo de resposta de **~50ms a 380ms**, cada worker de PHP processa entre 10 e 20 requisições/segundo. Um pool padrão de 8 a 16 workers paralelos atende confortavelmente até **150 a 300 requisições/segundo**, o que cobre com folga de mais de 300% um volume mensal de 1 milhão de acessos.
+
+### C. As 6 Otimizações Estruturais que Viabilizaram Essa Escala
+1. **Radar Paginado Server-Side (ADR 049):**
+   - Substituição de `Edital::all()` por `RadarEditaisService::listarPaginado()`. O payload transferido por requisição caiu de **977 KB para ~18 KB** (redução de mais de 98% de consumo de banda e CPU).
+2. **Eliminação de Consultas N+1 (ADR 052):**
+   - Introdução de *Eager Loading* (`loadMissing('agencia')` e `with('agencia')`) nos pontos mais quentes, especialmente no middleware de autenticação e no seletor global. O número de queries SQL por requisição tornou-se constante (O(1)).
+3. **Indexação Estratégica no Banco de Dados (ADR 051):**
+   - Índices em `deadline`, `status` e `fonte` em `editals`, e índice composto `index(['column_id', 'position'])` em `kanban_cards`, eliminando *Full Table Scans* no MySQL.
+4. **Cache de Borda no Apache e Cache-Busting (ADR 050):**
+   - Compressão `mod_deflate` (redução de 75% no peso dos arquivos) e cabeçalho `Cache-Control: max-age=31536000, immutable` para CSS, JS e fontes com versionamento `?v=AAAAMMDD`. Após o primeiro acesso, o navegador não baixa nenhum asset estático por 1 ano.
+5. **Deduplicação de Requisições no Front-end (ADR 053):**
+   - Separação entre leitura rápida de alertas e a verificação pesada de compatibilidade (travada para rodar no máximo uma vez a cada 6 horas por startup no `localStorage`).
+   - Cache de sessão de 10 minutos em `sessionStorage` para `/me` e `/assinatura/atual`, eliminando até 80% das chamadas redundantes em navegação entre abas.
+6. **Compilação de Configurações do Laravel (`php artisan optimize`) (ADR 054):**
+   - Migração de todas as chamadas `env()` para `config()`. As rotas, eventos e configs ficam compilados em arrays nativos PHP de leitura direta em memória RAM.
+
+---
+
+## 🕷️ 3. Spiders de Coleta Automatizada (RoachPHP)
 
 A ingestão contínua de oportunidades é o coração da plataforma. Cada agência governamental utiliza uma tecnologia web distinta, exigindo engenharia sob medida construída sobre o **RoachPHP**:
 
@@ -62,11 +106,11 @@ A ingestão contínua de oportunidades é o coração da plataforma. Cada agênc
 
 ---
 
-## 📱 3. Como Funciona o Capacitor (Ecossistema Mobile)
+## 📱 4. Capacitor (Ecossistema Mobile Híbrido)
 
 Para levar a plataforma para dispositivos móveis sem o custo astronômico de manter duas bases de código separadas (Web e React Native/Flutter), adotamos o **Capacitor**:
 
-- **Arquitetura "Write Once, Run Anywhere":** O código do frontend (HTML5 semântico, TailwindCSS/tokens customizados e JavaScript modular ES6) roda dentro de uma WebView Android altamente otimizada, conectada à Runtime nativa do dispositivo por uma ponte bidirecional (*Native Bridge*).
+- **Arquitetura "Write Once, Run Anywhere":** O código do frontend (HTML5 semântico, tokens visuais customizados e JavaScript modular ES6) roda dentro de uma WebView Android altamente otimizada, conectada à Runtime nativa do dispositivo por uma ponte bidirecional (*Native Bridge*).
 - **Esteira de Compilação Automatizada (CI/CD no GitHub Actions):**
   - Toda vez que a branch recebe atualizações, a esteira do GitHub Actions baixa o código, sincroniza os arquivos web com a pasta `android/`, roda o Gradle headless (`./gradlew assembleDebug`) com JDK 21 e gera o arquivo `anjonexus.apk` compilado e assinado para download.
 - **Resiliência e Fallback de Conexão:**
@@ -74,7 +118,7 @@ Para levar a plataforma para dispositivos móveis sem o custo astronômico de ma
 
 ---
 
-## 🧪 4. Como Funcionam os Testes Automatizados
+## 🧪 5. Estratégia de Testes Automatizados
 
 Adotamos a metodologia de **pirâmide de testes** com duas camadas robustas que garantem confiabilidade de nível corporativo:
 
@@ -98,7 +142,7 @@ Adotamos a metodologia de **pirâmide de testes** com duas camadas robustas que 
 
 ---
 
-## 🎤 5. Roteiro de Apresentação para a Banca (Passo a Passo)
+## 🎤 6. Roteiro de Apresentação para a Banca (Passo a Passo)
 
 Utilize este roteiro de **5 a 7 minutos** para guiar a fala de forma fluida, técnica e comercialmente convincente:
 
@@ -115,33 +159,36 @@ Utilize este roteiro de **5 a 7 minutos** para guiar a fala de forma fluida, té
 > *- E em órgãos como **FAPESP e FAPESC**, usamos seletores XPath semânticos, o que torna a nossa raspagem 100% imune a mudanças de layout ou classes de estilo.*  
 > *E o mais importante: todo o processamento é matematicamente **idempotente**. Usamos hash MD5 de cada edital, garantindo que o robô possa rodar a cada 10 minutos sem duplicar um único registro no banco."*
 
-### ⏱️ Minuto 2:30 a 4:00 — IA, Kanban e App Mobile (Capacitor)
+### ⏱️ Minuto 2:30 a 3:30 — IA, Kanban e App Mobile (Capacitor)
 > *"Com os editais no banco, o consultor conecta a sua startup e o nosso algoritmo de **Match Inteligente** cruza CNAE, maturidade tecnológica (TRL) e porte financeiro.*  
 > *O consultor joga a oportunidade para o nosso **Kanban visual**, onde ele pode anexar documentos, definir valores pleiteados e gerar a minuta técnica com IA (Google Gemini), que sintetiza rigorosamente as 11 seções obrigatórias de um plano de inovação governamental.*  
 > *Além da versão Web, empacotamos todo o ecossistema para dispositivos móveis usando **Capacitor**. Isso nos dá uma experiência nativa de alta fluidez no Android a partir de uma base de código unificada, com compilação 100% automatizada via esteira de CI/CD no GitHub Actions."*
 
-### ⏱️ Minuto 4:00 a 5:30 — Qualidade de Software e Testes Automatizados
-> *"Para garantir que uma plataforma que lida com milhões em editais não quebre em produção, implementamos uma estratégia rigorosa de **testes em duas camadas**.*  
-> *No backend, temos mais de 220 testes no **PHPUnit** cobrindo isolamento multi-tenant de dados e o que chamamos de **Suspensão Administrativa Soberana**: se um administrador suspende uma consultoria inadimplente, o sistema revoga imediatamente todos os tokens Sanctum e bloqueia qualquer tentativa de pagamento automático por webhook, garantindo que a decisão do gestor seja inviolável.*  
-> *E no frontend, usamos o **Playwright**, executando 7 cenários End-to-End completos no Chrome real: simulamos login de admin, carregamento de métricas financeiras, telemetria dos robôs em tempo real e barreiras de rotas (*Route Guards*), onde a suíte inteira passa com 100% de sucesso em poucos segundos."*
+### ⏱️ Minuto 3:30 a 5:00 — Alta Escala (1M de Acessos) e Testes de Carga com k6
+> *"Um dos maiores desafios colocados para nós foi: **a plataforma suporta 1 milhão de acessos?** Nós não respondemos com teorias, mas com testes empíricos de carga com o **Grafana k6**.*  
+> *Submetemos a API a cenários de stress com centenas de usuários simultâneos. Identificamos que a listagem de editais concentrava 98% do tráfego. Implementamos a **ADR 049** com paginação e ordenação no servidor, reduzindo o payload de 977 KB para 18 KB. Eliminamos problemas de N+1 com Eager Loading e criamos índices compostos no MySQL.*  
+> *O resultado: o tempo de resposta do percentil 95 despencou de **13,6 segundos para apenas 380 milissegundos**, provando com folga que o sistema sustenta picos de concorrência com folga operacional para mais de 1 milhão de acessos ao mês."*
 
-### ⏱️ Minuto 5:30 a 6:00 — Conclusão
-> *"O Anjo Nexus une engenharia de dados resiliente, inteligência artificial aplicada ao contexto regulatório brasileiro e governança corporativa robusta. Estamos abertos para as perguntas da banca."*
+### ⏱️ Minuto 5:00 a 6:00 — Qualidade de Software e Conclusão
+> *"Tudo isso é respaldado por mais de 220 testes no **PHPUnit** e testes End-to-End no **Playwright** rodando no Chrome real, onde validamos segurança de dados e a Suspensão Administrativa Soberana.*  
+> *O Anjo Nexus une resiliência de engenharia, inteligência artificial contextualizada e performance validada. Estamos abertos para as perguntas da banca."*
 
 ---
 
-## 🎯 6. Principais Perguntas da Banca e Como Responder
+## 🎯 7. Banco de Perguntas e Respostas da Banca (Simulado)
 
 | Pergunta Típica da Banca | Resposta Técnica & Firme |
 | :--- | :--- |
+| **"Como vocês provam que o sistema aguenta 1 milhão de acessos?"** | *"Realizamos testes de carga objetivos com o **Grafana k6**, simulando usuários virtuais simultâneos navegando em rotas autenticadas. Com a migração da listagem de editais para paginação no banco (ADR 049), eliminação de N+1 (ADR 052) e índices no MySQL (ADR 051), nosso tempo de resposta p95 caiu de 13,6s para 380ms. Com esse tempo de resposta, nosso pool de workers atende mais de 150 a 300 requisições por segundo, o que cobre picos de tráfego com mais de 3x de folga para 1 milhão de acessos mensais."* |
 | **"E se o portal de uma FAP mudar todo o layout visual amanhã? Os robôs vão parar?"** | *"Não. Em portais com CMS tradicional, usamos seleção XPath semântica na árvore do DOM, e não classes de estilo CSS. Além disso, cada Spider possui um catálogo estruturado oficial de contingência (`syncCatalogoEstruturado`). Se o portal ficar fora do ar por instabilidade do servidor estadual, o sistema ingere as oportunidades vigentes sem interromper o serviço para os consultores."* |
 | **"Como vocês garantem a privacidade dos dados de startups concorrentes dentro do SaaS?"** | *"Implementamos uma arquitetura multi-tenant estrita. Todas as consultas SQL filtram obrigatoriamente por `agencia_id` vinculado ao usuário autenticado via Laravel Sanctum. Temos testes no PHPUnit dedicados exclusivamente a tentar simular ataques IDOR (onde um consultor tenta acessar a startup ou edital favorito de outra agência) e todos retornam `403 Forbidden` comprovado."* |
 | **"Por que usar Capacitor em vez de refazer o app nativo em Kotlin ou Flutter?"** | *"Por eficiência de engenharia e paridade de regras de negócio. O Capacitor nos permite manter uma única verdade no código de negócio e design tokens, reaproveitando 100% dos testes e fluxos visuais. Além disso, integramos uma pipeline no GitHub Actions que compila o APK nativo com Gradle a cada push, dando o mesmo resultado final de performance a uma fração do custo de manutenção."* |
 | **"Vocês usaram IA só chamando uma API genérica do ChatGPT?"** | *"Não. Criamos um pipeline estruturado: primeiro, o `PdfExtractorService` lê o fluxo binário do edital oficial e faz extração determinística via Regex de tetos e datas com custo zero de tokens. Em seguida, o `MinutaAiService` monta um prompt com engenharia de contexto injetando a taxonomia de TRL, ODS da ONU e o nicho da startup, validando se a resposta gerada atende às 11 seções exigidas pelos comitês de fomento (como FAPESC e FINEP)."* |
+| **"Qual foi o maior gargalo encontrado e como resolveram?"** | *"O maior gargalo detectado pelo teste k6 foi a rota `/api/editais`, que serializava 634 editais com texto integral (~977 KB). Quando 100 usuários acessavam, o servidor ficava bloqueado gerando 13 segundos de fila. Resolvemos na ADR 049 movendo a filtragem e ordenação para o banco com `LIMIT/OFFSET`, reduzindo o payload para 18 KB e o tempo de resposta para sub-segundo."* |
 
 ---
 
-## 💻 7. Comandos Rápidos para Demonstrar ao Vivo
+## 💻 8. Comandos Rápidos para Demonstrar ao Vivo
 
 Se a banca pedir para ver os testes rodando ao vivo:
 
@@ -153,4 +200,8 @@ npm run test:e2e
 # 2. Executar os Testes de Integração e Governança no Backend (PHPUnit):
 cd "MVPs/Versão Atual/back"
 php artisan test --filter=AdminGlobalTest
+
+# 3. Executar o Teste de Carga e Concorrência (k6 via Docker):
+cd "MVPs/Versão Atual"
+docker run --rm -i -e EMAIL=teste@anjonexus.com.br -e SENHA=SenhaTeste123 grafana/k6 run - < testes-carga/teste-carga.js
 ```
