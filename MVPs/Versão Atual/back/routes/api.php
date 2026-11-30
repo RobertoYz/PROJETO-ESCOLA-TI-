@@ -172,26 +172,84 @@ Route::get('/deploy/executar-migracoes', function (\Illuminate\Http\Request $req
         return response()->json(['erro' => 'Acesso negado'], 403);
     }
 
-    // 1. Executa as Migrações do Banco
-    \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-    $out1 = \Illuminate\Support\Facades\Artisan::output();
+    $resultados = [];
+    $erros = [];
 
-    // 2. Executa o Seeder do Admin Global e Planos
-    \Illuminate\Support\Facades\Artisan::call('db:seed', ['--class' => 'AdminGlobalSeeder', '--force' => true]);
-    $out2 = \Illuminate\Support\Facades\Artisan::output();
-
-    // 3. Limpa caches antigos (bootstrap, rotas, views, configs)
-    \Illuminate\Support\Facades\Artisan::call('optimize:clear');
-    $out3 = \Illuminate\Support\Facades\Artisan::output();
-
-    // 4. Compila novo Cache de Performance (php artisan optimize)
-    \Illuminate\Support\Facades\Artisan::call('optimize');
-    $out4 = \Illuminate\Support\Facades\Artisan::output();
-
-    // 5. Invalida cache de versão do catálogo de editais
-    if (class_exists(\App\Models\Edital::class)) {
-        \App\Models\Edital::bumpCatalogCacheVersion();
+    // Diagnóstico de Conexão com o Banco de Dados
+    try {
+        \Illuminate\Support\Facades\DB::connection()->getPdo();
+        $dbName = \Illuminate\Support\Facades\DB::connection()->getDatabaseName();
+        $resultados[] = "✅ [BANCO DE DADOS] Conexão bem-sucedida ao banco: '{$dbName}'";
+    } catch (\Throwable $e) {
+        $erros[] = "❌ [BANCO DE DADOS] Falha de conexão: " . $e->getMessage();
     }
 
-    return response("<pre style='background:#0f172a;color:#38bdf8;padding:20px;border-radius:8px;font-family:monospace;font-size:14px;'><strong>🚀 DEPLOY E OTIMIZAÇÃO EXECUTADOS COM SUCESSO:</strong>\n\n[1] MIGRATIONS (BANCO DE DADOS):\n{$out1}\n[2] SEEDER ADMIN GLOBAL:\n{$out2}\n[3] LIMPEZA DE CACHE:\n{$out3}\n[4] PERFORMANCE & CACHE (OPTIMIZE):\n{$out4}\n[5] CATÁLOGO DE EDITAIS INVALIDADO PARA NOVO SNAPSHOT</pre>");
+    // 1. Executa Migrações
+    if (empty($erros)) {
+        try {
+            \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+            $resultados[] = "✅ [MIGRATIONS]:\n" . trim(\Illuminate\Support\Facades\Artisan::output());
+        } catch (\Throwable $e) {
+            $erros[] = "❌ [MIGRATIONS] Erro: " . $e->getMessage();
+        }
+    }
+
+    // 2. Executa Seeders Vitais
+    if (empty($erros)) {
+        try {
+            \Illuminate\Support\Facades\Artisan::call('db:seed', ['--class' => 'AdminGlobalSeeder', '--force' => true]);
+            $resultados[] = "✅ [SEEDER ADMIN GLOBAL]:\n" . trim(\Illuminate\Support\Facades\Artisan::output());
+        } catch (\Throwable $e) {
+            $resultados[] = "⚠️ [SEEDER ADMIN GLOBAL]: " . $e->getMessage();
+        }
+
+        try {
+            \Illuminate\Support\Facades\Artisan::call('db:seed', ['--class' => 'PlanoSeeder', '--force' => true]);
+            $resultados[] = "✅ [SEEDER PLANOS]:\n" . trim(\Illuminate\Support\Facades\Artisan::output());
+        } catch (\Throwable $e) {
+            $resultados[] = "⚠️ [SEEDER PLANOS]: " . $e->getMessage();
+        }
+    }
+
+    // 3. Limpeza de Cache Geral
+    try {
+        \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+        $resultados[] = "✅ [LIMPEZA DE CACHE]:\n" . trim(\Illuminate\Support\Facades\Artisan::output());
+    } catch (\Throwable $e) {
+        $erros[] = "❌ [LIMPEZA DE CACHE]: " . $e->getMessage();
+    }
+
+    // 4. Invalida cache de versão do catálogo de editais
+    try {
+        if (class_exists(\App\Models\Edital::class)) {
+            \App\Models\Edital::bumpCatalogCacheVersion();
+            $resultados[] = "✅ [CATÁLOGO DE EDITAIS]: Snapshot de cache invalidado com sucesso.";
+        }
+    } catch (\Throwable $e) {
+        $resultados[] = "⚠️ [CATÁLOGO DE EDITAIS]: " . $e->getMessage();
+    }
+
+    $statusHeader = empty($erros) 
+        ? "<h2 style='color:#38bdf8;margin-top:0;'>🚀 DEPLOY E MIGRAÇÕES EXECUTADOS COM SUCESSO!</h2>"
+        : "<h2 style='color:#ef4444;margin-top:0;'>⚠️ DEPLOY EXECUTADO COM ALERTAS/ERROS:</h2>";
+
+    $html = "<div style='background:#0f172a;color:#f8fafc;padding:24px;border-radius:12px;font-family:monospace;font-size:13px;line-height:1.6;border:1px solid #334155;max-width:900px;margin:20px auto;box-shadow:0 10px 25px rgba(0,0,0,0.5);'>";
+    $html .= $statusHeader;
+
+    if (!empty($erros)) {
+        $html .= "<div style='background:rgba(239,68,68,0.15);border:1px solid #ef4444;border-radius:8px;padding:12px 16px;margin-bottom:16px;'>";
+        foreach ($erros as $err) {
+            $html .= "<pre style='color:#fca5a5;margin:4px 0;white-space:pre-wrap;'>" . htmlspecialchars($err) . "</pre>";
+        }
+        $html .= "</div>";
+    }
+
+    $html .= "<div style='background:rgba(15,23,42,0.8);border:1px solid #1e293b;border-radius:8px;padding:12px 16px;'>";
+    foreach ($resultados as $res) {
+        $html .= "<pre style='color:#94a3b8;margin:8px 0;white-space:pre-wrap;'>" . htmlspecialchars($res) . "</pre>";
+    }
+    $html .= "</div>";
+    $html .= "</div>";
+
+    return response($html, 200)->header('Content-Type', 'text/html; charset=UTF-8');
 });

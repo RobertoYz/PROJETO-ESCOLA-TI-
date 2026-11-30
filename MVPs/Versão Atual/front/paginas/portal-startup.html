@@ -1,21 +1,134 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Acompanhamento | Anjo Nexus</title>
-    <link rel="stylesheet" href="../estilos/portal-startup.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Portal da Startup — Acompanhamento | Anjo Nexus</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../estilos/portal-startup.css?v=2026">
 </head>
 <body class="pagina-portal">
-    <main>
-        <header><div><span class="marca">Anjo Nexus</span><h1 id="nome">Acompanhamento</h1><p id="agencia"></p></div>
-            <div class="acoes"><span class="etapa">Modo visualização</span><button id="sair">Sair</button></div>
-        </header>
-        <section id="resumo" aria-label="Resumo dos processos"></section>
-        <h2>Meus processos</h2>
-        <p id="mensagem" role="status">Carregando processos…</p>
-        <section id="processos" aria-label="Processos do Kanban"></section>
+    <!-- TOPBAR FIXA -->
+    <header class="portal-topbar">
+        <div class="portal-topbar-inner">
+            <div class="brand">
+                <img src="../imagens/logo-marca-escuro.png?v=2026" alt="AnjoNexus Logo" class="brand-logo-img">
+                <span class="brand-title">Anjo<span class="brand-title-nexus">Nexus</span></span>
+                <span class="portal-chip">Portal do Cliente</span>
+            </div>
+
+            <div class="topbar-actions">
+                <div class="view-mode-badge" title="Visualização somente leitura para sua startup">
+                    <span class="pulse-indicator"></span>
+                    <span>Modo Visualização</span>
+                </div>
+                <button id="sair" class="btn-logout" title="Encerrar sessão no portal">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    <span>Sair</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="portal-main">
+        <div class="portal-container">
+            <!-- HERO / HEADER DA STARTUP -->
+            <section class="portal-hero-card">
+                <div class="hero-left">
+                    <div class="startup-avatar" id="avatarStartup">ST</div>
+                    <div class="startup-titles">
+                        <span class="subtitle-empresa">Painel de Captação</span>
+                        <h1 id="nome" class="startup-heading">Carregando startup...</h1>
+                        <p id="agencia" class="agencia-subtitle">Assessoria por consultoria parceira</p>
+                    </div>
+                </div>
+                <div class="security-notice">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                    <span>Sincronizado em tempo real com o Pipeline Kanban</span>
+                </div>
+            </section>
+
+            <!-- KPIS METRICS -->
+            <div>
+                <div class="section-micro-title">Visão Geral dos Processos</div>
+                <section class="portal-kpis-grid" id="resumo" aria-label="Métricas de processos">
+                    <!-- Renderizado dinamicamente -->
+                </section>
+            </div>
+
+            <!-- FEEDBACK STATUS -->
+            <p id="mensagem" role="status" class="portal-status-msg">Carregando processos da sua startup...</p>
+
+            <!-- PIPELINE KANBAN (SOMENTE LEITURA) -->
+            <section>
+                <div class="pipeline-section-header">
+                    <h2 class="pipeline-title">Pipeline de Captação e Editais</h2>
+                    <p class="pipeline-desc">Acompanhe as oportunidades e submissões organizadas pela consultoria para o seu negócio.</p>
+                </div>
+
+                <!-- QUADRO DE COLUNAS -->
+                <div class="portal-kanban-board" id="kanbanBoard">
+                    <!-- Coluna: A Fazer -->
+                    <div class="kanban-readonly-column" data-etapa="a_fazer">
+                        <div class="column-header">
+                            <div class="column-title-box">
+                                <span class="column-status-indicator" style="background:#64748b;box-shadow:0 0 8px #64748b;"></span>
+                                <h3 class="column-title">A Fazer / Mapeados</h3>
+                            </div>
+                            <span class="column-counter" id="count-a_fazer">0</span>
+                        </div>
+                        <div class="column-cards-container" id="cards-a_fazer"></div>
+                    </div>
+
+                    <!-- Coluna: Em Andamento -->
+                    <div class="kanban-readonly-column" data-etapa="em_andamento">
+                        <div class="column-header">
+                            <div class="column-title-box">
+                                <span class="column-status-indicator" style="background:#3b82f6;box-shadow:0 0 8px #3b82f6;"></span>
+                                <h3 class="column-title">Em Preparação</h3>
+                            </div>
+                            <span class="column-counter" id="count-em_andamento">0</span>
+                        </div>
+                        <div class="column-cards-container" id="cards-em_andamento"></div>
+                    </div>
+
+                    <!-- Coluna: Submetido -->
+                    <div class="kanban-readonly-column" data-etapa="submetido">
+                        <div class="column-header">
+                            <div class="column-title-box">
+                                <span class="column-status-indicator" style="background:#f59e0b;box-shadow:0 0 8px #f59e0b;"></span>
+                                <h3 class="column-title">Submetidos / Avaliação</h3>
+                            </div>
+                            <span class="column-counter" id="count-submetido">0</span>
+                        </div>
+                        <div class="column-cards-container" id="cards-submetido"></div>
+                    </div>
+
+                    <!-- Coluna: Aprovado -->
+                    <div class="kanban-readonly-column" data-etapa="aprovado">
+                        <div class="column-header">
+                            <div class="column-title-box">
+                                <span class="column-status-indicator" style="background:#10b981;box-shadow:0 0 8px #10b981;"></span>
+                                <h3 class="column-title">Aprovados / Concluídos</h3>
+                            </div>
+                            <span class="column-counter" id="count-aprovado">0</span>
+                        </div>
+                        <div class="column-cards-container" id="cards-aprovado"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
     </main>
-    <script type="module" src="../scripts/paginas/portal-startup.js"></script>
+
+    <script type="module" src="../scripts/paginas/portal-startup.js?v=2026"></script>
 </body>
 </html>
