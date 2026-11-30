@@ -5,32 +5,52 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#F4F6FB">
-    <link rel="icon" href="../favicon.svg?v=20261205" type="image/svg+xml">
-    <link rel="icon" href="../favicon.ico?v=20261205" sizes="any">
+    <link rel="icon" href="../favicon.svg?v=20261212" type="image/svg+xml">
+    <link rel="icon" href="../favicon.ico?v=20261212" sizes="any">
     <title>Baixar app — Anjo Nexus</title>
-    <script src="../scripts/componentes/tema-inicial.js?v=20261205"></script>
+    <script src="../scripts/componentes/tema-inicial.js?v=20261212"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261205">
-    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261205">
-    <link rel="stylesheet" href="../estilos/tokens.css?v=20261205">
-    <link rel="stylesheet" href="../estilos/base.css?v=20261205">
-    <link rel="stylesheet" href="../estilos/componentes.css?v=20261205">
-    <link rel="stylesheet" href="../estilos/paginas-internas.css?v=20261205">
+    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261212">
+    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261212">
+    <link rel="stylesheet" href="../estilos/tokens.css?v=20261212">
+    <link rel="stylesheet" href="../estilos/base.css?v=20261212">
+    <link rel="stylesheet" href="../estilos/componentes.css?v=20261212">
+    <link rel="stylesheet" href="../estilos/paginas-internas.css?v=20261212">
+    <link rel="stylesheet" href="../estilos/topo-publico.css?v=20261212">
 </head>
 <body>
     <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
-    <header class="topo-simples">
-        <a id="linkBrandLogo" class="logo" href="login.html">
-            <img class="logo-claro" src="../imagens/logo-marca.png" alt="" width="55" height="32">
-            <img class="logo-escuro" src="../imagens/logo-marca-escuro.png" alt="" width="55" height="32">
-            <span>Anjo Nexus</span>
-        </a>
-        <div class="linha"><a id="linkNavTopo" class="btn btn-fantasma" href="login.html">Login</a>
-            <button id="btnAlternarTema" class="btn btn-fantasma btn-icone" type="button" data-acao="alternar-tema" aria-label="Alternar tema">
-                <i class="ph ph-moon" aria-hidden="true"></i>
-            </button>
+    <!-- Mesmo cabeçalho da página inicial (estilos/topo-publico.css + scripts/componentes/topoPublico.js) -->
+    <header class="topbar" id="topbar">
+        <div class="topbar-inner">
+            <a href="../index.html" class="logo" aria-label="Anjo Nexus — Página inicial">
+                <img class="logo-claro" src="../imagens/logo-marca.png" alt="" width="96" height="56">
+                <img class="logo-escuro" src="../imagens/logo-marca-escuro.png" alt="" width="96" height="56">
+                <span>Anjo Nexus</span>
+            </a>
+
+            <nav aria-label="Navegação principal">
+                <ul class="nav-list">
+                    <li><a href="../index.html#recursos">Plataforma</a></li>
+                    <li><a href="../index.html#planos">Planos</a></li>
+                    <li><a href="baixar-app.html" aria-current="page">App Android</a></li>
+                    <li class="nav-mobile-item"><a href="login.html" data-auth-entrar>Entrar</a></li>
+                    <li class="nav-mobile-item"><a href="cadastro.html" class="nav-mobile-primary" data-auth-cadastro>Criar conta</a></li>
+                </ul>
+            </nav>
+
+            <div class="topbar-actions">
+                <button id="btnAlternarTema" class="btn btn-fantasma btn-icone" type="button" data-acao="alternar-tema" aria-label="Alternar tema">
+                    <i class="ph ph-moon" aria-hidden="true"></i>
+                </button>
+                <a href="login.html" class="btn btn-fantasma" data-auth-entrar>Entrar</a>
+                <a href="cadastro.html" class="btn btn-primario" data-auth-cadastro>Criar conta</a>
+                <button id="btnMenuMobile" class="btn btn-icone btn-fantasma menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false">
+                    <i class="ph ph-list" aria-hidden="true"></i>
+                </button>
+            </div>
         </div>
     </header>
     <main id="conteudo" class="pagina pagina-estreita pilha">
@@ -49,6 +69,6 @@
             <div><a id="btnTestarWebMobile" class="btn btn-fantasma" href="login.html">Acessar versão web</a></div></div>
         </section>
     </main>
-    <script type="module" src="../scripts/paginas/baixarApp.js?v=20261205"></script>
+    <script type="module" src="../scripts/paginas/baixarApp.js?v=20261212"></script>
 </body>
 </html>

@@ -1,12 +1,15 @@
 import {
     exigirStartupAtiva,
     obterUsuarioLogado,
+    usuarioTemPermissao,
     obterStartupAtiva
-} from '../servicos/servicoAutenticacao.js?v=20261205';
-import { requisicaoApi, URL_BASE_API } from '../servicos/api.js?v=20261205';
-import { inicializarTema } from '../componentes/tema.js?v=20261205';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261205';
-import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261205';
+} from '../servicos/servicoAutenticacao.js?v=20261212';
+import { requisicaoApi } from '../servicos/api.js?v=20261212';
+import { inicializarTema } from '../componentes/tema.js?v=20261212';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261212';
+import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261212';
+
+import { exibirModalConfirmacao } from '../componentes/modalGlobal.js?v=20261212';
 
 inicializarTema();
 
@@ -159,8 +162,16 @@ async function carregarMinutas(editalId = null) {
     const qs = new URLSearchParams();
     if (startupId) qs.append('startup_id', startupId);
     if (editalId) qs.append('edital_id', editalId);
-    const resposta = await requisicaoApi(`/minutas?${qs.toString()}`);
-    return extrairLista(resposta);
+    const versoes = [];
+    let pagina = 1;
+    let ultima;
+    do {
+        qs.set('page', pagina++);
+        const resposta = await requisicaoApi('/minutas?' + qs);
+        versoes.push(...extrairLista(resposta));
+        ultima = resposta.dados?.last_page || 1;
+    } while (pagina <= ultima);
+    return versoes;
 }
 
 /* ------------------------------------------------------------------ */
@@ -237,7 +248,16 @@ async function iniciarModoLista() {
     renderizarCarregamentoLista();
 
     try {
-        const [cards, minutas] = await Promise.all([carregarCardsKanban(), carregarMinutas().catch(() => [])]);
+        const [todosCards, minutas] = await Promise.all([carregarCardsKanban(), carregarMinutas().catch(() => [])]);
+
+        // A minuta é montada a partir do edital: cards criados à mão, sem edital, não entram na lista
+        const cards = todosCards.filter((card) => card.edital_id || card.edital?.id);
+        const semEdital = todosCards.length - cards.length;
+        const aviso = el('avisoCardsSemEdital');
+        aviso.hidden = semEdital === 0;
+        aviso.textContent = semEdital === 1
+            ? '1 card do Kanban não aparece aqui porque foi criado sem edital vinculado. A minuta é gerada a partir dos dados do edital.'
+            : `${semEdital} cards do Kanban não aparecem aqui porque foram criados sem edital vinculado. A minuta é gerada a partir dos dados do edital.`;
 
         if (cards.length === 0) {
             const irRadar = criarBotao('btn btn-primario', 'ph ph-crosshair', 'Abrir Radar de Editais', 'a');
@@ -245,7 +265,9 @@ async function iniciarModoLista() {
             renderizarEstadoLista({
                 icone: 'ph ph-kanban',
                 titulo: 'Nenhum edital no Kanban desta startup',
-                texto: 'Envie editais do Radar para o Kanban. Eles aparecem aqui para você elaborar a minuta de cada um.',
+                texto: semEdital
+                    ? 'Os cards do Kanban desta startup foram criados sem edital. Envie editais do Radar para o Kanban para elaborar a minuta de cada um.'
+                    : 'Envie editais do Radar para o Kanban. Eles aparecem aqui para você elaborar a minuta de cada um.',
                 acoes: [irRadar]
             });
             return;
@@ -306,8 +328,8 @@ function mostrarEtapaRevisao() {
 
 function renderizarMinuta(minuta) {
     estado.minutaAtual = minuta;
-    estado.textoSalvo = minuta.conteudo_gerado || '';
-    el('txtMinuta').value = estado.textoSalvo;
+    el('txtMinuta').value = minuta.conteudo_gerado || '';
+    estado.textoSalvo = el('txtMinuta').value;
     el('btnSalvarMinuta').disabled = true;
     el('erroEditor').hidden = true;
     el('txtMinuta').removeAttribute('aria-invalid');
@@ -318,9 +340,7 @@ function renderizarMinuta(minuta) {
     if (data) partes.push(data);
     el('metaMinuta').textContent = partes.join(' · ');
 
-    el('btnBaixarWord').href = `${URL_BASE_API}/minutas/${encodeURIComponent(minuta.id)}/exportar-docx`;
-    el('btnBaixarPdf').href = `${URL_BASE_API}/minutas/${encodeURIComponent(minuta.id)}/exportar-pdf`;
-
+    atualizarAcoesEditor();
     renderizarVersoes();
     mostrarEtapaRevisao();
 }
@@ -353,8 +373,79 @@ function renderizarVersoes() {
         } else {
             item.classList.add('minutas-versao-atual');
         }
+        if (usuarioTemPermissao('minutas.gerenciar')) {
+            const excluir = criarBotao('btn btn-perigo', 'ph ph-trash', 'Excluir');
+            excluir.setAttribute('aria-label', 'Excluir versão ' + versao.versao);
+            excluir.disabled = versoes.length === 1;
+            if (excluir.disabled) textos.append(criarElemento('span', 'texto-apoio', 'A única versão restante deve ser preservada.'));
+            excluir.addEventListener('click', () => excluirVersao(versao, excluir));
+            item.append(excluir);
+        }
         return item;
     }));
+}
+
+function atualizarAcoesEditor() {
+    const alterado = textoFoiAlterado();
+    el('avisoExportacao').hidden = !alterado;
+    el('btnSalvarMinuta').disabled = !alterado || !usuarioTemPermissao('minutas.gerenciar') || el('btnSalvarMinuta').hasAttribute('aria-busy');
+    for (const id of ['btnBaixarWord', 'btnBaixarPdf']) {
+        const botao = el(id);
+        botao.disabled = alterado || !estado.minutaAtual || botao.hasAttribute('aria-busy');
+        botao.setAttribute('aria-disabled', String(botao.disabled));
+    }
+}
+
+async function baixarVersao(formato, botao) {
+    if (botao.disabled || textoFoiAlterado()) return;
+    const rotulo = botao.querySelector('span');
+    const original = rotulo.textContent;
+    botao.setAttribute('aria-busy', 'true');
+    atualizarAcoesEditor();
+    rotulo.textContent = 'Preparando arquivo…';
+    try {
+        const resposta = await requisicaoApi('/minutas/' + estado.minutaAtual.id + '/exportar-' + formato, { respostaArquivo: true });
+        const nome = resposta.headers.get('Content-Disposition')?.match(/filename="?([^";]+)"?/i)?.[1] || 'Minuta.' + formato;
+        const url = URL.createObjectURL(await resposta.blob());
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = nome;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (erro) {
+        exibirFeedback(erro.message || 'Não foi possível preparar o arquivo.');
+    } finally {
+        rotulo.textContent = original;
+        botao.removeAttribute('aria-busy');
+        atualizarAcoesEditor();
+    }
+}
+
+async function excluirVersao(versao, botao) {
+    const aberta = versao.id === estado.minutaAtual?.id;
+    if (aberta && !confirmarDescarte()) return;
+    if (!await exibirModalConfirmacao({ titulo: 'Excluir versão ' + versao.versao + '?', mensagem: 'O crédito utilizado pela IA permanecerá contabilizado.', textoConfirmar: 'Excluir', icone: 'ph-trash' })) return;
+    botao.disabled = true;
+    botao.setAttribute('aria-busy', 'true');
+    el('blocoRevisao').inert = true;
+    el('listaVersoes').inert = true;
+    try {
+        await requisicaoApi('/minutas/' + versao.id, { method: 'DELETE' });
+        estado.versoes = estado.versoes.filter(v => v.id !== versao.id);
+        if (aberta) renderizarMinuta(estado.versoes.reduce((a, b) => a.versao > b.versao ? a : b));
+        else renderizarVersoes();
+        await carregarConsumo();
+        exibirFeedback('Versão excluída.', 'sucesso');
+    } catch (erro) {
+        exibirFeedback(erro.message || 'Não foi possível excluir a versão.');
+    } finally {
+        el('blocoRevisao').inert = false;
+        el('listaVersoes').inert = false;
+        botao.disabled = false;
+        botao.removeAttribute('aria-busy');
+    }
 }
 
 function textoFoiAlterado() {
@@ -486,6 +577,9 @@ async function salvarMinuta() {
     }
 
     const botao = el('btnSalvarMinuta');
+    campo.readOnly = true;
+    el('listaVersoes').inert = true;
+    el('btnNovaVersaoIa').disabled = true;
     botao.disabled = true;
     botao.setAttribute('aria-busy', 'true');
     try {
@@ -500,6 +594,7 @@ async function salvarMinuta() {
         } else {
             estado.textoSalvo = campo.value;
         }
+        await carregarConsumo();
         exibirFeedback(resposta?.message || 'Nova versão salva.', 'sucesso');
     } catch (falha) {
         console.error(falha);
@@ -507,6 +602,10 @@ async function salvarMinuta() {
         botao.disabled = false;
     } finally {
         botao.removeAttribute('aria-busy');
+        campo.readOnly = false;
+        el('listaVersoes').inert = false;
+        el('btnNovaVersaoIa').disabled = false;
+        atualizarAcoesEditor();
     }
 }
 
@@ -539,15 +638,18 @@ function configurarEventosFluxo() {
     el('btnNovaVersaoIa').addEventListener('click', () => {
         if (!confirmarDescarte()) return;
         el('txtMinuta').value = estado.textoSalvo;
+        atualizarAcoesEditor();
         mostrarEtapaIdeia({ podeCancelar: true });
     });
     el('txtMinuta').addEventListener('input', () => {
-        el('btnSalvarMinuta').disabled = !textoFoiAlterado();
+        atualizarAcoesEditor();
         if (!el('erroEditor').hidden && el('txtMinuta').value.trim()) {
             el('erroEditor').hidden = true;
             el('txtMinuta').removeAttribute('aria-invalid');
         }
     });
+    el('btnBaixarWord').addEventListener('click', e => baixarVersao('docx', e.currentTarget));
+    el('btnBaixarPdf').addEventListener('click', e => baixarVersao('pdf', e.currentTarget));
     el('btnSalvarMinuta').addEventListener('click', salvarMinuta);
     el('btnCopiarMinuta').addEventListener('click', copiarMinuta);
 

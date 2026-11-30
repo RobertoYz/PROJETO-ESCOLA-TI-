@@ -18,6 +18,7 @@ return new class extends Migration
             $table->foreignId('edital_id')->nullable()->constrained('editals')->nullOnDelete();
             $table->string('title');
             $table->text('description')->nullable();
+            $table->foreignId('startup_id')->nullable()->constrained('startups')->nullOnDelete();
             $table->string('startup_name')->nullable();
             $table->double('position')->default(65536.0);
             $table->json('metadata')->nullable();

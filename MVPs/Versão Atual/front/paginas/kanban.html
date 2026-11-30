@@ -5,10 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#F4F6FB">
-    <link rel="icon" href="../favicon.svg?v=20261205" type="image/svg+xml">
-    <link rel="icon" href="../favicon.ico?v=20261205" sizes="any">
+    <link rel="icon" href="../favicon.svg?v=20261212" type="image/svg+xml">
+    <link rel="icon" href="../favicon.ico?v=20261212" sizes="any">
     <title>Kanban — Anjo Nexus</title>
-    <script src="../scripts/componentes/tema-inicial.js?v=20261205"></script>
+    <script src="../scripts/componentes/tema-inicial.js?v=20261212"></script>
     <script>
         if (!localStorage.getItem('token_autenticacao')) {
             window.location.replace('login.html');
@@ -23,14 +23,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261205">
-    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261205">
-    <link rel="stylesheet" href="../estilos/tokens.css?v=20261205">
-    <link rel="stylesheet" href="../estilos/base.css?v=20261205">
-    <link rel="stylesheet" href="../estilos/componentes.css?v=20261205">
-    <link rel="stylesheet" href="../estilos/layout.css?v=20261205">
-    <link rel="stylesheet" href="../estilos/kanban.css?v=20261205">
-    <link rel="stylesheet" href="../estilos/mobile-adaptive.css?v=20261205">
+    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261212">
+    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261212">
+    <link rel="stylesheet" href="../estilos/tokens.css?v=20261212">
+    <link rel="stylesheet" href="../estilos/base.css?v=20261212">
+    <link rel="stylesheet" href="../estilos/componentes.css?v=20261212">
+    <link rel="stylesheet" href="../estilos/layout.css?v=20261212">
+    <link rel="stylesheet" href="../estilos/kanban.css?v=20261212">
+    <link rel="stylesheet" href="../estilos/mobile-adaptive.css?v=20261212">
 </head>
 
 <body>
@@ -101,10 +101,6 @@
                     <i class="ph ph-file-text" aria-hidden="true"></i>
                     <span>Minutas</span>
                 </a>
-                <button type="button" class="btn" id="btnOpenAiModule">
-                    <i class="ph ph-chart-bar" aria-hidden="true"></i>
-                    <span>Aderência e anexos</span>
-                </button>
                 <button type="button" class="btn btn-primario" id="btnOpenModal">
                     <i class="ph ph-plus" aria-hidden="true"></i>
                     <span>Novo card</span>
@@ -148,204 +144,35 @@
         </div>
     </div>
 
-    <!-- MODAL MÓDULO DE DOCUMENTOS E ENQUADRAMENTO -->
-    <div class="modal-overlay" id="modalMinutaOverlay">
-        <div class="modal-minuta-card">
-            <div class="modal-minuta-header">
-                <div>
-                    <h2 class="modal-titulo">Propostas, aderência e anexos</h2>
-                    <span class="modal-minuta-subtitle">Para elaborar a minuta passo a passo, use a página <a href="minutas.html">Minutas</a>.</span>
-                </div>
-                <button type="button" class="btn btn-fantasma btn-icone" id="btnCloseMinutaModal" aria-label="Fechar"><i class="ph ph-x" aria-hidden="true"></i></button>
-            </div>
-
-            <!-- BARRA DE ABAS FIXA (SEM CORTE DE SCROLL) -->
-            <div class="minuta-tabs-container">
-                <div class="minuta-tabs">
-                    <button class="minuta-tab-btn active" id="tabMinutaBtn" onclick="switchMinutaTab('gerador')">Plano
-                        de Trabalho / Minuta</button>
-                    <button class="minuta-tab-btn" id="tabFitBtn" onclick="switchMinutaTab('fit')">Diagnóstico de
-                        Aderência</button>
-                    <button class="minuta-tab-btn" id="tabHistoricoBtn" onclick="switchMinutaTab('historico')">Histórico
-                        e Versões</button>
-                    <button class="minuta-tab-btn" id="tabAnexosBtn" onclick="switchMinutaTab('anexos')">Arquivos e dados do card</button>
-                </div>
-            </div>
-
-            <div class="modal-minuta-body">
-                <!-- ABA 1: GERADOR E EDITOR DE MINUTA -->
-                <div id="tabContentGerador">
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
-                        <div class="form-group">
-                            <label class="form-label">1. Selecione a Startup Proponente:</label>
-                            <select id="selectMinutaStartup" class="form-select"></select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">2. Selecione o Edital Alvo:</label>
-                            <select id="selectMinutaEdital" class="form-select"
-                                onchange="handleTrocarEditalMinuta()"></select>
-                        </div>
-                    </div>
-
-                    <div class="form-group" style="margin-bottom: 1rem;">
-                        <label class="form-label">3. Ideia / Escopo do Projeto da Empresa (O que será
-                            submetido):</label>
-                        <textarea id="inputMinutaIdeia" class="form-textarea" rows="3"
-                            placeholder="Descreva a solução tecnológica proposta, objetivos e diferencial que a empresa pretende implementar para resolver a dor do edital..."></textarea>
-                    </div>
-
-                    <div
-                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px;">
-                        <button type="button" class="btn btn-primario" id="btnGerarMinutaAction"
-                            onclick="handleGerarMinuta(event)">
-                            <i class="ph ph-sparkle" aria-hidden="true"></i>
-                            Gerar minuta com IA
-                        </button>
-                        <div id="cotaMinutasContainer" class="cota-minutas-pill">
-                            <span>Cota do Plano:</span>
-                            <strong id="badgeCotaMinutas">--/--</strong>
-                        </div>
-                        <span id="aiGenerationStatus" style="font-size: 0.85rem; color: var(--text-muted);"></span>
-                    </div>
-
-                    <!-- EDITOR DE MINUTA -->
-                    <div id="minutaEditorContainer" style="display: none; flex-direction: column; gap: 10px;">
-                        <div
-                            style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--cor-borda); padding-bottom: 8px;">
-                            <div class="audit-info" id="minutaAuditHeader">
-                                <span>Versão: <strong id="lblMinutaVersao">v1</strong></span>
-                                <span>Responsável: <strong id="lblMinutaAutor">--</strong></span>
-                                <span>Motor de Análise: <strong id="lblMinutaModelo">--</strong></span>
-                            </div>
-                            <div style="display: flex; gap: 8px;">
-                                <button class="btn btn-sm" onclick="handleCopiarTextoMinuta()"
-                                    title="Copiar texto integral">
-                                    <i class="ph ph-copy" aria-hidden="true"></i> Copiar texto
-                                </button>
-                                <button class="btn btn-sm" onclick="handleExportarWord()"
-                                    title="Exportar no formato .docx">
-                                    <i class="ph ph-file-doc" aria-hidden="true"></i> Word
-                                </button>
-                                <button class="btn btn-sm" onclick="handleExportarPdf()"
-                                    title="Exportar no formato .pdf">
-                                    <i class="ph ph-file-pdf" aria-hidden="true"></i> PDF
-                                </button>
-                                <button class="btn btn-primario btn-sm" onclick="handleSalvarEdicaoMinuta()"
-                                    style="padding: 6px 14px; font-size: 0.85rem;">
-                                    <i class="ph ph-floppy-disk" aria-hidden="true"></i> Salvar versão
-                                </button>
-                            </div>
-                        </div>
-
-                        <textarea id="txtMinutaConteudo" class="minuta-editor-area" spellcheck="false"
-                            placeholder="Conteúdo da proposta técnica..."></textarea>
-                    </div>
-                </div>
-
-                <!-- ABA 2: DIAGNÓSTICO DE ADERÊNCIA / MATCH -->
-                <div id="tabContentFit" style="display: none;">
-                    <div class="fit-controls-bar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
-                        <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;">
-                            <label class="form-label" style="margin: 0; white-space: nowrap;">Empresa Proponente:</label>
-                            <select id="selectFitStartup" class="form-select" style="flex: 1; min-width: 0; width: 100%;" onchange="handleCarregarRankingFit()"></select>
-                        </div>
-                        <button class="btn btn-sm" onclick="handleCarregarRankingFit()" style="white-space: nowrap;">Atualizar Diagnóstico</button>
-                    </div>
-                    <div id="fitListContainer" style="display: flex; flex-direction: column; gap: 10px;">
-                        <div style="color: var(--cor-texto-3);">Selecione uma startup para calcular o ranking de compatibilidade com
-                            os editais ativos.</div>
-                    </div>
-                </div>
-
-                <!-- ABA 3: HISTÓRICO E VERSÕES VINCULADAS AO EDITAL -->
-                <div id="tabContentHistorico" style="display: none;">
-                    <div
-                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <label class="form-label" style="margin: 0;">Filtrar por Edital:</label>
-                            <select id="selectHistoricoEdital" class="form-select" style="max-width: 420px;"
-                                onchange="fetchHistoricoMinutas()">
-                                <option value="atual">Edital Selecionado no Momento</option>
-                                <option value="todos">Todos os Editais</option>
-                            </select>
-                        </div>
-                        <button class="btn btn-sm" onclick="fetchHistoricoMinutas()">Atualizar Histórico</button>
-                    </div>
-                    <div id="historicoMinutasList" style="display: flex; flex-direction: column; gap: 10px;">
-                        <div style="color: var(--cor-texto-3);">Carregando histórico...</div>
-                    </div>
-                </div>
-
-                <!-- ABA 4: ARQUIVOS, ANOTAÇÕES E DADOS DO CARD -->
-                <div id="tabContentAnexos" style="display: none;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-                        <div>
-                            <h3 style="font-size: 1.05rem; font-weight: 600; color: var(--text-main); margin-bottom: 4px;">Documentação e Anotações da Proposta</h3>
-                            <span style="font-size: 0.82rem; color: var(--text-muted);">Anexe planilhas de custos, certidões negativas (CNDs), declarações e anotações internas da submissão.</span>
-                        </div>
-                    </div>
-
-                    <div class="anexos-grid">
-                        <!-- Anotações e Dados Customizados -->
-                        <div class="anexos-panel">
-                            <h4 class="anexos-panel-title" style="color: var(--cor-primaria-texto);">
-                                <i class="ph ph-note-pencil" aria-hidden="true"></i> Anotações e valores
-                            </h4>
-                            
-                            <div class="form-group" style="margin-bottom: 14px;">
-                                <label class="form-label">Card / Edital Selecionado:</label>
-                                <select id="selectCardAnexo" class="form-select" onchange="carregarDadosCardSelecionado()"></select>
-                            </div>
-
-                            <div class="form-group" style="margin-bottom: 14px;">
-                                <label class="form-label">Valor Estimado do Projeto (R$):</label>
-                                <input type="text" id="inputValorProjetoCard" class="form-input" placeholder="Ex: R$ 350.000,00" style="width: 100%;">
-                            </div>
-
-                            <div class="form-group" style="margin-bottom: 16px;">
-                                <label class="form-label">Status da Documentação & Pendências:</label>
-                                <textarea id="txtNotasInternasCard" class="form-textarea" placeholder="Ex: CND federal regularizada. Aguardando carta de anuência da ICT parceira e validação do orçamento com o proponente..." style="width: 100%; min-height: 120px; resize: vertical;"></textarea>
-                            </div>
-
-                            <button type="button" class="btn btn-primario btn-bloco" id="btnSalvarDadosCard" onclick="handleSalvarDadosCard()" style="padding: 10px 16px; font-size: 0.9rem; width: 100%; justify-content: center; display: inline-flex; align-items: center; gap: 8px;">
-                                <i class="ph ph-floppy-disk" aria-hidden="true"></i> Salvar dados do card
-                            </button>
-                        </div>
-
-                        <!-- Upload e Lista de Arquivos Anexos -->
-                        <div class="anexos-panel">
-                            <h4 class="anexos-panel-title" style="color: var(--cor-primaria-texto);">
-                                <i class="ph ph-paperclip" aria-hidden="true"></i> Anexos do projeto
-                            </h4>
-
-                            <div class="upload-limit-box" id="barraLimiteAnexosCard">
-                                <div class="upload-limit-meta">
-                                    <span>Armazenamento do card: <strong id="textoUsoAnexosCard">0,00 MB</strong></span>
-                                    <span>Máx. <strong>50 MB</strong> por arquivo</span>
-                                </div>
-
-                            </div>
-
-                            <div id="alertaLimiteUploadCard" class="upload-limit-alert" role="alert" aria-live="polite"></div>
-
-                            <div class="upload-dropzone">
-                                <input type="file" id="inputUploadArquivoCard" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.png,.jpg,.jpeg" style="display: none;" onchange="handleUploadArquivoCard(event)">
-                                <label for="inputUploadArquivoCard" style="cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px;">
-                                    <i class="ph ph-cloud-arrow-up kanban-upload-icone" aria-hidden="true"></i>
-                                    <span class="upload-dropzone-title">Clique para anexar arquivo</span>
-                                    <span class="upload-dropzone-hint">PDF, DOC/DOCX, XLS/XLSX, CSV, TXT, PNG/JPG (Até 50 MB/arquivo)</span>
-                                </label>
-                            </div>
-
-                            <div id="listaAnexosCard" style="display: flex; flex-direction: column; gap: 8px; overflow-y: auto; max-height: 240px; flex: 1; padding-right: 4px;">
-                                <div style="color: var(--cor-texto-3); font-size: 0.85rem; text-align: center; padding: 1.5rem;">Nenhum arquivo anexado a este card ainda.</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <dialog id="modalDadosCard" class="modal modal-largo" aria-labelledby="tituloDadosCard">
+        <header class="modal-cabecalho">
+            <h2 id="tituloDadosCard" class="modal-titulo">Dados e anexos do card</h2>
+            <button type="button" class="btn btn-fantasma btn-icone" id="fecharDadosCard" aria-label="Fechar"><i class="ph ph-x" aria-hidden="true"></i></button>
+        </header>
+        <div class="modal-corpo anexos-grid">
+            <section class="anexos-panel pilha">
+                <h3 class="cartao-titulo">Dados do card</h3>
+                <div><span class="campo-rotulo">Edital</span><p id="tituloEditalCard"></p></div>
+                <label class="campo" for="inputValorProjetoCard"><span class="campo-rotulo">Valor estimado (opcional)</span>
+                    <input id="inputValorProjetoCard" class="entrada" placeholder="Ex. R$ 350.000,00"></label>
+                <label class="campo" for="txtNotasInternasCard"><span class="campo-rotulo">Status da documentação e pendências (opcional)</span>
+                    <textarea id="txtNotasInternasCard" class="area-texto" rows="4"></textarea></label>
+                <button type="button" class="btn btn-primario" id="btnSalvarDadosCard">Salvar dados do card</button>
+            </section>
+            <section class="anexos-panel pilha">
+                <h3 class="cartao-titulo">Anexos</h3>
+                <p>Armazenamento do card · <strong id="textoUsoAnexosCard">0 MB</strong></p>
+                <label for="inputUploadArquivoCard" class="upload-dropzone">
+                    <input type="file" class="sr-only" id="inputUploadArquivoCard" aria-describedby="ajudaArquivo alertaLimiteUploadCard" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.png,.jpg,.jpeg">
+                    <i class="ph ph-cloud-arrow-up kanban-upload-icone" aria-hidden="true"></i>
+                    <span class="upload-dropzone-title">Clique para anexar arquivo</span>
+                    <span class="upload-dropzone-hint" id="ajudaArquivo">PDF, Word, Excel, CSV, TXT, PNG ou JPG, até 50 MB por arquivo</span>
+                </label>
+                <div id="alertaLimiteUploadCard" class="campo-erro" role="alert"></div>
+                <div id="listaAnexosCard" class="pilha-sm"></div>
+            </section>
         </div>
-    </div>
+    </dialog>
 
     <!-- MODAL DETALHES COMPLETOS DO EDITAL -->
     <div class="modal-overlay" id="modalEditalDetalhesOverlay">
@@ -416,20 +243,17 @@
 
 
     <script type="module">
-        import { inicializarSeletorGlobal } from '../scripts/componentes/seletorGlobalStartup.js?v=20261205';
-        import { inicializarSidebarGlobal } from '../scripts/componentes/sidebarGlobal.js?v=20261205';
-        import { exibirModalAlerta, exibirModalConfirmacao } from '../scripts/componentes/modalGlobal.js?v=20261205';
-        import { baixarAnexo, excluirAnexo } from '../scripts/servicos/arquivosKanban.js?v=20261205';
-        import { usuarioTemPermissao, exigirStartupAtiva } from '../scripts/servicos/servicoAutenticacao.js?v=20261205';
-        import { respostaIndicaStartupInexistente, tratarStartupIndisponivel } from '../scripts/servicos/api.js?v=20261205';
-        import { inicializarTema } from '../scripts/componentes/tema.js?v=20261205';
+        import { inicializarSeletorGlobal } from '../scripts/componentes/seletorGlobalStartup.js?v=20261212';
+        import { inicializarSidebarGlobal } from '../scripts/componentes/sidebarGlobal.js?v=20261212';
+        import { exibirModalAlerta, exibirModalConfirmacao } from '../scripts/componentes/modalGlobal.js?v=20261212';
+        import { baixarAnexo, excluirAnexo } from '../scripts/servicos/arquivosKanban.js?v=20261212';
+        import { usuarioTemPermissao, exigirStartupAtiva } from '../scripts/servicos/servicoAutenticacao.js?v=20261212';
+        import { respostaIndicaStartupInexistente, tratarStartupIndisponivel } from '../scripts/servicos/api.js?v=20261212';
+        import { inicializarTema } from '../scripts/componentes/tema.js?v=20261212';
 
         inicializarTema();
         await exigirStartupAtiva();
 
-        function escaparHtml(valor) {
-            return String(valor ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        }
 
         // Substitui os alert e confirm nativos pelo modal institucional
         window.alert = (msg) => exibirModalAlerta({ titulo: 'Aviso', mensagem: msg, tipo: 'info' });
@@ -475,15 +299,10 @@
 
         function aplicarPermissoesKanbanMinutas() {
             const podeKanban = usuarioTemPermissao('kanban.gerenciar');
-            const podeMinutas = usuarioTemPermissao('minutas.gerenciar');
 
             const btnNovoTicket = document.getElementById('btnOpenModal');
             if (btnNovoTicket) {
                 btnNovoTicket.style.display = podeKanban ? '' : 'none';
-            }
-            const btnGerarMinuta = document.getElementById('btnGerarMinutaAction');
-            if (btnGerarMinuta) {
-                btnGerarMinuta.style.display = podeMinutas ? '' : 'none';
             }
         }
 
@@ -495,18 +314,6 @@
 
         window.fetchBoard = fetchBoard;
         window.handleDeleteCard = handleDeleteCard;
-        window.switchMinutaTab = switchMinutaTab;
-        window.handleGerarMinuta = handleGerarMinuta;
-        window.handleCopiarTextoMinuta = handleCopiarTextoMinuta;
-        window.handleExportarWord = handleExportarWord;
-        window.handleExportarPdf = handleExportarPdf;
-        window.handleSalvarEdicaoMinuta = handleSalvarEdicaoMinuta;
-        window.handleCarregarRankingFit = handleCarregarRankingFit;
-        window.fetchHistoricoMinutas = fetchHistoricoMinutas;
-        window.selecionarEditalParaMinuta = selecionarEditalParaMinuta;
-        window.abrirMinutaDoHistorico = abrirMinutaDoHistorico;
-        window.handleTrocarEditalMinuta = handleTrocarEditalMinuta;
-
         async function fetchBoard() {
             try {
                 const stAtiva = localStorage.getItem('startup_ativa_nome') || '';
@@ -533,7 +340,7 @@
                 populateModalColumns(currentBoard.columns);
             } catch (err) {
                 console.error('Erro detalhado Kanban:', err);
-                document.getElementById('kanbanBoard').innerHTML = `<div style="color: var(--cor-erro); padding: 2rem;">Falha ao comunicar com a API do Kanban (${err.message}). Certifique-se de que o backend está ativo na porta 8000.</div>`;
+                document.getElementById('kanbanBoard').textContent = 'Falha ao carregar o Kanban. ' + err.message;
             }
         }
 
@@ -558,13 +365,16 @@
 
                 colEl.innerHTML = `
                     <div class="column-header">
-                        <h2 class="column-title">${col.title}</h2>
-                        <span class="column-count">${count}</span>
+                        <h2 class="column-title"></h2>
+                        <span class="column-count"></span>
                     </div>
-                    <div class="column-body" data-col-id="${col.id}"></div>
+                    <div class="column-body"></div>
                 `;
 
                 const colBody = colEl.querySelector('.column-body');
+                colBody.dataset.colId = col.id;
+                colEl.querySelector('.column-title').textContent = col.title;
+                colEl.querySelector('.column-count').textContent = count;
                 if (col.cards && col.cards.length > 0) {
                     col.cards.forEach(card => {
                         todosCardsKanban.push(card);
@@ -601,7 +411,6 @@
             const canMoveLeft = currentColumnIndex > 0;
             const canMoveRight = currentBoard && Array.isArray(currentBoard.columns) && currentColumnIndex !== -1 && currentColumnIndex < currentBoard.columns.length - 1;
 
-            // Título e descrição vêm do usuário/edital: sempre escapados antes de virar HTML
             const idCard = Number(card.id);
             cardEl.tabIndex = 0;
             cardEl.setAttribute('role', 'button');
@@ -609,27 +418,45 @@
             cardEl.innerHTML = `
                 <div class="card-top">
                     <div class="card-tags">
-                        <span class="tag ${tagClass}">${escaparHtml(org)}</span>
+                        <span class="tag"></span>
                     </div>
-                    <button type="button" class="btn btn-fantasma btn-icone btn-card-del" aria-label="Excluir card" title="Excluir card" onclick="handleDeleteCard(event, ${idCard})">
+                    <button type="button" class="btn btn-fantasma btn-icone btn-card-del" aria-label="Excluir card" title="Excluir card">
                         <i class="ph ph-trash" aria-hidden="true"></i>
                     </button>
                 </div>
-                <h3 class="card-title">${escaparHtml(card.title)}</h3>
-                ${card.description ? `<p class="card-desc">${escaparHtml(card.description)}</p>` : ''}
+                <h3 class="card-title"></h3>
+                <p class="card-desc"></p>
                 <div class="card-footer">
-                    <span class="card-budget">${escaparHtml(budgetFormatted)}</span>
-                    ${matchVal ? `<span class="match-score ${matchColorClass}">${Number(matchVal)}% compatível</span>` : ''}
+                    <span class="card-budget"></span>
+                    <span class="match-score"></span>
                 </div>
                 <div class="card-mobile-actions">
-                    <button type="button" class="btn btn-sm btn-card-move" ${canMoveLeft ? '' : 'disabled'} onclick="handleMoverCardMobile(event, ${idCard}, -1)">
+                    <button type="button" class="btn btn-sm btn-card-move">
                         <i class="ph ph-caret-left" aria-hidden="true"></i> Voltar etapa
                     </button>
-                    <button type="button" class="btn btn-sm btn-card-move" ${canMoveRight ? '' : 'disabled'} onclick="handleMoverCardMobile(event, ${idCard}, 1)">
+                    <button type="button" class="btn btn-sm btn-card-move">
                         Avançar <i class="ph ph-caret-right" aria-hidden="true"></i>
                     </button>
                 </div>
             `;
+            const tag = cardEl.querySelector('.tag');
+            tag.classList.add(tagClass);
+            tag.textContent = org;
+            cardEl.querySelector('.card-title').textContent = card.title;
+            const descricao = cardEl.querySelector('.card-desc');
+            descricao.textContent = card.description || '';
+            descricao.hidden = !card.description;
+            cardEl.querySelector('.card-budget').textContent = budgetFormatted;
+            const match = cardEl.querySelector('.match-score');
+            match.classList.add(matchColorClass);
+            match.textContent = Number(matchVal) + '% compatível';
+            if (!matchVal) match.remove();
+            cardEl.querySelector('.btn-card-del').onclick = event => handleDeleteCard(event, idCard);
+            const [voltar, avancar] = cardEl.querySelectorAll('.btn-card-move');
+            voltar.disabled = !canMoveLeft;
+            avancar.disabled = !canMoveRight;
+            voltar.onclick = event => handleMoverCardMobile(event, idCard, -1);
+            avancar.onclick = event => handleMoverCardMobile(event, idCard, 1);
             cardEl.addEventListener('keydown', (evento) => {
                 if ((evento.key === 'Enter' || evento.key === ' ') && evento.target === cardEl) {
                     evento.preventDefault();
@@ -898,34 +725,18 @@
         }
 
         // =========================================================================
-        // MÓDULO 9: INTELIGÊNCIA ARTIFICIAL E GERAÇÃO DE MINUTAS (RF-29 A RF-47)
-        // =========================================================================
-        let currentMinutaData = null;
-        let cachedStartups = [];
-        let cachedEditais = [];
+        const modalDadosCard = document.getElementById('modalDadosCard');
+        let cardAbertoId = null;
+        document.getElementById('fecharDadosCard').onclick = () => modalDadosCard.close();
+        document.getElementById('btnSalvarDadosCard').onclick = handleSalvarDadosCard;
+        document.getElementById('inputUploadArquivoCard').onchange = handleUploadArquivoCard;
+        modalDadosCard.addEventListener('close', () => { cardAbertoId = null; });
 
-        // Inicializa listeners do Módulo de IA
-        const btnOpenAiModule = document.getElementById('btnOpenAiModule');
-        const modalMinutaOverlay = document.getElementById('modalMinutaOverlay');
-        const btnCloseMinutaModal = document.getElementById('btnCloseMinutaModal');
-
-        if (btnOpenAiModule) {
-            btnOpenAiModule.addEventListener('click', () => {
-                modalMinutaOverlay.classList.add('active');
-                carregarStartupsEEditaisMinuta();
-            });
-        }
-
-        if (btnCloseMinutaModal) {
-            btnCloseMinutaModal.addEventListener('click', () => {
-                modalMinutaOverlay.classList.remove('active');
-            });
-        }
-
-        if (modalMinutaOverlay) {
-            modalMinutaOverlay.addEventListener('click', (e) => {
-                if (e.target === modalMinutaOverlay) modalMinutaOverlay.classList.remove('active');
-            });
+        function abrirDadosCard(card) {
+            cardAbertoId = card.id;
+            document.getElementById('tituloEditalCard').textContent = card.edital?.title || card.title;
+            carregarDadosCardSelecionado();
+            modalDadosCard.showModal();
         }
 
         // Listeners e controle do Modal de Detalhes do Edital
@@ -1003,7 +814,7 @@
 
                 const linkEl = document.getElementById('detModalLinkOficial');
                 if (linkEl) {
-                    if (link && link !== '#') {
+                    if (/^https?:\/\//i.test(link)) {
                         linkEl.href = link;
                         linkEl.style.display = 'inline-flex';
                     } else {
@@ -1029,13 +840,18 @@
                             const tituloDoc = typeof d === 'string' ? d : (d.titulo || d.nome || d.title || d.texto || 'Documento Exigido');
                             const linkDoc = typeof d === 'object' && d.link && d.link !== '#' ? d.link : null;
 
-                            docItem.innerHTML = `
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    <i class="ph-fill ph-check-circle" style="color: var(--cor-sucesso);" aria-hidden="true"></i>
-                                    <span style="color: var(--text-main);">${escaparHtml(tituloDoc)}</span>
-                                </div>
-                                ${linkDoc ? `<a href="${/^https?:\/\//i.test(linkDoc) ? escaparHtml(linkDoc) : '#'}" target="_blank" rel="noopener noreferrer" style="color: var(--accent-action); font-weight: 600; text-decoration: none; font-size: 0.82rem;">Abrir</a>` : ''}
-                            `;
+                            const nome = document.createElement('span');
+                            nome.textContent = tituloDoc;
+                            docItem.append(nome);
+                            if (/^https?:\/\//i.test(linkDoc)) {
+                                const abrir = document.createElement('a');
+                                abrir.className = 'btn btn-fantasma';
+                                abrir.textContent = 'Abrir';
+                                abrir.href = linkDoc;
+                                abrir.target = '_blank';
+                                abrir.rel = 'noopener noreferrer';
+                                docItem.append(abrir);
+                            }
                             docsList.appendChild(docItem);
                         });
                     } else {
@@ -1043,682 +859,19 @@
                     }
                 }
 
-                // Ação de Gerar Minuta direto deste edital
-                const btnGerar = document.getElementById('detModalBtnGerarMinuta');
-                if (btnGerar) {
-                    btnGerar.onclick = () => {
-                        const editalIdAlvo = edital.id || card.edital_id || meta.edital_id;
-                        // A minuta agora tem página própria com o fluxo em etapas
-                        if (editalIdAlvo) {
-                            window.location.href = `minutas.html?edital=${encodeURIComponent(editalIdAlvo)}`;
-                            return;
-                        }
-                        modalEditalDetalhesOverlay.classList.remove('active');
-                        modalMinutaOverlay.classList.add('active');
-                        switchMinutaTab('gerador');
-                        carregarStartupsEEditaisMinuta().then(() => {
-                            if (editalIdAlvo) {
-                                const selE = document.getElementById('selectMinutaEdital');
-                                if (selE) {
-                                    // Se o edital não estiver na lista por qualquer motivo, cria a option dinamicamente
-                                    if (!Array.from(selE.options).some(o => String(o.value) === String(editalIdAlvo))) {
-                                        const optNovo = document.createElement('option');
-                                        optNovo.value = editalIdAlvo;
-                                        optNovo.textContent = `[${org}] ${titulo}`;
-                                        selE.appendChild(optNovo);
-                                    }
-                                    selE.value = editalIdAlvo;
-                                    handleTrocarEditalMinuta();
-                                }
-                            }
-                        });
-                    };
-                }
-
-                // Ação de Abrir Anexos direto deste edital/card
-                const btnAnexos = document.getElementById('detModalBtnAnexos');
-                if (btnAnexos) {
-                    btnAnexos.onclick = () => {
-                        modalEditalDetalhesOverlay.classList.remove('active');
-                        modalMinutaOverlay.classList.add('active');
-                        switchMinutaTab('anexos');
-                        carregarStartupsEEditaisMinuta();
-                        if (card && card.id) {
-                            selecionarCardParaAnexos(card.id);
-                        }
-                    };
-                }
-
-                const overlay = document.getElementById('modalEditalDetalhesOverlay');
-                if (overlay) overlay.classList.add('active');
+                const elaborar = document.getElementById('detModalBtnGerarMinuta');
+                const editalId = edital.id || card.edital_id || meta.edital_id;
+                elaborar.disabled = !editalId;
+                elaborar.title = editalId ? '' : 'Este card foi criado sem edital vinculado. A minuta é gerada a partir dos dados do edital.';
+                elaborar.onclick = () => { window.location.href = 'minutas.html?edital=' + encodeURIComponent(editalId); };
+                document.getElementById('detModalBtnAnexos').onclick = () => {
+                    modalEditalDetalhesOverlay.classList.remove('active');
+                    abrirDadosCard(card);
+                };
+                modalEditalDetalhesOverlay.classList.add('active');
             } catch (err) {
                 console.error('Erro ao abrir detalhes do edital:', err);
-                // Fallback seguro: abre direto o modal de anexos/minuta
-                const overlayMinuta = document.getElementById('modalMinutaOverlay');
-                if (overlayMinuta) {
-                    overlayMinuta.classList.add('active');
-                    switchMinutaTab('anexos');
-                    carregarStartupsEEditaisMinuta();
-                    if (card && card.id) selecionarCardParaAnexos(card.id);
-                }
-            }
-        }
-
-        async function switchMinutaTab(tabName) {
-            document.querySelectorAll('.minuta-tab-btn').forEach(btn => btn.classList.remove('active'));
-            document.getElementById('tabContentGerador').style.display = 'none';
-            document.getElementById('tabContentFit').style.display = 'none';
-            document.getElementById('tabContentHistorico').style.display = 'none';
-            const tabAnexosContent = document.getElementById('tabContentAnexos');
-            if (tabAnexosContent) tabAnexosContent.style.display = 'none';
-
-            // Garante que a lista de startups e editais esteja carregada
-            if (!cachedStartups || cachedStartups.length === 0) {
-                await carregarStartupsEEditaisMinuta();
-            }
-
-            if (tabName === 'gerador') {
-                document.getElementById('tabMinutaBtn').classList.add('active');
-                document.getElementById('tabContentGerador').style.display = 'block';
-            } else if (tabName === 'fit') {
-                document.getElementById('tabFitBtn').classList.add('active');
-                document.getElementById('tabContentFit').style.display = 'block';
-                
-                // Pré-seleciona a startup ativa no select de Fit
-                const selectFit = document.getElementById('selectFitStartup');
-                if (selectFit) {
-                    const stAtivaId = localStorage.getItem('startup_ativa_id');
-                    if (stAtivaId && Array.from(selectFit.options).some(o => String(o.value) === String(stAtivaId))) {
-                        selectFit.value = stAtivaId;
-                    } else if (selectFit.options.length > 0 && !selectFit.value) {
-                        selectFit.selectedIndex = 0;
-                    }
-                }
-                handleCarregarRankingFit();
-            } else if (tabName === 'historico') {
-                document.getElementById('tabHistoricoBtn').classList.add('active');
-                document.getElementById('tabContentHistorico').style.display = 'block';
-                fetchHistoricoMinutas();
-            } else if (tabName === 'anexos') {
-                const tabAnexosBtn = document.getElementById('tabAnexosBtn');
-                if (tabAnexosBtn) tabAnexosBtn.classList.add('active');
-                if (tabAnexosContent) tabAnexosContent.style.display = 'block';
-                carregarOpcoesSelectCardsAnexo();
-            }
-        }
-
-        async function carregarStartupsEEditaisMinuta() {
-            carregarConsumoMinutasPlano();
-            const selectS = document.getElementById('selectMinutaStartup');
-            const selectFit = document.getElementById('selectFitStartup');
-            const selectE = document.getElementById('selectMinutaEdital');
-
-            // Feedback visual imediato enquanto os dados são carregados
-            if (selectS && selectS.options.length === 0) {
-                selectS.innerHTML = '<option value="">Carregando startups...</option>';
-            }
-            if (selectE && selectE.options.length === 0) {
-                selectE.innerHTML = '<option value="">Carregando editais disponíveis...</option>';
-            }
-
-            try {
-                // 1. Carrega Startups com autenticação e fallback robusto
-                let listS = [];
-                try {
-                    const resS = await fetch(`${API_BASE}/startups`, {
-                        headers: {
-                            'Accept': 'application/json',
-                            'Authorization': `Bearer ${localStorage.getItem('token_autenticacao') || ''}`
-                        }
-                    });
-                    if (resS.ok) {
-                        const jsonS = await resS.json();
-                        listS = Array.isArray(jsonS) ? jsonS : (jsonS.dados || jsonS.data || []);
-                    }
-                } catch (eS) {
-                    console.warn('API de startups indisponível ou sem sessão, usando fallback local.', eS);
-                }
-
-                // Fallback com a startup ativa em cache ou UNICESUMAR
-                if (!Array.isArray(listS) || listS.length === 0) {
-                    const stAtiva = localStorage.getItem('startup_ativa_nome') || 'UNICESUMAR';
-                    const stId = localStorage.getItem('startup_ativa_id') || '1';
-                    listS = [{ id: stId, nome_fantasia: stAtiva, razao_social: stAtiva, porte: 'ME/EPP' }];
-                }
-                cachedStartups = listS;
-
-                if (selectS) {
-                    selectS.innerHTML = '';
-                    cachedStartups.forEach(st => {
-                        const opt = document.createElement('option');
-                        opt.value = st.id;
-                        opt.textContent = `${st.nome_fantasia || st.razao_social || 'Startup'} (${st.porte || 'Ativa'})`;
-                        selectS.appendChild(opt);
-                    });
-                }
-
-                if (selectFit) {
-                    selectFit.innerHTML = '';
-                    cachedStartups.forEach(st => {
-                        const opt = document.createElement('option');
-                        opt.value = st.id;
-                        opt.textContent = `${st.nome_fantasia || st.razao_social || 'Startup'} (${st.porte || 'Ativa'})`;
-                        selectFit.appendChild(opt);
-                    });
-                }
-
-                // 2. Carrega Editais do banco
-                let listE = [];
-                try {
-                    const resE = await fetch(`${API_BASE}/editais`);
-                    if (resE.ok) {
-                        const jsonE = await resE.json();
-                        listE = Array.isArray(jsonE) ? jsonE : (jsonE.data || jsonE.dados || []);
-                    }
-                } catch (eE) {
-                    console.warn('API de editais demorou ou falhou, verificando cache:', eE);
-                }
-
-                if (Array.isArray(listE) && listE.length > 0) {
-                    cachedEditais = listE;
-                } else if (!cachedEditais || cachedEditais.length === 0) {
-                    cachedEditais = [{ id: 1, name: 'EDITAL DE CHAMADA PÚBLICA FAPESC/SED N.º 54/2026', org: 'FAPESC' }];
-                }
-
-                if (selectE) {
-                    selectE.innerHTML = '';
-                    cachedEditais.forEach(ed => {
-                        const opt = document.createElement('option');
-                        opt.value = ed.id;
-                        const titulo = ed.name || ed.title || 'Edital de Inovação';
-                        const fonte = ed.org || ed.fonte || 'EDITAL';
-                        opt.textContent = `[${fonte}] ${titulo.length > 80 ? titulo.substring(0, 80) + '...' : titulo}`;
-                        selectE.appendChild(opt);
-                    });
-                }
-
-                // Sincroniza minuta estritamente para o edital selecionado
-                await handleTrocarEditalMinuta();
-            } catch (e) {
-                console.error('Erro ao preencher seletores da IA:', e);
-            }
-        }
-
-        // Troca de edital no select: carrega a minuta específica daquele edital (se houver) ou limpa o editor
-        async function handleTrocarEditalMinuta() {
-            const editalId = document.getElementById('selectMinutaEdital').value;
-            const status = document.getElementById('aiGenerationStatus');
-            const editorContainer = document.getElementById('minutaEditorContainer');
-
-            if (!editalId) {
-                currentMinutaData = null;
-                editorContainer.style.display = 'none';
-                return;
-            }
-
-            status.textContent = 'Carregando proposta do edital...';
-
-            try {
-                const res = await fetch(`${API_BASE}/minutas?edital_id=${editalId}`);
-                if (res.ok) {
-                    const data = await res.json();
-                    const lista = data.dados?.data || data.dados || [];
-                    if (lista.length > 0) {
-                        currentMinutaData = lista[0]; // Minuta mais recente deste edital
-                        renderizarEditorMinuta(currentMinutaData);
-                        status.textContent = `Proposta ativa vinculada a este edital (v${currentMinutaData.versao}).`;
-                    } else {
-                        // Não há minuta para este edital específico
-                        currentMinutaData = null;
-                        editorContainer.style.display = 'none';
-                        document.getElementById('txtMinutaConteudo').value = '';
-                        status.textContent = 'Nenhuma proposta elaborada para este edital. Clique em "Gerar minuta com IA".';
-                    }
-                }
-            } catch (err) {
-                console.error('Erro ao buscar minuta do edital:', err);
-                status.textContent = '';
-            }
-        }
-
-        // RF-29 & EDTAN-250: Gerar Minuta de Proposta com IA respeitando limite do plano
-        async function handleGerarMinuta(evt) {
-            if (evt) evt.preventDefault();
-
-            const startupId = document.getElementById('selectMinutaStartup').value;
-            const editalId = document.getElementById('selectMinutaEdital').value;
-            const ideia = document.getElementById('inputMinutaIdeia').value.trim();
-
-            if (!startupId || !editalId) {
-                alert('Selecione uma startup e um edital.');
-                return;
-            }
-
-            if (!ideia || ideia.length < 15) {
-                alert('Por favor, informe a ideia ou escopo do projeto com pelo menos 15 caracteres.');
-                return;
-            }
-
-            const btn = document.getElementById('btnGerarMinutaAction');
-            const status = document.getElementById('aiGenerationStatus');
-            btn.disabled = true;
-            btn.textContent = 'Elaborando minuta…';
-            status.textContent = 'Processando diretrizes do edital e perfil da empresa...';
-
-            try {
-                const res = await fetch(`${API_BASE}/minutas/gerar`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'Authorization': `Bearer ${localStorage.getItem('token_autenticacao') || ''}`
-                    },
-                    body: JSON.stringify({
-                        startup_id: startupId,
-                        edital_id: editalId,
-                        ideia_projeto: ideia
-                    })
-                });
-
-                const data = await res.json();
-                if (res.ok && data.sucesso) {
-                    currentMinutaData = data.dados;
-                    renderizarEditorMinuta(currentMinutaData);
-                    status.textContent = `Proposta estruturada e salva com sucesso para este edital!`;
-                    if (data.consumo) {
-                        atualizarBadgeCotaMinutas(data.consumo);
-                    }
-                } else if (res.status === 403 && data.codigo === 'LIMITE_MINUTAS_ATINGIDO') {
-                    alert(data.message);
-                    status.innerHTML = `<span style="color: var(--cor-erro); font-weight: 600;">Limite do plano atingido (${data.consumo?.usadas}/${data.consumo?.limite}). Faça upgrade para gerar mais.</span>`;
-                    if (data.consumo) {
-                        atualizarBadgeCotaMinutas(data.consumo);
-                    }
-                } else {
-                    alert('Falha ao elaborar minuta: ' + (data.message || 'Erro desconhecido.'));
-                    status.textContent = 'Erro na geração.';
-                }
-            } catch (err) {
-                console.error(err);
-                alert('Erro de comunicação ao acionar o serviço de inteligência.');
-                status.textContent = 'Falha de comunicação.';
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = `<i class="ph ph-sparkle" aria-hidden="true"></i> Gerar minuta com IA`;
-            }
-        }
-
-        // EDTAN-250: Consulta e renderização da cota de minutas do plano
-        async function carregarConsumoMinutasPlano() {
-            const badge = document.getElementById('badgeCotaMinutas');
-            if (!badge) return;
-
-            try {
-                const res = await fetch(`${API_BASE}/minutas/consumo`, {
-                    headers: {
-                        'Accept': 'application/json',
-                        'Authorization': `Bearer ${localStorage.getItem('token_autenticacao') || ''}`
-                    }
-                });
-                if (res.ok) {
-                    const json = await res.json();
-                    if (json.sucesso && json.dados) {
-                        atualizarBadgeCotaMinutas(json.dados);
-                    }
-                }
-            } catch (err) {
-                console.debug('Falha ao verificar consumo de minutas:', err);
-            }
-        }
-
-        function atualizarBadgeCotaMinutas(dados) {
-            const badge = document.getElementById('badgeCotaMinutas');
-            const btn = document.getElementById('btnGerarMinutaAction');
-            if (!badge) return;
-
-            badge.textContent = `${dados.usadas}/${dados.limite} minutas`;
-            if (dados.atingiu_limite) {
-                badge.style.color = 'var(--cor-erro)';
-                badge.textContent += ' (Esgotada)';
-                if (btn) {
-                    btn.title = `Limite de minutas atingido para o plano ${dados.plano_nome}.`;
-                }
-            } else {
-                badge.style.color = 'var(--cor-sucesso)';
-            }
-        }
-
-        // RF-30: Renderiza no editor interativo
-        function renderizarEditorMinuta(minuta) {
-            const container = document.getElementById('minutaEditorContainer');
-            container.style.display = 'flex';
-
-            document.getElementById('lblMinutaVersao').textContent = `v${minuta.versao}`;
-            document.getElementById('lblMinutaAutor').textContent = minuta.autor_nome || 'Usuário';
-            document.getElementById('lblMinutaModelo').textContent = minuta.modelo_ia_usado || 'Sistema';
-
-            document.getElementById('txtMinutaConteudo').value = minuta.conteudo_gerado;
-
-            // Sincroniza o select do edital se a minuta tiver edital_id
-            if (minuta.edital_id) {
-                const selE = document.getElementById('selectMinutaEdital');
-                if (selE && selE.value != minuta.edital_id) {
-                    selE.value = minuta.edital_id;
-                }
-            }
-        }
-
-        // RF-30: Salvar alterações do editor gerando nova versão
-        async function handleSalvarEdicaoMinuta() {
-            if (!currentMinutaData) return;
-
-            const novoTexto = document.getElementById('txtMinutaConteudo').value;
-            if (!novoTexto.trim()) {
-                alert('O conteúdo da proposta não pode ficar vazio.');
-                return;
-            }
-
-            try {
-                const res = await fetch(`${API_BASE}/minutas/${currentMinutaData.id}`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                    body: JSON.stringify({
-                        conteudo_gerado: novoTexto
-                    })
-                });
-
-                const data = await res.json();
-                if (res.ok && data.sucesso) {
-                    currentMinutaData = data.dados;
-                    renderizarEditorMinuta(currentMinutaData);
-                    alert(data.message);
-                } else {
-                    alert('Erro ao salvar revisão.');
-                }
-            } catch (err) {
-                console.error(err);
-                alert('Erro de comunicação.');
-            }
-        }
-
-        // RF-31: Cópia Rápida em 1 Clique
-        async function handleCopiarTextoMinuta() {
-            const texto = document.getElementById('txtMinutaConteudo').value;
-            if (!texto) {
-                alert('Nenhum texto disponível para cópia.');
-                return;
-            }
-
-            try {
-                await navigator.clipboard.writeText(texto);
-                alert('Texto da proposta técnica copiado com sucesso para a Área de Transferência! (RF-31)');
-            } catch (err) {
-                const txtArea = document.getElementById('txtMinutaConteudo');
-                txtArea.select();
-                document.execCommand('copy');
-                alert('Texto copiado com sucesso!');
-            }
-        }
-
-        // RF-32: Exportar Word (.docx)
-        function handleExportarWord() {
-            if (!currentMinutaData) {
-                alert('Gere ou selecione uma minuta antes de exportar.');
-                return;
-            }
-            window.open(`${API_BASE}/minutas/${currentMinutaData.id}/exportar-docx`, '_blank');
-        }
-
-        // RF-32.1: Exportar / Visualizar PDF
-        function handleExportarPdf() {
-            if (!currentMinutaData) {
-                alert('Gere ou selecione uma minuta antes de exportar.');
-                return;
-            }
-            window.open(`${API_BASE}/minutas/${currentMinutaData.id}/exportar-pdf`, '_blank');
-        }
-
-        // RF-47: Match Inteligente de Editais
-        async function handleCarregarRankingFit() {
-            let selectFit = document.getElementById('selectFitStartup');
-            let startupId = selectFit ? selectFit.value : null;
-
-            // Se o select estiver vazio, carrega startups automaticamente
-            if (!startupId && (!cachedStartups || cachedStartups.length === 0)) {
-                await carregarStartupsEEditaisMinuta();
-                selectFit = document.getElementById('selectFitStartup');
-                if (selectFit) {
-                    const stAtivaId = localStorage.getItem('startup_ativa_id');
-                    if (stAtivaId && Array.from(selectFit.options).some(o => String(o.value) === String(stAtivaId))) {
-                        selectFit.value = stAtivaId;
-                    } else if (selectFit.options.length > 0) {
-                        selectFit.selectedIndex = 0;
-                    }
-                    startupId = selectFit ? selectFit.value : null;
-                }
-            }
-
-            const container = document.getElementById('fitListContainer');
-            if (!container) return;
-
-            if (!startupId) {
-                container.innerHTML = '<div style="color: var(--cor-texto-3); padding: 1rem; text-align: center;">Selecione uma startup para calcular a aderência.</div>';
-                return;
-            }
-
-            container.innerHTML = '<div style="color: var(--cor-texto-3);">Calculando aderência e pontuação semântica de fit...</div>';
-
-            try {
-                const res = await fetch(`${API_BASE}/ia/match-editais`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                    body: JSON.stringify({ startup_id: startupId })
-                });
-
-                const data = await res.json();
-                if (res.ok && data.sucesso) {
-                    renderizarRankingFit(data.ranking);
-                } else {
-                    container.innerHTML = '<div style="color: var(--cor-erro);">Falha ao calcular fit.</div>';
-                }
-            } catch (err) {
-                console.error(err);
-                container.innerHTML = '<div style="color: var(--cor-erro);">Erro de comunicação ao calcular fit.</div>';
-            }
-        }
-
-        function renderizarRankingFit(ranking) {
-            const container = document.getElementById('fitListContainer');
-            container.innerHTML = '';
-
-            if (!ranking || ranking.length === 0) {
-                container.innerHTML = '<div style="color: var(--cor-texto-3);">Nenhum edital encontrado para comparação.</div>';
-                return;
-            }
-
-            ranking.forEach(item => {
-                const card = document.createElement('div');
-                card.className = 'fit-card';
-
-                const scoreColor = item.match_percentual >= 80 ? 'var(--cor-sucesso)' : (item.match_percentual >= 60 ? 'var(--cor-primaria-texto)' : 'var(--cor-aviso)');
-
-                card.innerHTML = `
-                    <div class="fit-header">
-                        <div>
-                            <span class="tag ${getTagClass(item.fonte)}">${escaparHtml(item.fonte)}</span>
-                            <strong style="margin-left: 8px; font-size: 0.95rem;">${escaparHtml(item.titulo)}</strong>
-                        </div>
-                        <span class="fit-score" style="color: ${scoreColor};">${item.match_percentual}% Fit</span>
-                    </div>
-                    <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">
-                        ${escaparHtml(item.justificativa_fit)}
-                    </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 6px; font-size: 0.8rem; color: var(--text-subtle);">
-                        <span>Prazo: ${item.prazo} | Teto: R$ ${Number(item.orcamento_maximo || 0).toLocaleString('pt-BR')}</span>
-                        <button class="btn btn-sm" style="padding: 3px 8px; font-size: 0.75rem;" onclick="selecionarEditalParaMinuta(${item.edital_id})">
-                            Elaborar Proposta Deste Edital &rarr;
-                        </button>
-                    </div>
-                `;
-
-                container.appendChild(card);
-            });
-        }
-
-        function selecionarEditalParaMinuta(editalId) {
-            document.getElementById('selectMinutaEdital').value = editalId;
-            const startupId = document.getElementById('selectFitStartup').value;
-            if (startupId) document.getElementById('selectMinutaStartup').value = startupId;
-            switchMinutaTab('gerador');
-        }
-
-        // RF-33 & RF-34: Histórico e Auditoria Estritamente Vinculado ao Edital
-        async function fetchHistoricoMinutas() {
-            const container = document.getElementById('historicoMinutasList');
-            const selectFiltro = document.getElementById('selectHistoricoEdital');
-            const modoFiltro = selectFiltro ? selectFiltro.value : 'atual';
-            const editalAtualId = document.getElementById('selectMinutaEdital')?.value;
-
-            container.innerHTML = '<div style="color: var(--cor-texto-3);">Buscando histórico do edital...</div>';
-
-            try {
-                const stAtivaId = localStorage.getItem('startup_ativa_id');
-                const params = new URLSearchParams();
-
-                if (stAtivaId) {
-                    params.append('startup_id', stAtivaId);
-                }
-
-                if (modoFiltro === 'atual' && editalAtualId) {
-                    params.append('edital_id', editalAtualId);
-                }
-
-                const queryString = params.toString() ? `?${params.toString()}` : '';
-                const url = `${API_BASE}/minutas${queryString}`;
-
-                const res = await fetch(url, {
-                    headers: {
-                        'Accept': 'application/json',
-                        'Authorization': `Bearer ${localStorage.getItem('token_autenticacao') || ''}`
-                    }
-                });
-                const data = await res.json();
-
-                if (res.ok && data.sucesso) {
-                    renderizarHistoricoMinutas(data.dados.data || data.dados);
-                } else {
-                    container.innerHTML = '<div style="color: var(--cor-erro);">Erro ao carregar histórico deste edital.</div>';
-                }
-            } catch (err) {
-                console.error(err);
-                container.innerHTML = '<div style="color: var(--cor-erro);">Erro de conexão com o histórico.</div>';
-            }
-        }
-
-        function renderizarHistoricoMinutas(minutas) {
-            const container = document.getElementById('historicoMinutasList');
-            container.innerHTML = '';
-
-            if (!minutas || minutas.length === 0) {
-                container.innerHTML = '<div style="color: var(--cor-texto-3);">Nenhuma minuta gerada até o momento.</div>';
-                return;
-            }
-
-            minutas.forEach(m => {
-                const item = document.createElement('div');
-                item.className = 'fit-card';
-
-                const dataFmt = new Date(m.created_at).toLocaleString('pt-BR');
-
-                item.innerHTML = `
-                    <div class="fit-header">
-                        <div>
-                            <span class="tag tag-finep">v${m.versao}</span>
-                            <strong style="margin-left: 6px; font-size: 0.95rem;">${escaparHtml(m.titulo_projeto || 'Minuta de Inovação')}</strong>
-                        </div>
-                        <span style="font-size: 0.8rem; color: var(--cor-texto-3);">Status: ${m.status.toUpperCase()}</span>
-                    </div>
-                    <div style="font-size: 0.85rem; color: var(--text-muted);">
-                        Startup: <strong>${escaparHtml(m.startup?.nome_fantasia || m.startup?.razao_social || 'N/A')}</strong> | Edital: <strong>${escaparHtml(m.edital?.title?.substring(0, 50) || 'N/A')}...</strong>
-                    </div>
-                    <div style="font-size: 0.8rem; color: var(--text-subtle);">
-                        Auditado em <strong>${dataFmt}</strong> por <strong>${escaparHtml(m.autor_nome || 'Usuário')}</strong> (${escaparHtml(m.modelo_ia_usado || 'IA')})
-                    </div>
-                    <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px;">
-                        <button class="btn btn-sm" style="font-size: 0.8rem;" onclick="abrirMinutaDoHistorico(${m.id})">Visualizar &rarr;</button>
-                        <a href="${API_BASE}/minutas/${m.id}/exportar-docx" target="_blank" class="btn btn-sm" style="font-size: 0.8rem; text-decoration: none;">Word (.docx)</a>
-                        <a href="${API_BASE}/minutas/${m.id}/exportar-pdf" target="_blank" class="btn btn-sm" style="font-size: 0.8rem; text-decoration: none;">PDF</a>
-                    </div>
-                `;
-
-                container.appendChild(item);
-            });
-        }
-
-        async function abrirMinutaDoHistorico(id) {
-            try {
-                const res = await fetch(`${API_BASE}/minutas/${id}`);
-                const data = await res.json();
-                if (res.ok && data.sucesso) {
-                    currentMinutaData = data.dados;
-                    switchMinutaTab('gerador');
-                    renderizarEditorMinuta(currentMinutaData);
-                }
-            } catch (err) {
-                console.error(err);
-                alert('Erro ao carregar minuta do histórico.');
-            }
-        }
-
-        // =========================================================================
-        // MÓDULO DE ANEXOS E DADOS DO CARD KANBAN
-        // =========================================================================
-        // (todosCardsKanban declarado no escopo principal do script)
-
-        function carregarOpcoesSelectCardsAnexo() {
-            const selectCard = document.getElementById('selectCardAnexo');
-            if (!selectCard) return;
-
-            // Extrai todos os cards do quadro atual
-            todosCardsKanban = [];
-            if (currentBoard && currentBoard.columns) {
-                currentBoard.columns.forEach(col => {
-                    if (col.cards && col.cards.length > 0) {
-                        col.cards.forEach(c => todosCardsKanban.push(c));
-                    }
-                });
-            }
-
-            selectCard.innerHTML = '';
-            if (todosCardsKanban.length === 0) {
-                const opt = document.createElement('option');
-                opt.value = '';
-                opt.textContent = 'Nenhum card cadastrado no Kanban';
-                selectCard.appendChild(opt);
-                limparCamposAnexos();
-                return;
-            }
-
-            todosCardsKanban.forEach(card => {
-                const opt = document.createElement('option');
-                opt.value = card.id;
-                const fullTitle = card.title || 'Card sem título';
-                const shortTitle = fullTitle.length > 65 ? fullTitle.substring(0, 65) + '...' : fullTitle;
-                opt.textContent = `${shortTitle} (#${card.id})`;
-                opt.title = fullTitle;
-                selectCard.appendChild(opt);
-            });
-
-            // Se ainda não selecionou nenhum, seleciona o primeiro
-            carregarDadosCardSelecionado();
-        }
-
-        function selecionarCardParaAnexos(cardId) {
-            carregarOpcoesSelectCardsAnexo();
-            const selectCard = document.getElementById('selectCardAnexo');
-            if (selectCard) {
-                selectCard.value = cardId;
-                carregarDadosCardSelecionado();
+                if (card) abrirDadosCard(card);
             }
         }
 
@@ -1728,6 +881,9 @@
         function exibirAlertaLimiteUpload(mensagem) {
             const alerta = document.getElementById('alertaLimiteUploadCard');
             if (!alerta) return;
+            const campo = document.getElementById('inputUploadArquivoCard');
+            campo.setAttribute('aria-invalid', String(Boolean(mensagem)));
+            if (mensagem) campo.focus();
             if (!mensagem) {
                 alerta.textContent = '';
                 alerta.classList.remove('active');
@@ -1743,26 +899,9 @@
             textoUso.textContent = (bytes / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' MB';
         }
 
-        function limparCamposAnexos() {
-            const inputValor = document.getElementById('inputValorProjetoCard');
-            const txtNotas = document.getElementById('txtNotasInternasCard');
-            const listaAnexos = document.getElementById('listaAnexosCard');
-            if (inputValor) inputValor.value = '';
-            if (txtNotas) txtNotas.value = '';
-            if (listaAnexos) listaAnexos.innerHTML = '<div style="color: var(--cor-texto-3); font-size: 0.85rem; text-align: center; padding: 1rem;">Nenhum card selecionado.</div>';
-            exibirAlertaLimiteUpload('');
-            atualizarBarraLimiteAnexos([]);
-        }
-
         function carregarDadosCardSelecionado() {
             exibirAlertaLimiteUpload('');
-            const selectCard = document.getElementById('selectCardAnexo');
-            if (!selectCard || !selectCard.value) {
-                limparCamposAnexos();
-                return;
-            }
-
-            const cardId = parseInt(selectCard.value);
+            const cardId = cardAbertoId;
             const card = todosCardsKanban.find(c => c.id === cardId);
             if (!card) return;
 
@@ -1771,7 +910,7 @@
             const txtNotas = document.getElementById('txtNotasInternasCard');
 
             if (inputValor) inputValor.value = meta.valor_estimado || '';
-            if (txtNotas) txtNotas.value = meta.notas_internas || card.description || '';
+            if (txtNotas) txtNotas.value = meta.notas_internas || '';
 
             renderizarListaAnexos(card.anexos || []);
         }
@@ -1783,7 +922,10 @@
             container.innerHTML = '';
 
             if (!anexos || anexos.length === 0) {
-                container.innerHTML = '<div style="color: var(--cor-texto-3); font-size: 0.85rem; text-align: center; padding: 1rem;">Nenhum arquivo anexado a este card ainda.</div>';
+                const vazio = document.createElement('p');
+                vazio.className = 'texto-apoio anexos-vazio';
+                vazio.textContent = 'Nenhum arquivo anexado a este card ainda.';
+                container.replaceChildren(vazio);
                 return;
             }
 
@@ -1794,14 +936,22 @@
                 const nome = document.createElement('span');
                 nome.textContent = arq.nome_arquivo + ' · ' + (arq.tamanho_bytes / 1048576).toLocaleString('pt-BR', {maximumFractionDigits: 2}) + ' MB';
                 const baixar = document.createElement('button');
+                baixar.className = 'btn btn-fantasma';
                 baixar.textContent = 'Baixar';
                 baixar.onclick = () => baixarAnexo(arq.id, arq.nome_arquivo).catch(erro => exibirAlertaLimiteUpload(erro.message));
                 item.append(nome, baixar);
                 if (usuarioTemPermissao('kanban.gerenciar')) {
                     const excluir = document.createElement('button');
+                    excluir.className = 'btn btn-perigo';
                     excluir.textContent = 'Excluir';
                     excluir.onclick = async () => {
-                        if (!window.confirm('Excluir permanentemente ' + arq.nome_arquivo + '?')) return;
+                        const confirmou = await exibirModalConfirmacao({
+                            titulo: 'Excluir anexo?',
+                            mensagem: 'O arquivo "' + arq.nome_arquivo + '" será excluído permanentemente.',
+                            textoConfirmar: 'Excluir',
+                            icone: 'ph-trash'
+                        });
+                        if (!confirmou) return;
                         try {
                             await excluirAnexo(arq.id);
                             await fetchBoard();
@@ -1817,13 +967,9 @@
         }
 
         async function handleSalvarDadosCard() {
-            const selectCard = document.getElementById('selectCardAnexo');
-            if (!selectCard || !selectCard.value) {
-                alert('Selecione um card para salvar os dados.');
-                return;
-            }
+            if (!cardAbertoId) return;
 
-            const cardId = selectCard.value;
+            const cardId = cardAbertoId;
             const valor = document.getElementById('inputValorProjetoCard')?.value.trim();
             const notas = document.getElementById('txtNotasInternasCard')?.value.trim();
 
@@ -1869,7 +1015,7 @@
             } finally {
                 if (btn) {
                     btn.disabled = false;
-                    btn.textContent = '<i class="ph ph-floppy-disk" aria-hidden="true"></i> Salvar dados do card';
+                    btn.textContent = 'Salvar dados do card';
                 }
             }
         }
@@ -1880,12 +1026,7 @@
 
             exibirAlertaLimiteUpload('');
 
-            const selectCard = document.getElementById('selectCardAnexo');
-            if (!selectCard || !selectCard.value) {
-                exibirAlertaLimiteUpload('Selecione um card no seletor antes de anexar arquivos.');
-                event.target.value = '';
-                return;
-            }
+            if (!cardAbertoId) return;
 
             const extensao = (file.name.split('.').pop() || '').toLowerCase();
             if (!EXTENSOES_DOCUMENTACAO_PERMITIDAS.includes(extensao)) {
@@ -1901,13 +1042,19 @@
                 return;
             }
 
-            const cardId = selectCard.value;
+            const cardId = cardAbertoId;
             const formData = new FormData();
             formData.append('arquivo', file);
 
             const container = document.getElementById('listaAnexosCard');
+            event.target.disabled = true;
             if (container) {
-                container.insertAdjacentHTML('afterbegin', `<div id="uploadingNotice" style="color: var(--accent-action); font-size: 0.85rem; padding: 6px;">Enviando arquivo…</div>`);
+                const aviso = document.createElement('p');
+                aviso.id = 'uploadingNotice';
+                aviso.className = 'texto-apoio';
+                aviso.setAttribute('role', 'status');
+                aviso.textContent = 'Enviando arquivo…';
+                container.prepend(aviso);
             }
 
             try {
@@ -1928,7 +1075,7 @@
                     if (card && cardAtualizado) {
                         card.metadata = cardAtualizado.metadata;
                         card.anexos = cardAtualizado.anexos;
-                        renderizarListaAnexos(card.anexos);
+                        if (cardAbertoId === card.id) renderizarListaAnexos(card.anexos);
                     }
                     exibirAlertaLimiteUpload('');
                     alert(`Arquivo "${file.name}" anexado com sucesso!`);
@@ -1943,17 +1090,13 @@
                 console.error(err);
                 exibirAlertaLimiteUpload('Erro de comunicação durante o upload do arquivo.');
             } finally {
+                event.target.disabled = false;
                 const notice = document.getElementById('uploadingNotice');
                 if (notice) notice.remove();
                 event.target.value = '';
             }
         }
 
-        // Exportação global para manipuladores inline
-        window.carregarDadosCardSelecionado = carregarDadosCardSelecionado;
-        window.handleSalvarDadosCard = handleSalvarDadosCard;
-        window.handleUploadArquivoCard = handleUploadArquivoCard;
-        window.selecionarCardParaAnexos = selecionarCardParaAnexos;
     </script>
 
 

@@ -313,19 +313,13 @@ class AuthController extends Controller
      * Resolve o usuário com pagamento pendente priorizando o e-mail da conta pendente exibida na tela,
      * ou via Bearer token / Sanctum guard.
      */
+    /**
+     * Identifica o dono da conta pendente SOMENTE por token (Sanctum ou token_pendencia
+     * entregue no cadastro/login). O e-mail nunca serve como identificação: qualquer
+     * pessoa que soubesse o e-mail conseguiria agir na conta de outra (auditoria A1).
+     */
     protected function resolverUsuarioPendente(Request $requisicao): ?User
     {
-        $email = $requisicao->input('email')
-            ?: $requisicao->query('email')
-            ?: $requisicao->header('X-Pending-Email');
-
-        if (!empty($email)) {
-            $usuarioPorEmail = User::with('agencia')->where('email', strtolower(trim($email)))->first();
-            if ($usuarioPorEmail) {
-                return $usuarioPorEmail;
-            }
-        }
-
         $tokenBruto = $requisicao->bearerToken()
             ?: $requisicao->header('X-Pending-Token')
             ?: $requisicao->input('token_pendencia')
@@ -515,10 +509,12 @@ class AuthController extends Controller
 
         $agencia = $usuario->agencia;
 
-        if ($agencia && $agencia->isPagamentoAtivo()) {
+        // Só um cadastro que NUNCA pagou pode ser descartado por aqui (mesma regra do
+        // ProcessarCicloAssinaturas). Quem já foi cliente cancela pelo /conta/cancelar, que exige senha.
+        if ($agencia && !$agencia->nuncaPagou()) {
             return response()->json([
-                'message' => 'Não é permitido cancelar uma conta com assinatura ativa.',
-            ], 400);
+                'message' => 'Esta conta já teve uma assinatura paga. Para encerrá-la, entre na sua conta e use a opção "Cancelar conta" no Perfil.',
+            ], 403);
         }
 
         try {
@@ -557,8 +553,10 @@ class AuthController extends Controller
             ], 200);
 
         } catch (Exception $excecao) {
+            \Illuminate\Support\Facades\Log::error('Falha ao cancelar cadastro pendente', ['erro' => $excecao->getMessage()]);
+
             return response()->json([
-                'message' => 'Erro ao cancelar cadastro e excluir dados: ' . $excecao->getMessage(),
+                'message' => 'Não foi possível cancelar o cadastro agora. Tente novamente em alguns minutos.',
             ], 500);
         }
     }
@@ -578,10 +576,11 @@ class AuthController extends Controller
         $email = strtolower(trim($requisicao->email));
         $usuario = User::where('email', $email)->first();
 
+        // Mesma resposta exista ou não a conta, para não revelar quais e-mails estão cadastrados (auditoria A5)
+        $mensagemPadrao = 'Se este e-mail estiver cadastrado, você vai receber um link de recuperação em instantes. Verifique a caixa de entrada e o spam.';
+
         if (!$usuario) {
-            return response()->json([
-                'message' => 'Nenhuma conta foi encontrada com este endereço de e-mail. Verifique o e-mail digitado ou crie uma conta.',
-            ], 404);
+            return response()->json(['message' => $mensagemPadrao], 200);
         }
 
         $tokenPuro = Str::random(64);
@@ -594,12 +593,11 @@ class AuthController extends Controller
             ]
         );
 
-        $urlOrigemFront = $requisicao->header('X-Frontend-Url') ?: $requisicao->header('Referer');
-        if ($urlOrigemFront && str_contains($urlOrigemFront, '/paginas/')) {
-            $urlBasePaginas = substr($urlOrigemFront, 0, strpos($urlOrigemFront, '/paginas/') + 9);
-        } else {
-            $urlBasePaginas = 'http://127.0.0.1:5500/MVPs/Vers%C3%A3o%20Atual/front/paginas/';
-        }
+        // O endereço do link vem SEMPRE da configuração (FRONT_URL no .env), nunca de cabeçalhos
+        // da requisição: quem pede a recuperação poderia apontar o link para um site próprio
+        // e capturar o token da vítima (auditoria A2). Mesma regra do link de convite da equipe.
+        $frontUrl = rtrim((string) config('app.front_url', 'http://localhost:5500'), '/');
+        $urlBasePaginas = str_ends_with($frontUrl, '/paginas') ? $frontUrl . '/' : $frontUrl . '/paginas/';
 
         $linkRedefinicao = $urlBasePaginas . 'redefinir-senha.html?token=' . urlencode($tokenPuro) . '&email=' . urlencode($usuario->email);
 
@@ -615,14 +613,13 @@ class AuthController extends Controller
                 'rodape' => 'O link é válido por 60 minutos. Se você não pediu esta alteração, ignore esta mensagem.',
             ]));
         } catch (\Exception $erro) {
+            \Illuminate\Support\Facades\Log::error('Falha ao enviar e-mail de recuperação de senha', ['erro' => $erro->getMessage()]);
             return response()->json([
-                'message' => 'Falha ao enviar o e-mail de recuperação: ' . $erro->getMessage(),
+                'message' => 'Não foi possível enviar o e-mail agora. Tente novamente em alguns minutos.',
             ], 500);
         }
 
-        return response()->json([
-            'message' => 'Enviamos um link de recuperação para o seu e-mail! Verifique sua caixa de entrada e o spam.',
-        ], 200);
+        return response()->json(['message' => $mensagemPadrao], 200);
     }
 
     /**
@@ -844,7 +841,7 @@ class AuthController extends Controller
                     : [];
 
                 // 1. Minutas
-                Minuta::where(function ($query) use ($idsStartups, $idsUsuarios, $idsCards) {
+                Minuta::withTrashed()->where(function ($query) use ($idsStartups, $idsUsuarios, $idsCards) {
                     $query->whereIn('user_id', $idsUsuarios);
                     if (!empty($idsStartups)) {
                         $query->orWhereIn('startup_id', $idsStartups);
@@ -852,7 +849,7 @@ class AuthController extends Controller
                     if (!empty($idsCards)) {
                         $query->orWhereIn('kanban_card_id', $idsCards);
                     }
-                })->delete();
+                })->forceDelete();
 
                 // 2. Alertas e Notificações
                 AlertaPrazo::where(function ($query) use ($idsUsuarios, $idsStartups, $idsCards) {

@@ -19,6 +19,8 @@ return new class extends Migration
             $table->integer('limite_startups')->default(1);
             $table->integer('limite_membros_equipe')->nullable()->default(1);
             $table->integer('limite_minutas_ia')->default(5);
+            $table->unsignedInteger('limite_armazenamento_mb')->default(1024);
+            $table->unsignedInteger('limite_arquivo_mb')->default(50);
             $table->timestamps();
         });
     }

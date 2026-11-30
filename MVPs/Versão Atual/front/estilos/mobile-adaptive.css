@@ -470,12 +470,6 @@ body.is-capacitor:not(:has(.top-navbar)):not(:has(.admin-header)):not(:has(.topb
         border-bottom: none !important;
     }
 
-    .card-title {
-        font-size: 1.2rem !important;
-        font-weight: 700 !important;
-        color: #fff !important;
-    }
-
     .card-body {
         overflow: visible !important;
         padding: 0 !important;
@@ -766,41 +760,7 @@ body.is-capacitor:not(:has(.top-navbar)):not(:has(.admin-header)):not(:has(.topb
         touch-action: pan-y !important;
     }
 
-    /* Ações touch no card do Kanban para celular */
-    .card-mobile-actions {
-        display: flex !important;
-        gap: 8px !important;
-        margin-top: 10px !important;
-        padding-top: 8px !important;
-        border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-    }
-
-    .btn-card-move {
-        flex: 1 !important;
-        background: rgba(255, 255, 255, 0.08) !important;
-        border: 1px solid rgba(255, 255, 255, 0.15) !important;
-        color: #e2e8f0 !important;
-        padding: 8px 10px !important;
-        font-size: 0.8rem !important;
-        font-weight: 600 !important;
-        border-radius: 8px !important;
-        cursor: pointer !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 4px !important;
-        transition: 0.15s !important;
-    }
-
-    .btn-card-move:active {
-        background: #2563eb !important;
-        color: #fff !important;
-    }
-
-    .btn-card-move:disabled {
-        opacity: 0.25 !important;
-        cursor: not-allowed !important;
-    }
+    /* Ações touch do card do Kanban: estilos em kanban.css (design system) */
 
     .actions-section {
         flex-wrap: wrap !important;
@@ -840,156 +800,6 @@ body.is-capacitor:not(:has(.top-navbar)):not(:has(.admin-header)):not(:has(.topb
         border-radius: 16px !important;
         margin: auto !important;
         box-sizing: border-box !important;
-    }
-
-    .modal-minuta-card {
-        width: calc(100vw - 16px) !important;
-        max-width: calc(100vw - 16px) !important;
-        max-height: 94dvh !important;
-        max-height: 94vh !important;
-        border-radius: 16px !important;
-        overflow-x: hidden !important;
-        margin: auto !important;
-        box-sizing: border-box !important;
-    }
-
-    .modal-minuta-body {
-        padding: 12px 14px !important;
-        gap: 12px !important;
-        overflow-x: hidden !important;
-        box-sizing: border-box !important;
-    }
-
-    /* Aba 2: Diagnóstico de Aderência no Mobile */
-    #tabContentFit>div:first-child {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-        gap: 10px !important;
-        width: 100% !important;
-    }
-
-    #tabContentFit>div:first-child>div {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-        gap: 6px !important;
-        width: 100% !important;
-    }
-
-    #selectFitStartup {
-        min-width: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
-    }
-
-    #tabContentFit>div:first-child button {
-        width: 100% !important;
-        justify-content: center !important;
-        padding: 12px !important;
-    }
-
-    /* Aba 4: Anexos e Documentos no Mobile */
-    .anexos-grid {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 14px !important;
-        width: 100% !important;
-    }
-
-    .anexos-panel {
-        width: 100% !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
-        padding: 14px !important;
-    }
-
-    .upload-dropzone {
-        padding: 16px 10px !important;
-        width: 100% !important;
-        box-sizing: border-box !important;
-    }
-
-    #selectCardAnexo {
-        max-width: 100% !important;
-        width: 100% !important;
-        min-width: 0 !important;
-        text-overflow: ellipsis !important;
-    }
-
-    .modal-minuta-header {
-        padding: 12px 14px !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-    }
-
-    .modal-minuta-header h2 {
-        font-size: 1rem !important;
-    }
-
-    .modal-minuta-header span {
-        display: none !important;
-    }
-
-    .minuta-tabs-container {
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch !important;
-    }
-
-    .minuta-tabs {
-        display: flex !important;
-        padding: 0 8px !important;
-        overflow-x: auto !important;
-        white-space: nowrap !important;
-        scrollbar-width: none !important;
-    }
-
-    .minuta-tabs::-webkit-scrollbar {
-        display: none !important;
-    }
-
-    .minuta-tab-btn {
-        padding: 10px 14px !important;
-        font-size: 0.8rem !important;
-        white-space: nowrap !important;
-        flex-shrink: 0 !important;
-    }
-
-    .modal-minuta-body {
-        padding: 14px !important;
-        gap: 14px !important;
-    }
-
-    /* Grid de selects da aba Gerador de Minuta */
-    #tabContentGerador>div:first-child {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 12px !important;
-        margin-bottom: 12px !important;
-    }
-
-    /* Barra de botões do editor de minuta */
-    #minutaEditorContainer>div:first-child {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-        gap: 10px !important;
-    }
-
-    #minutaEditorContainer>div:first-child>div:last-child {
-        display: grid !important;
-        grid-template-columns: 1fr 1fr !important;
-        gap: 8px !important;
-        width: 100% !important;
-    }
-
-    #minutaEditorContainer>div:first-child>div:last-child button {
-        width: 100% !important;
-        justify-content: center !important;
-        font-size: 0.8rem !important;
-        padding: 9px 6px !important;
     }
 
     /* Modal de Detalhes do Edital */

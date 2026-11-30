@@ -49,7 +49,16 @@ class AlertaMatchController extends Controller
 
         try {
             $usuario = $request->user();
-            $startup = Startup::findOrFail($request->input('startup_id'));
+            // Só startups da própria agência (auditoria B1)
+            $startup = Startup::where('agencia_id', $usuario->agencia_id)
+                ->find($request->input('startup_id'));
+
+            if (!$startup || !$usuario->agencia_id) {
+                return response()->json([
+                    'sucesso' => false,
+                    'message' => 'Startup não encontrada.'
+                ], 404);
+            }
 
             $alertas = $this->alertaService->verificarEGerarAlertas($startup, $usuario, 70);
             $totalNaoLidos = $this->alertaService->contarNaoLidos($usuario, $startup->id);
@@ -62,9 +71,11 @@ class AlertaMatchController extends Controller
                 'dados' => $alertas
             ]);
         } catch (Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Falha ao verificar alertas de match', ['erro' => $e->getMessage()]);
+
             return response()->json([
                 'sucesso' => false,
-                'message' => 'Erro ao processar alerta de match: ' . $e->getMessage()
+                'message' => 'Não foi possível verificar os editais compatíveis agora. Tente novamente em instantes.'
             ], 500);
         }
     }

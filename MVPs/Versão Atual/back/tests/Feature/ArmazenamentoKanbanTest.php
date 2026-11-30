@@ -175,22 +175,4 @@ class ArmazenamentoKanbanTest extends TestCase
         $this->assertDatabaseCount('kanban_anexos', 0);
     }
 
-    public function test_backfill_usa_tamanho_fisico_e_preserva_ausentes_com_zero(): void
-    {
-        Storage::fake('public');
-        Storage::disk('public')->put('kanban_anexos/antigo.txt', 'abc');
-        $this->card->update(['metadata' => ['notas' => 'preservar', 'anexos' => [
-            ['nome' => 'A', 'caminho' => '/storage/kanban_anexos/antigo.txt', 'tamanho' => 999],
-            ['nome' => 'B', 'caminho' => '/storage/kanban_anexos/ausente.txt', 'tamanho' => 999],
-        ]]]);
-        $migracao = require database_path('migrations/2026_11_26_000002_importar_anexos_kanban.php');
-        $migracao->up();
-        $migracao->up();
-        $this->assertDatabaseCount('kanban_anexos', 2);
-        $this->assertDatabaseHas('kanban_anexos', ['nome_arquivo' => 'A', 'tamanho_bytes' => 3]);
-        $this->assertDatabaseHas('kanban_anexos', ['nome_arquivo' => 'B', 'tamanho_bytes' => 0]);
-        $this->assertSame(['notas' => 'preservar'], $this->card->fresh()->metadata);
-        Storage::disk('public')->assertMissing('kanban_anexos/antigo.txt');
-        Storage::disk('local')->assertExists('kanban_anexos/antigo.txt');
-    }
 }

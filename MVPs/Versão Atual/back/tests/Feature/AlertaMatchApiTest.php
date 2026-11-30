@@ -251,4 +251,32 @@ class AlertaMatchApiTest extends TestCase
 
         $this->assertEquals(0, AlertaMatch::where('lido', false)->count());
     }
+
+    /**
+     * Auditoria B1: usuário de outra agência não gera alertas com a startup alheia.
+     */
+    public function test_verificar_alertas_com_startup_de_outra_agencia_retorna_404(): void
+    {
+        $outraAgencia = Agencia::create([
+            'nome' => 'Agência Concorrente',
+            'plano_id' => $this->usuario->agencia->plano_id,
+            'status_pagamento' => 'ativo'
+        ]);
+        $intruso = User::create([
+            'name' => 'Intruso',
+            'email' => 'intruso@concorrente.com.br',
+            'password' => bcrypt('Senha@12345'),
+            'agencia_id' => $outraAgencia->id
+        ]);
+
+        $this->actingAs($intruso, 'sanctum')
+            ->postJson('/api/alertas/verificar', ['startup_id' => $this->startup->id])
+            ->assertStatus(404);
+
+        $this->actingAs($intruso, 'sanctum')
+            ->postJson('/api/alertas/prazos-criticos/verificar', ['startup_id' => $this->startup->id])
+            ->assertStatus(404);
+
+        $this->assertEquals(0, AlertaMatch::where('user_id', $intruso->id)->count());
+    }
 }

@@ -1,0 +1,202 @@
+/* Cabeçalho das páginas públicas (página inicial e página do app Android).
+   Marcação: header.topbar#topbar > .topbar-inner > (a.logo, nav > ul.nav-list, .topbar-actions)
+   Comportamento: scripts/componentes/topoPublico.js (menu do celular e botões conforme login). */
+
+/* Altura do cabeçalho fixo: usada também pelo menu do celular e pelo recuo das âncoras */
+body {
+    --altura-topbar: 92px;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--cor-superficie);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+/* Usa a largura da tela (não a do conteúdo): marca e ações ficam nos cantos, com a mesma
+   distância da borda dos dois lados; o menu fica sempre no centro */
+.topbar .topbar-inner {
+    width: 100%;
+    max-width: 1680px;
+    height: var(--altura-topbar);
+    margin: 0 auto;
+    padding: 0 clamp(16px, 4vw, 64px);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 24px;
+}
+
+.topbar nav { justify-self: center; }
+
+/* Marca: ícone + nome */
+.topbar .logo {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    min-height: var(--controle-md);
+    font-size: var(--texto-3xl);
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+}
+
+.topbar .logo img {
+    height: 56px;
+}
+
+.topbar .logo span {
+    display: inline-block;
+    overflow: hidden;
+    max-width: 10em;
+    margin-left: var(--esp-3);
+    transition: max-width 0.3s ease, opacity 0.25s ease, margin-left 0.3s ease;
+}
+
+/* Página inicial: enquanto a marca grande do topo está visível, só o ícone aparece;
+   o nome desliza para o lado do ícone quando ela sai da tela (pagina-inicial.js) */
+.topbar.topbar-marca-oculta .logo span {
+    max-width: 0;
+    margin-left: 0;
+    opacity: 0;
+}
+
+/* Links */
+.nav-list {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nav-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--controle-md);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--cor-texto-2);
+    transition: color 0.15s ease;
+}
+
+.nav-list a:hover,
+.nav-list a[aria-current="page"] {
+    color: var(--cor-texto);
+}
+
+.nav-mobile-item {
+    display: none;
+}
+
+/* Ações */
+.topbar-actions {
+    justify-self: end;
+    grid-column: 3;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.menu-toggle {
+    display: none;
+    min-width: var(--controle-md);
+}
+
+@media (max-width: 720px) {
+    body {
+        --altura-topbar: 76px;
+    }
+
+    /* Celular: só marca e ações; o menu abre por cima (posição absoluta) */
+    .topbar .topbar-inner {
+        grid-template-columns: 1fr auto;
+    }
+
+    .topbar .logo,
+    .topbar nav {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .topbar nav {
+        width: 0;
+    }
+
+    .topbar-actions {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .topbar .logo {
+        font-size: var(--texto-2xl);
+    }
+
+    .topbar .logo img {
+        height: 44px;
+    }
+
+    .topbar .logo span {
+        margin-left: var(--esp-2);
+    }
+
+    .nav-list,
+    .topbar-actions a.btn {
+        display: none;
+    }
+
+    .menu-toggle {
+        display: inline-flex;
+    }
+
+    .topbar.menu-open .nav-list {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        position: absolute;
+        top: var(--altura-topbar);
+        left: 0;
+        right: 0;
+        background: var(--cor-superficie);
+        border-bottom: 1px solid var(--cor-borda);
+        padding: 18px 24px;
+        gap: 14px;
+    }
+
+    .topbar.menu-open .nav-mobile-item {
+        display: block;
+    }
+
+    /* "Criar conta" escondido para quem já está logado (topoPublico.js) */
+    .topbar.menu-open .nav-mobile-item[hidden] {
+        display: none;
+    }
+
+    .topbar.menu-open .nav-mobile-item a {
+        display: flex;
+        padding-top: 10px;
+        border-top: 1px solid var(--cor-borda);
+        color: var(--cor-texto);
+    }
+
+    .topbar.menu-open .nav-mobile-item a.nav-mobile-primary {
+        justify-content: center;
+        border-top: none;
+        background: var(--cor-primaria);
+        color: var(--cor-sobre-primaria);
+        padding: 10px 16px;
+        border-radius: var(--raio-md);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .topbar .logo span,
+    .nav-list a {
+        transition: none;
+    }
+}

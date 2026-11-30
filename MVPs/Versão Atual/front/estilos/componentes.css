@@ -494,6 +494,34 @@
 .selo-aviso    { --selo-fundo: var(--cor-aviso-suave);   --selo-texto: var(--cor-aviso);   --selo-borda: var(--cor-aviso-borda); }
 .selo-erro     { --selo-fundo: var(--cor-erro-suave);    --selo-texto: var(--cor-erro);    --selo-borda: var(--cor-erro-borda); }
 
+/* Plano em destaque: etiqueta presa na borda de cima do card, fora do fluxo,
+   para nome e preço ficarem na mesma altura dos outros planos */
+.plano-destacado {
+    position: relative;
+    border: 2px solid var(--cor-primaria);
+    box-shadow: var(--sombra-lg);
+}
+
+.plano-etiqueta {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-1);
+    padding: var(--esp-1) var(--esp-3);
+    border-radius: 999px;
+    background: var(--cor-primaria);
+    color: var(--cor-sobre-primaria);
+    font-size: var(--texto-sm);
+    font-weight: var(--peso-semi);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: var(--sombra-md);
+}
+
 /* =============================== CHIPS =============================== */
 .chip {
     display: inline-flex;
