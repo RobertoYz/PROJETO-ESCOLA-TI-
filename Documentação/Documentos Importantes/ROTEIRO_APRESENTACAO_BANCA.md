@@ -81,19 +81,31 @@ O script `testes-carga/teste-carga.js` simula usuários logados navegando (perfi
 - A conta depende de premissas: 10 horas de uso, pico de 3x e 7 chamadas por acesso. São estimativas conservadoras, não medições.
 
 ### D. As 6 Otimizações Estruturais que Viabilizaram Essa Escala
+
+Cada item tem o detalhe técnico e, logo abaixo, uma frase em linguagem simples (🗣️) para falar na banca.
+
 1. **Radar Paginado Server-Side (ADR 049):**
    - A rota deixou de devolver o catálogo inteiro com o texto integral (~950 KB por resposta). Agora filtra, ordena e pagina no banco (`LIMIT/OFFSET`, 20 por página, máximo 50), através do `RadarEditaisService`.
+   - 🗣️ *"Antes, toda vez que alguém abria o Radar, o servidor mandava todos os editais de uma vez, com o texto completo de cada um. Era como imprimir a lista telefônica inteira para achar um número. Agora o servidor manda só os 20 da página, já filtrados e ordenados pelo banco."*
 2. **Eliminação de Consultas N+1 (ADR 052):**
-   - Introdução de *Eager Loading* (`loadMissing('agencia')` e `with('agencia')`) nos pontos mais quentes, especialmente no middleware de autenticação e no seletor global. O número de queries SQL por requisição tornou-se constante (O(1)).
+   - Introdução de *Eager Loading* (`loadMissing('agencia')` e `with('agencia')`) nos pontos mais quentes, especialmente no middleware que verifica o pagamento em todas as rotas protegidas e na listagem da equipe. O número de consultas por requisição passou a ser fixo, independente do tamanho da lista.
+   - 🗣️ *"Antes, para listar 10 membros da equipe, o sistema ia ao banco 11 vezes: uma para a lista e uma para cada pessoa. É como ir ao mercado 10 vezes para comprar 10 itens. Agora ele busca tudo de uma vez só."*
 3. **Indexação Estratégica no Banco de Dados (ADR 051):**
    - Índices em `deadline`, `status` e `fonte` em `editals`, e índice composto `index(['column_id', 'position'])` em `kanban_cards`, eliminando *Full Table Scans* no MySQL.
+   - 🗣️ *"Índice é como o índice de um livro. Sem ele, para achar os editais de uma agência, o banco lia a tabela inteira, linha por linha. Com ele, vai direto na página certa."*
 4. **Cache de Borda no Apache e Cache-Busting (ADR 050):**
    - Compressão `mod_deflate` (redução de 70% a 80% no tamanho do texto) e cabeçalho `Cache-Control: max-age=31536000, immutable` para CSS, JS e fontes com versionamento `?v=AAAAMMDD`. Após o primeiro acesso, o navegador não baixa nenhum asset estático por 1 ano.
+   - 🗣️ *"Os arquivos visuais do site, como estilos, scripts e fontes, são baixados uma vez e ficam guardados no navegador. Nas próximas visitas, o servidor nem é chamado para isso. E o que vai pela rede vai compactado, como um arquivo zip. Quando atualizamos o site, mudamos a versão no nome do arquivo e o navegador baixa a nova na hora."*
 5. **Deduplicação de Requisições no Front-end (ADR 053):**
    - Separação entre leitura rápida de alertas e a verificação pesada de compatibilidade (travada para rodar no máximo uma vez a cada 6 horas por startup no `localStorage`).
    - Cache de sessão de 10 minutos em `sessionStorage` para `/me` e `/assinatura/atual`, evitando repetir essas chamadas a cada troca de página.
+   - 🗣️ *"Antes, a cada página que o usuário abria, o sistema perguntava de novo ao servidor quem ele era, qual o plano dele e recalculava todos os alertas. Agora o perfil e o plano ficam guardados por 10 minutos, e o cálculo pesado dos alertas roda no máximo a cada 6 horas. O sino continua mostrando os alertas, só não recalcula tudo toda hora."*
 6. **Compilação de Configurações do Laravel (`php artisan optimize`) (ADR 054):**
    - Migração de todas as chamadas `env()` para `config()`. As rotas, eventos e configs ficam compilados em arrays nativos PHP de leitura direta em memória RAM.
+   - 🗣️ *"Antes, a cada requisição, o Laravel relia e interpretava os arquivos de configuração do zero. Agora ele monta tudo uma vez, no deploy, e só consulta o resultado pronto. É como deixar a receita decorada em vez de reler o livro a cada prato."*
+
+#### 🎤 Resumo de 20 segundos (se tiver pouco tempo)
+> *"Fizemos seis otimizações. O servidor passou a mandar só 20 editais por vez em vez de todos; o sistema busca os dados de uma vez em vez de ir ao banco várias vezes; o banco ganhou índices, como o índice de um livro; os arquivos do site ficam guardados no navegador e trafegam compactados; o front parou de repetir perguntas ao servidor a cada página; e o Laravel passou a usar a configuração já pronta. O resultado foi o tempo de resposta cair de 13,6 segundos para 0,38."*
 
 ---
 
