@@ -1,4 +1,4 @@
-﻿import { requisicaoApi } from '../servicos/api.js?v=20261218';
+import { requisicaoApi } from '../servicos/api.js?v=20261218';
 import { obterUsuarioLogado, removerToken, limparDadosPendencia } from '../servicos/servicoAutenticacao.js?v=20261218';
 import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261218';
 import { inicializarTema } from '../componentes/tema.js?v=20261218';
@@ -106,7 +106,9 @@ function confirmar({ titulo, texto, rotulo = 'Confirmar', perigo = false }) {
 /* ------------------------------------------------------------------ */
 
 if (usuarioLogado) {
-    el('admin-user-info').textContent = usuarioLogado.name || usuarioLogado.email || 'Administrador';
+    el('admin-user-info').textContent = usuarioLogado.name && usuarioLogado.email
+        ? `${usuarioLogado.name} (${usuarioLogado.email})`
+        : (usuarioLogado.name || usuarioLogado.email || 'Administrador');
 }
 
 el('btn-logout-admin').addEventListener('click', () => {
@@ -159,7 +161,8 @@ async function carregarRadares(forcar = false) {
 }
 
 function criarCardRadar(radar) {
-    const card = criarElemento('article', 'cartao admin-radar');
+    const card = criarElemento('article', 'cartao admin-radar radar-card');
+    card.dataset.fonte = radar.fonte;
 
     const topo = criarElemento('div', 'admin-radar-topo');
     const titulo = criarElemento('div', 'pilha-sm');
@@ -182,7 +185,7 @@ function criarCardRadar(radar) {
     const rodape = criarElemento('div', 'admin-radar-rodape');
     rodape.append(criarElemento('span', 'texto-apoio', `Última extração: ${radar.ultima_sincronizacao}`));
     const acoes = criarElemento('div', 'linha');
-    const btnDetalhes = criarBotao('btn btn-sm', 'ph ph-magnifying-glass', 'Detalhes');
+    const btnDetalhes = criarBotao('btn btn-sm btn-ver-detalhes', 'ph ph-magnifying-glass', 'Detalhes');
     btnDetalhes.setAttribute('aria-label', `Detalhes do radar ${radar.fonte}`);
     btnDetalhes.addEventListener('click', () => abrirModalDetalhesRadar(radar.fonte));
     const btnSync = criarBotao('btn btn-sm', 'ph ph-arrows-clockwise', 'Sincronizar');
@@ -354,8 +357,10 @@ function criarLinhaAgencia(agencia) {
 
     const celAcoes = criarElemento('td', 'admin-celula-acoes');
     const btnStatus = criarBotao('btn btn-sm', ativa ? 'ph ph-pause-circle' : 'ph ph-play-circle', ativa ? 'Suspender' : 'Ativar');
+    btnStatus.dataset.action = 'toggle-status';
     btnStatus.addEventListener('click', () => alternarStatusAgencia(agencia, ativa ? 'suspenso' : 'ativo'));
     const btnPlano = criarBotao('btn btn-sm', 'ph ph-sliders-horizontal', 'Plano');
+    btnPlano.dataset.action = 'ajustar-plano';
     btnPlano.addEventListener('click', () => abrirModalAjustePlano(agencia));
     const btnExcluir = criarBotao('btn btn-sm btn-perigo-contorno', 'ph ph-trash', 'Excluir');
     btnExcluir.addEventListener('click', () => excluirAgencia(agencia));

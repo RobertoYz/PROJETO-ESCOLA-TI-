@@ -40,7 +40,7 @@
                             <i class="ph ph-shield-check" aria-hidden="true"></i>
                         </span>
                         <span class="page-brand-title">Governança</span>
-                        <span class="selo selo-primario">Administrador global</span>
+                        <span class="selo selo-primario badge-super-admin">Super Admin Global</span>
                     </div>
                     <button id="btnAlternarTema" class="btn btn-fantasma btn-icone" type="button" data-acao="alternar-tema" aria-label="Alternar tema">
                         <i class="ph ph-moon" aria-hidden="true"></i>
@@ -51,7 +51,7 @@
                         <i class="ph ph-user-circle" aria-hidden="true"></i>
                         <span id="admin-user-info">Carregando…</span>
                     </span>
-                    <a href="busca-editais.html" class="btn btn-sm">
+                    <a href="busca-editais.html" id="btn-ver-radar" class="btn btn-sm">
                         <i class="ph ph-crosshair" aria-hidden="true"></i>
                         <span>Ver Radar</span>
                     </a>
@@ -213,7 +213,7 @@
                 <div id="feedbackAjustePlano" class="alerta alerta-erro" role="alert" hidden></div>
             </div>
             <div class="modal-rodape">
-                <button type="button" class="btn btn-fantasma" data-fechar>Cancelar</button>
+                <button type="button" id="btn-cancelar-modal" class="btn btn-fantasma" data-fechar>Cancelar</button>
                 <button type="submit" id="btn-confirmar-modal" class="btn btn-primario">
                     <i class="ph ph-floppy-disk" aria-hidden="true"></i>
                     <span>Salvar ajuste</span>

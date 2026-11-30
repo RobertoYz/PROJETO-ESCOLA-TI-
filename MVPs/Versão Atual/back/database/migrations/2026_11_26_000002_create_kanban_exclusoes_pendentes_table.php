@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('kanban_exclusoes_pendentes')) {
+            return;
+        }
+
         Schema::create('kanban_exclusoes_pendentes', function (Blueprint $table) {
             $table->id();
             $table->string('disco');

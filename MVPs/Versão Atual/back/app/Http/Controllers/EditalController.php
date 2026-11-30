@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Cache;
 use App\Models\Edital;
 use App\Models\EditalFavorito;
 use App\Models\Startup;
+use App\Services\RadarEditaisService;
 
 class EditalController extends Controller
 {
@@ -18,24 +19,52 @@ class EditalController extends Controller
         'seus' => true, 'suas' => true, 'ltda' => true, 'eireli' => true, 'centro' => true,
     ];
 
+    public function __construct(private readonly RadarEditaisService $radar)
+    {
+    }
+
     /**
-     * RF-10 / RF-11: Listagem de alta performance de editais (otimizada para 1M+ de requisições simultâneas)
-     * com catálogo pré-formatado em cache, ETag (HTTP 304), lookup O(1) de favoritos e cálculo vetorizado de Match.
+     * RF-10 / RF-11: Listagem do Radar com paginação no servidor (`page`/`per_page` via RadarEditaisService)
+     * e fast-path de alta performance (ETag 304 + catálogo pré-formatado em memória) para listagem legada.
      */
     public function index(Request $request): JsonResponse
     {
-        $fonteRaw = $request->input('fonte');
-        $fonteLower = $fonteRaw ? strtolower((string) $fonteRaw) : 'todos';
-        $apenasFavoritos = $request->boolean('apenas_favoritos')
-            || $request->input('favoritos') === '1'
-            || $fonteLower === 'favoritos';
-
-        $fonteFiltro = ($request->filled('fonte') && $fonteLower !== 'todos' && $fonteLower !== 'favoritos')
-            ? strtoupper(trim((string) $fonteRaw))
-            : null;
+        $request->validate([
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1'],
+            'match_minimo' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'orcamento_minimo' => ['nullable', 'numeric', 'min:0'],
+            'busca' => ['nullable', 'string', 'max:200'],
+            'startup_id' => ['nullable', 'integer'],
+        ]);
 
         // Identifica usuário autenticado via Sanctum apenas se houver Bearer token ou sessão de teste
         $usuario = $request->user('sanctum') ?? auth('sanctum')->user();
+        $params = $this->radar->lerParametros($request->all());
+
+        if ($params['paginado']) {
+            return response()->json($this->radar->listarPaginado($params, $usuario));
+        }
+
+        $temFiltrosAvancados = $params['busca'] !== ''
+            || count($params['fontes']) > 1
+            || $params['perfil'] !== ''
+            || $params['match_minimo'] > 0
+            || $params['orcamento_minimo'] > 0
+            || $params['abrangencia'] !== ''
+            || $request->filled('ordenacao');
+
+        if ($temFiltrosAvancados) {
+            return response()->json($this->radar->listarFormatoAntigo($params, $usuario));
+        }
+
+        $fonteRaw = $request->input('fonte');
+        $fonteLower = $fonteRaw ? strtolower((string) $fonteRaw) : 'todos';
+        $apenasFavoritos = $params['apenas_favoritos'];
+
+        $fonteFiltro = ($request->filled('fonte') && $fonteLower !== 'todos' && $fonteLower !== 'favoritos')
+            ? strtoupper(trim((string) $fonteRaw))
+            : ($params['fontes'][0] ?? null);
 
         if (!$usuario && $apenasFavoritos) {
             return response()->json([]);
@@ -141,6 +170,25 @@ class EditalController extends Controller
     }
 
     /**
+     * Detalhe de um edital (todos os campos), com compatibilidade e favorito da startup informada.
+     * GET /api/editais/{id}
+     */
+    public function show(Request $request, int $id): JsonResponse
+    {
+        $request->validate(['startup_id' => ['nullable', 'integer']]);
+
+        $startupId = $request->filled('startup_id') ? (int) $request->query('startup_id') : null;
+        $usuario = $request->user('sanctum') ?? auth('sanctum')->user();
+        $edital = $this->radar->detalhe($id, $usuario, $startupId);
+
+        if (!$edital) {
+            return response()->json(['message' => 'Edital não encontrado.'], 404);
+        }
+
+        return response()->json($edital);
+    }
+
+    /**
      * Retorna o catálogo de editais pré-formatado do cache (sem carregar LONGTEXT conteudo_completo na listagem).
      */
     private function obterCatalogoPreFormatado(string $cacheVersion, ?string $fonteFiltro): array
@@ -173,7 +221,7 @@ class EditalController extends Controller
                 $query->where('fonte', $fonteFiltro);
             }
 
-            $editais = $query->get();
+            $editais = $query->orderBy('id')->get();
 
             // Caso algum edital legado não tenha objetivo preenchido, busca apenas os primeiros 1500 chars via SUBSTRING no SQL
             $idsSemObjetivo = [];

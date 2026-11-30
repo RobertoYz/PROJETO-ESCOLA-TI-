@@ -23,23 +23,24 @@ Route::get('/termos/meu-aceite', [TermoAceiteController::class, 'meuAceite'])->m
 
 // Rotas de Editais
 Route::get('/editais', [EditalController::class, 'index']);
+Route::get('/editais/{id}', [EditalController::class, 'show'])->whereNumber('id');
 
 // Listagem pública dos planos disponíveis
 Route::get('/planos', [PlanoController::class, 'listarPlanos']);
 
 // Rotas públicas de Ativação de Convite de Equipe (2 Canais: Link + PIN de 6 dígitos - EDTAN-163)
-Route::get('/convites/{token}', [EquipeController::class, 'validarConvitePublico']);
-Route::post('/convites/aceitar', [EquipeController::class, 'aceitarConvitePublico']);
+Route::get('/convites/{token}', [EquipeController::class, 'validarConvitePublico'])->middleware('throttle:30,1,convite-validar');
+Route::post('/convites/aceitar', [EquipeController::class, 'aceitarConvitePublico'])->middleware('throttle:10,1,convite-aceitar');
 
 // Rotas públicas de Autenticação / Registro SaaS
 Route::post('/auth/enviar-codigo-verificacao', [AuthController::class, 'enviarCodigoVerificacao'])->middleware('throttle:10,1,envio-cadastro');
 Route::post('/auth/verificar-codigo-email', [AuthController::class, 'verificarCodigoEmail'])->middleware('throttle:15,1,confirmacao-cadastro');
-Route::post('/auth/verificar-email', [AuthController::class, 'verificarEmail']);
-Route::post('/auth/registrar-com-plano', [AuthController::class, 'registrarComPlano']);
-Route::post('/auth/registro', [AuthController::class, 'registrarComPlano']);
+Route::post('/auth/verificar-email', [AuthController::class, 'verificarEmail'])->middleware('throttle:20,1,verificar-email');
+Route::post('/auth/registrar-com-plano', [AuthController::class, 'registrarComPlano'])->middleware('throttle:10,1,registro');
+Route::post('/auth/registro', [AuthController::class, 'registrarComPlano'])->middleware('throttle:10,1,registro');
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:15,1,login');
-Route::post('/auth/esqueci-senha', [AuthController::class, 'solicitarRecuperacaoSenha']);
-Route::post('/auth/redefinir-senha', [AuthController::class, 'redefinirSenha']);
+Route::post('/auth/esqueci-senha', [AuthController::class, 'solicitarRecuperacaoSenha'])->middleware('throttle:5,1,esqueci-senha');
+Route::post('/auth/redefinir-senha', [AuthController::class, 'redefinirSenha'])->middleware('throttle:5,1,redefinir-senha');
 Route::get('/auth/login', function () {
     return response()->json(['mensagem' => 'Não autenticado. Por favor, faça login.'], 401);
 })->name('login');
@@ -48,9 +49,9 @@ Route::get('/auth/login', function () {
 Route::post('/webhook/abacatepay', [WebhookController::class, 'abacatePayWebhook']);
 
 // Gestão de cobrança e pendência de pagamento (suporta token Sanctum ou identificação de conta pendente)
-Route::get('/pagamentos/consultar-anterior', [AuthController::class, 'consultarPagamentoAnterior']);
-Route::post('/planos/gerar-nova-cobranca', [AuthController::class, 'gerarNovaCobranca']);
-Route::delete('/auth/cancelar-cadastro-pendente', [AuthController::class, 'cancelarCadastroPendente']);
+Route::get('/pagamentos/consultar-anterior', [AuthController::class, 'consultarPagamentoAnterior'])->middleware('throttle:30,1,pendencia');
+Route::post('/planos/gerar-nova-cobranca', [AuthController::class, 'gerarNovaCobranca'])->middleware('throttle:10,1,pendencia-cobranca');
+Route::delete('/auth/cancelar-cadastro-pendente', [AuthController::class, 'cancelarCadastroPendente'])->middleware('throttle:10,1,pendencia-cancelar');
 
 // Rotas protegidas (Sanctum) - sem o middleware que bloqueia pagamento pendente
 Route::middleware('auth:sanctum')->group(function () {
@@ -110,6 +111,20 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Rotas do painel que exigem pagamento ativo
     Route::middleware('check.pagamento')->group(function () {
+        // Rotas do Módulo de IA e Minutas (RF-29 a RF-34 e RF-47)
+        Route::prefix('minutas')->group(function () {
+            Route::get('/consumo', [MinutaController::class, 'consumo']);
+            Route::post('/gerar', [MinutaController::class, 'gerar']);
+            Route::get('/', [MinutaController::class, 'index']);
+            Route::get('/{id}', [MinutaController::class, 'show']);
+            Route::delete('/{id}', [MinutaController::class, 'destroy']);
+            Route::put('/{id}', [MinutaController::class, 'update']);
+            Route::get('/{id}/exportar-docx', [MinutaController::class, 'exportarDocx']);
+            Route::get('/{id}/exportar-pdf', [MinutaController::class, 'exportarPdf']);
+        });
+
+        // RF-47: Match Inteligente de Editais
+        Route::post('/ia/match-editais', [MinutaController::class, 'matchEditais']);
         Route::match(['post', 'put', 'patch'], '/startups/{startup}/portal-acesso', [StartupPortalController::class, 'salvar']);
         Route::get('/startups', [StartupController::class, 'index']);
         Route::post('/startups', [StartupController::class, 'store']);
@@ -128,24 +143,10 @@ Route::middleware('auth:sanctum')->prefix('kanban')->group(function () {
     Route::delete('/cards/{id}', [KanbanController::class, 'destroyCard']);
 });
 
-// Rotas do Módulo de IA e Minutas (RF-29 a RF-34 e RF-47)
-Route::prefix('minutas')->group(function () {
-    Route::get('/consumo', [MinutaController::class, 'consumo']);
-    Route::post('/gerar', [MinutaController::class, 'gerar']);
-    Route::get('/', [MinutaController::class, 'index']);
-    Route::get('/{id}', [MinutaController::class, 'show']);
-    Route::put('/{id}', [MinutaController::class, 'update']);
-    Route::get('/{id}/exportar-docx', [MinutaController::class, 'exportarDocx']);
-    Route::get('/{id}/exportar-pdf', [MinutaController::class, 'exportarPdf']);
-});
-
-// RF-47: Match Inteligente de Editais
-Route::post('/ia/match-editais', [MinutaController::class, 'matchEditais']);
-
 // Rotas de Consulta de Dados de CNPJ (EDTAN-134 / UC-10)
 Route::prefix('cnpj')->group(function () {
-    Route::get('/{cnpj}', [CnpjController::class, 'consultar']);
-    Route::post('/consultar', [CnpjController::class, 'consultarPost']);
+    Route::get('/{cnpj}', [CnpjController::class, 'consultar'])->middleware('throttle:20,1,cnpj');
+    Route::post('/consultar', [CnpjController::class, 'consultarPost'])->middleware('throttle:20,1,cnpj');
 });
 
 // Módulo Back-end do Painel do Administrador Global (ADM) - EDTAN-302

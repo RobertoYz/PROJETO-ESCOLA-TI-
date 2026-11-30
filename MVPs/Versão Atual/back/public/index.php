@@ -5,13 +5,22 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
-// Edge Microcache Fast-Path (< 1ms) para listagem pública de editais (GET /api/editais) sem autenticação
+// Edge Microcache Fast-Path (< 1ms) para listagem pública não-paginada de editais (GET /api/editais) sem filtros dinâmicos
 if (
     ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET'
     && empty($_SERVER['HTTP_AUTHORIZATION'])
+    && !isset($_GET['page'])
+    && !isset($_GET['per_page'])
     && empty($_GET['startup_id'])
     && empty($_GET['favoritos'])
     && empty($_GET['apenas_favoritos'])
+    && empty($_GET['busca'])
+    && empty($_GET['fontes'])
+    && empty($_GET['perfil'])
+    && empty($_GET['abrangencia'])
+    && empty($_GET['match_minimo'])
+    && empty($_GET['orcamento_minimo'])
+    && empty($_GET['ordenacao'])
 ) {
     $uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
     if ($uriPath === '/api/editais') {

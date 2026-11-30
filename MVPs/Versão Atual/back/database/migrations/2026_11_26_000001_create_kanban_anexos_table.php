@@ -12,6 +12,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('kanban_anexos')) {
+            return;
+        }
+
         Schema::create('kanban_anexos', function (Blueprint $table) {
             $table->id();
             $table->foreignId('card_id')->constrained('kanban_cards')->cascadeOnDelete();
