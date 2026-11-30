@@ -706,6 +706,9 @@ function fecharDrawer() {
     drawerEditalId = null;
     const backdrop = document.getElementById('searchDrawerBackdrop');
     if (backdrop) {
+        if (document.activeElement && backdrop.contains(document.activeElement)) {
+            document.activeElement.blur();
+        }
         backdrop.classList.remove('open');
         backdrop.setAttribute('aria-hidden', 'true');
     }

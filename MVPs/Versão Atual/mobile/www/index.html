@@ -1,28 +1,41 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="Anjo Nexus — Radar de editais da FINEP, FAPESC e FAPESP, pipeline Kanban por startup e geração de minutas técnicas.">
-    <title>Anjo Nexus — Editais de Fomento, Pipeline e Minutas</title>
+    <meta name="theme-color" content="#F4F6FB">
+    <link rel="icon" href="favicon.svg?v=20261218" type="image/svg+xml">
+    <link rel="icon" href="favicon.ico?v=20261218" sizes="any">
+    <title>Editais de fomento, pipeline e minutas — Anjo Nexus</title>
+    <script src="scripts/componentes/tema-inicial.js?v=20261218"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="estilos/pagina-inicial.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="vendor/phosphor/regular/style.css?v=20261218">
+    <link rel="stylesheet" href="vendor/phosphor/fill/style.css?v=20261218">
+    <link rel="stylesheet" href="estilos/tokens.css?v=20261218">
+    <link rel="stylesheet" href="estilos/base.css?v=20261218">
+    <link rel="stylesheet" href="estilos/componentes.css?v=20261218">
+    <link rel="stylesheet" href="estilos/paginas-internas.css?v=20261218">
+    <link rel="stylesheet" href="estilos/topo-publico.css?v=20261218">
+    <link rel="stylesheet" href="estilos/pagina-inicial.css?v=20261218">
 </head>
 
 <body>
+    <a href="#conteudo" class="pular-conteudo">Pular para o conteúdo</a>
     <header class="topbar" id="topbar">
         <div class="container topbar-inner">
-            <a href="#" class="brand" aria-label="Anjo Nexus — Página inicial">
-                <img src="imagens/icone-192.png" alt="Anjo Nexus" class="brand-logo-img" style="height: 34px; width: 34px; border-radius: 8px; object-fit: contain;">
+            <a href="#" class="logo" aria-label="Anjo Nexus — Página inicial">
+                <img class="logo-claro" src="imagens/logo-marca.png" alt="" width="96" height="56">
+            <img class="logo-escuro" src="imagens/logo-marca-escuro.png" alt="" width="96" height="56">
                 <span>Anjo Nexus</span>
             </a>
 
             <nav aria-label="Navegação principal">
                 <ul class="nav-list">
                     <li><a href="#recursos">Plataforma</a></li>
-                    <li><a href="#planos">Planos e App</a></li>
+                    <li><a href="#planos">Planos</a></li>
                     <li><a href="paginas/baixar-app.html">App Android</a></li>
                     <li class="nav-mobile-item"><a href="paginas/login.html" data-auth-entrar>Entrar</a></li>
                     <li class="nav-mobile-item"><a href="paginas/cadastro.html" class="nav-mobile-primary" data-auth-cadastro>Criar conta</a></li>
@@ -30,270 +43,273 @@
             </nav>
 
             <div class="topbar-actions">
-                <button id="btnAlternarTema" class="icon-btn" type="button" aria-label="Alternar tema claro e escuro" title="Alternar tema">
-                    <svg id="iconeSol" style="display: none;" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                    <svg id="iconeLua" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                </button>
-                <a href="paginas/login.html" class="btn btn-quiet" data-auth-entrar>Entrar</a>
-                <a href="paginas/cadastro.html" class="btn btn-primary" data-auth-cadastro>Criar conta</a>
-                <button id="btnMenuMobile" class="icon-btn menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false">
-                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="3" y1="6" x2="21" y2="6"></line>
-                        <line x1="3" y1="12" x2="21" y2="12"></line>
-                        <line x1="3" y1="18" x2="21" y2="18"></line>
-                    </svg>
+                <button id="btnAlternarTema" class="btn btn-fantasma btn-icone" type="button" data-acao="alternar-tema" aria-label="Alternar tema">
+                <i id="iconeLua" class="ph ph-moon" aria-hidden="true"></i>
+                <i id="iconeSol" class="ph ph-sun" aria-hidden="true" hidden></i>
+            </button>
+                <a href="paginas/login.html" class="btn btn-fantasma" data-auth-entrar>Entrar</a>
+                <a href="paginas/cadastro.html" class="btn btn-primario" data-auth-cadastro>Criar conta</a>
+                <button id="btnMenuMobile" class="btn btn-icone btn-fantasma menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false">
+                    <i class="ph ph-list" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
     </header>
 
-    <main>
-        <!-- Hero + Showcase Full-Width da Interface -->
+    <main id="conteudo">
+        <!-- Hero: marca em destaque + telas reais do sistema -->
         <section class="hero">
             <div class="container">
                 <div class="hero-head">
-                    <h1 class="hero-title">Encontre editais de fomento e gerencie submissões em um só lugar</h1>
+                    <p class="hero-marca">
+                        <img class="logo-claro" src="imagens/logo-marca.png" alt="" width="165" height="96">
+                        <img class="logo-escuro" src="imagens/logo-marca-escuro.png" alt="" width="165" height="96">
+                        <span class="hero-marca-nome">Anjo Nexus</span>
+                    </p>
+                    <h1 class="hero-title">Encontre editais de fomento e transforme cada um em proposta submetida</h1>
                     <p class="hero-sub">
-                        Para consultorias e startups que captam via FINEP, FAPESC e FAPESP. Monitore chamadas abertas, organize o pipeline em Kanban e acelere o plano de trabalho com minutas geradas por IA.
+                        Para consultorias e startups que captam recursos na FINEP e nas fundações estaduais. Radar de editais com compatibilidade, pipeline em Kanban e minutas técnicas geradas por IA, tudo organizado por startup.
                     </p>
                     <div class="hero-cta-row">
-                        <a href="paginas/cadastro.html" class="btn btn-primary btn-lg">Criar conta da consultoria</a>
-                        <a href="paginas/login.html" class="btn btn-secondary btn-lg">Entrar na plataforma</a>
+                        <a href="paginas/cadastro.html" class="btn btn-primario btn-lg" data-auth-cadastro>Criar conta da consultoria</a>
+                        <a href="#recursos" class="btn btn-secundario btn-lg">Ver como funciona</a>
                     </div>
-                    <p class="hero-note">Ativação imediata via PIX, ciclos de 30 dias e acesso no navegador ou Android.</p>
+                    <p class="hero-note">Ativação imediata via PIX, ciclos de 30 dias sem fidelidade e acesso no navegador ou no app Android.</p>
                 </div>
 
-                <!-- Preview Realista do Sistema -->
-                <div class="app-frame" aria-label="Prévia interativa do Anjo Nexus">
+                <!-- Telas reais do sistema (capturas com dados fictícios) -->
+                <div class="app-frame">
                     <div class="app-chrome">
                         <div class="chrome-dots" aria-hidden="true">
                             <span></span><span></span><span></span>
                         </div>
                         <div class="app-switcher" role="tablist" aria-label="Telas do sistema">
                             <button type="button" class="app-tab" role="tab" id="tab-radar" aria-selected="true" aria-controls="panel-radar" data-app-tab="radar" tabindex="0">Radar de Editais</button>
-                            <button type="button" class="app-tab" role="tab" id="tab-kanban" aria-selected="false" aria-controls="panel-kanban" data-app-tab="kanban" tabindex="-1">Pipeline Kanban</button>
-                            <button type="button" class="app-tab" role="tab" id="tab-minuta" aria-selected="false" aria-controls="panel-minuta" data-app-tab="minuta" tabindex="-1">Minuta Técnica</button>
+                            <button type="button" class="app-tab" role="tab" id="tab-kanban" aria-selected="false" aria-controls="panel-kanban" data-app-tab="kanban" tabindex="-1">Kanban</button>
+                            <button type="button" class="app-tab" role="tab" id="tab-minuta" aria-selected="false" aria-controls="panel-minuta" data-app-tab="minuta" tabindex="-1">Minutas com IA</button>
+                            <button type="button" class="app-tab" role="tab" id="tab-carteira" aria-selected="false" aria-controls="panel-carteira" data-app-tab="carteira" tabindex="-1">Carteira</button>
                         </div>
-                        <div class="chrome-startup">Carteira: Consultoria Sul</div>
+                        <span class="chrome-endereco" aria-hidden="true">anjonexus.com.br</span>
                     </div>
 
-                    <div class="app-shell">
-                        <aside class="app-sidebar" aria-hidden="true">
-                            <div>
-                                <div class="sidebar-org">
-                                    <span class="sidebar-org-label">Startup ativa</span>
-                                    <span class="sidebar-org-name">BioSense Agro Tech</span>
-                                </div>
-                                <ul class="sidebar-nav">
-                                    <li class="is-active" data-sidebar-item="radar">Radar de Editais</li>
-                                    <li data-sidebar-item="kanban">Pipeline Kanban</li>
-                                    <li data-sidebar-item="minuta">Minutas com IA</li>
-                                    <li>Central de Prazos</li>
-                                    <li>Minhas Startups</li>
-                                </ul>
-                            </div>
-                            <div class="sidebar-plan">Plano ativo • Ciclo mensal</div>
-                        </aside>
-
-                        <div class="app-workspace">
-                            <!-- Painel 1: Radar -->
-                            <div class="app-panel" role="tabpanel" id="panel-radar" aria-labelledby="tab-radar" data-app-panel="radar">
-                                <div class="workspace-head">
-                                    <h2>Editais rastreados para BioSense Agro Tech</h2>
-                                    <span class="workspace-pill">Monitoramento ativo</span>
-                                </div>
-                                <div class="radar-table">
-                                    <div class="radar-row radar-row-head">
-                                        <span>Agência</span>
-                                        <span>Chamada pública</span>
-                                        <span>Encerramento</span>
-                                        <span>Ação</span>
-                                    </div>
-                                    <div class="radar-row">
-                                        <span class="agency-chip">FINEP</span>
-                                        <div class="radar-title">
-                                            Subvenção Econômica — Tecnologias Digitais e IA
-                                            <span class="radar-sub">Desenvolvimento experimental e inovação de produto</span>
-                                        </div>
-                                        <span class="radar-status">18 dias restantes</span>
-                                        <span class="radar-action">Enviar ao Kanban</span>
-                                    </div>
-                                    <div class="radar-row">
-                                        <span class="agency-chip">FAPESC</span>
-                                        <div class="radar-title">
-                                            Apoio à Inovação Tecnológica em Empresas
-                                            <span class="radar-sub">Prototipagem e validação em ambiente operacional</span>
-                                        </div>
-                                        <span class="radar-status">26 dias restantes</span>
-                                        <span class="radar-action">Enviar ao Kanban</span>
-                                    </div>
-                                    <div class="radar-row">
-                                        <span class="agency-chip">FAPESP</span>
-                                        <div class="radar-title">
-                                            PIPE — Pesquisa Inovativa em Pequenas Empresas
-                                            <span class="radar-sub">Viabilidade técnico-científica e comercial</span>
-                                        </div>
-                                        <span class="radar-status">Fluxo contínuo</span>
-                                        <span class="radar-action">Enviar ao Kanban</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Painel 2: Kanban -->
-                            <div class="app-panel" role="tabpanel" id="panel-kanban" aria-labelledby="tab-kanban" data-app-panel="kanban" hidden>
-                                <div class="workspace-head">
-                                    <h2>Pipeline de submissões</h2>
-                                    <span class="workspace-pill">Sincronizado</span>
-                                </div>
-                                <div class="kanban-grid">
-                                    <div class="kanban-col">
-                                        <div class="kanban-col-head"><span>Triagem</span><span>2</span></div>
-                                        <div class="kanban-card">
-                                            <strong>FAPESC Inovação</strong>
-                                            <span>Checando elegibilidade de CNAE</span>
-                                        </div>
-                                        <div class="kanban-card">
-                                            <strong>FINEP Mais Inovação</strong>
-                                            <span>Definição de contrapartida</span>
-                                        </div>
-                                    </div>
-                                    <div class="kanban-col">
-                                        <div class="kanban-col-head"><span>Em redação</span><span>1</span></div>
-                                        <div class="kanban-card">
-                                            <strong>FINEP Subvenção IA</strong>
-                                            <span>Minuta técnica gerada • Em revisão</span>
-                                        </div>
-                                    </div>
-                                    <div class="kanban-col">
-                                        <div class="kanban-col-head"><span>Submetido</span><span>2</span></div>
-                                        <div class="kanban-card">
-                                            <strong>FAPESP PIPE Fase 1</strong>
-                                            <span>Protocolo enviado à banca</span>
-                                        </div>
-                                        <div class="kanban-card">
-                                            <strong>FAPESC P&amp;D</strong>
-                                            <span>Aguardando resultado</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Painel 3: Minuta -->
-                            <div class="app-panel" role="tabpanel" id="panel-minuta" aria-labelledby="tab-minuta" data-app-panel="minuta" hidden>
-                                <div class="workspace-head">
-                                    <h2>Gerador de minuta técnica</h2>
-                                    <span class="workspace-pill">Padrão de banca</span>
-                                </div>
-                                <div class="minuta-split">
-                                    <div class="minuta-paper">
-                                        <h3>Plano de Trabalho — BioSense Agro Tech</h3>
-                                        <p>
-                                            Rascunho estruturado automaticamente cruzando os dados da startup selecionada com as exigências do edital da FINEP, pronto para ajustes finais do consultor.
-                                        </p>
-                                        <div class="minuta-topics">
-                                            <div class="minuta-topic">
-                                                1. Problema e justificativa tecnológica
-                                                <span>Contexto setorial e gargalo resolvido pela solução</span>
-                                            </div>
-                                            <div class="minuta-topic">
-                                                2. Metodologia e entregas por marco
-                                                <span>Etapas técnicas, metas mensuráveis e riscos</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="minuta-topics">
-                                        <div class="minuta-topic">
-                                            Base utilizada
-                                            <span>Perfil da startup + texto integral do edital</span>
-                                        </div>
-                                        <div class="minuta-topic">
-                                            Orçamento e cronograma
-                                            <span>Rubricas organizadas conforme regras da chamada</span>
-                                        </div>
-                                        <div class="minuta-topic">
-                                            Revisão humana
-                                            <span>Edite, exporte e anexe direto na submissão</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="app-tela" role="tabpanel" id="panel-radar" aria-labelledby="tab-radar" data-app-panel="radar">
+                        <img class="tela-claro" src="imagens/landing/radar-claro.webp" alt="Radar de Editais com editais da FINEP abertos, percentual de compatibilidade com a startup e botão para enviar ao Kanban" width="1440" height="900" fetchpriority="high">
+                        <img class="tela-escuro" src="imagens/landing/radar-escuro.webp" alt="" width="1440" height="900" loading="lazy">
+                    </div>
+                    <div class="app-tela" role="tabpanel" id="panel-kanban" aria-labelledby="tab-kanban" data-app-panel="kanban" hidden>
+                        <img class="tela-claro" src="imagens/landing/kanban-claro.webp" alt="Pipeline Kanban com editais distribuídos nas etapas Backlog, A fazer e Em elaboração, com valor estimado de cada proposta" width="1440" height="900" loading="lazy">
+                        <img class="tela-escuro" src="imagens/landing/kanban-escuro.webp" alt="" width="1440" height="900" loading="lazy">
+                    </div>
+                    <div class="app-tela" role="tabpanel" id="panel-minuta" aria-labelledby="tab-minuta" data-app-panel="minuta" hidden>
+                        <img class="tela-claro" src="imagens/landing/minutas-claro.webp" alt="Minuta técnica gerada por IA para um edital da FAPEG, na etapa de revisão, com histórico de versões" width="1440" height="900" loading="lazy">
+                        <img class="tela-escuro" src="imagens/landing/minutas-escuro.webp" alt="" width="1440" height="900" loading="lazy">
+                    </div>
+                    <div class="app-tela" role="tabpanel" id="panel-carteira" aria-labelledby="tab-carteira" data-app-panel="carteira" hidden>
+                        <img class="tela-claro" src="imagens/landing/startups-claro.webp" alt="Carteira com três startups assessoradas, a startup em uso destacada e acesso ao portal do cliente" width="1440" height="900" loading="lazy">
+                        <img class="tela-escuro" src="imagens/landing/startups-escuro.webp" alt="" width="1440" height="900" loading="lazy">
                     </div>
                 </div>
+                <p class="hero-legenda">Telas reais da plataforma, com uma consultoria e startups fictícias.</p>
             </div>
         </section>
 
-        <!-- Bento Grid (Sem repetição de cards iguais) -->
-        <section id="recursos" class="bento-section">
+        <!-- Faixa de números -->
+        <section class="numeros" aria-label="O Anjo Nexus em números">
+            <div class="container numeros-grid">
+                <div class="numero-item"><strong>9</strong><span>agências monitoradas, da FINEP às fundações estaduais</span></div>
+                <div class="numero-item"><strong>6</strong><span>etapas no Kanban, do backlog à submissão</span></div>
+                <div class="numero-item"><strong>11</strong><span>seções por minuta, no padrão exigido pelas bancas</span></div>
+                <div class="numero-item"><strong>2</strong><span>formatos de exportação: Word e PDF</span></div>
+            </div>
+        </section>
+
+        <!-- Como funciona: do edital à submissão -->
+        <section id="recursos" class="passos-section" aria-labelledby="tituloPassos">
             <div class="container">
-                <div class="bento-head">
-                    <h2>Pensado para quem toca várias startups ao mesmo tempo</h2>
-                    <p>Em vez de planilhas soltas e busca manual em diários oficiais, toda a operação fica conectada por empresa.</p>
+                <div class="secao-cabecalho">
+                    <span class="secao-etiqueta">Como funciona</span>
+                    <h2 id="tituloPassos">Do edital certo à proposta submetida, sem planilhas soltas</h2>
+                    <p>Cada etapa do trabalho de captação acontece no mesmo lugar e fica guardada por startup.</p>
+                </div>
+
+                <ol class="passos-lista">
+                    <li class="passo">
+                        <div class="passo-texto">
+                            <span class="passo-numero">1</span>
+                            <span class="passo-etiqueta">Encontre</span>
+                            <h3>Os editais certos chegam até você</h3>
+                            <p>O Radar reúne as chamadas abertas das principais agências de fomento e mostra quanto cada uma combina com a startup selecionada.</p>
+                            <ul class="passo-beneficios">
+                                <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>Busca por tema e filtros por agência, perfil, orçamento e região</li>
+                                <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>Percentual de compatibilidade calculado para cada startup</li>
+                                <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>Favoritos e alertas de editais com alta aderência</li>
+                            </ul>
+                        </div>
+                        <figure class="passo-tela">
+                            <img class="tela-claro" src="imagens/landing/radar-claro.webp" alt="Radar de Editais com filtros e editais ordenados por compatibilidade" width="1440" height="900" loading="lazy">
+                            <img class="tela-escuro" src="imagens/landing/radar-escuro.webp" alt="" width="1440" height="900" loading="lazy">
+                        </figure>
+                    </li>
+
+                    <li class="passo">
+                        <div class="passo-texto">
+                            <span class="passo-numero">2</span>
+                            <span class="passo-etiqueta">Avalie</span>
+                            <h3>Entenda o edital antes de investir tempo nele</h3>
+                            <p>Objetivo, prazos, orçamento e documentos exigidos ficam resumidos em uma página, com o link para o portal oficial.</p>
+                            <ul class="passo-beneficios">
+                                <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>Resumo estruturado do objetivo e do público-alvo</li>
+                                <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>Lista de documentos e anexos pedidos pela agência</li>
+                                <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>Envio para o Kanban em um clique</li>
+                            </ul>
+                        </div>
+                        <figure class="passo-tela">
+                            <img class="tela-claro" src="imagens/landing/detalhe-claro.webp" alt="Página de detalhe de um edital com objetivo, compatibilidade e botões de favoritar e enviar ao Kanban" width="1440" height="900" loading="lazy">
+                            <img class="tela-escuro" src="imagens/landing/detalhe-escuro.webp" alt="" width="1440" height="900" loading="lazy">
+                        </figure>
+                    </li>
+
+                    <li class="passo">
+                        <div class="passo-texto">
+                            <span class="passo-numero">3</span>
+                            <span class="passo-etiqueta">Organize</span>
+                            <h3>Um pipeline visual para cada submissão</h3>
+                            <p>Arraste os editais pelas etapas e acompanhe tudo o que falta antes do prazo final.</p>
+                            <ul class="passo-beneficios">
+                                <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>Seis etapas, do backlog ao submetido</li>
+                                <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>Alertas de prazo crítico no sistema e por e-mail</li>
+                                <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>Anexos, valor estimado e pendências em cada card</li>
+                            </ul>
+                        </div>
+                        <figure class="passo-tela">
+                            <img class="tela-claro" src="imagens/landing/kanban-claro.webp" alt="Pipeline Kanban com cards de editais em várias etapas" width="1440" height="900" loading="lazy">
+                            <img class="tela-escuro" src="imagens/landing/kanban-escuro.webp" alt="" width="1440" height="900" loading="lazy">
+                        </figure>
+                    </li>
+
+                    <li class="passo">
+                        <div class="passo-texto">
+                            <span class="passo-numero">4</span>
+                            <span class="passo-etiqueta">Escreva</span>
+                            <h3>A minuta técnica pronta em minutos</h3>
+                            <p>Descreva a ideia do projeto e a IA monta a proposta com os dados da startup e do edital. Você revisa, salva versões e exporta.</p>
+                            <ul class="passo-beneficios">
+                                <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>11 seções no padrão FINEP e das FAPs: objetivos, TRL, metas, orçamento e riscos</li>
+                                <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>Histórico de versões com autor e data</li>
+                                <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>Exportação em Word e PDF; o crédito só é usado quando a IA gera</li>
+                            </ul>
+                        </div>
+                        <figure class="passo-tela">
+                            <img class="tela-claro" src="imagens/landing/minutas-claro.webp" alt="Editor de minuta técnica na etapa de revisão" width="1440" height="900" loading="lazy">
+                            <img class="tela-escuro" src="imagens/landing/minutas-escuro.webp" alt="" width="1440" height="900" loading="lazy">
+                        </figure>
+                    </li>
+
+                    <li class="passo">
+                        <div class="passo-texto">
+                            <span class="passo-numero">5</span>
+                            <span class="passo-etiqueta">Gerencie</span>
+                            <h3>Toda a carteira de startups sob controle</h3>
+                            <p>Cada startup tem seu perfil, seu pipeline e suas minutas. Troque de empresa em um clique, sem misturar documentos.</p>
+                            <ul class="passo-beneficios">
+                                <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>Cadastro com dados da Receita Federal pelo CNPJ</li>
+                                <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>Equipe com permissões por pessoa</li>
+                                <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i>Portal para a startup acompanhar o andamento</li>
+                            </ul>
+                        </div>
+                        <figure class="passo-tela">
+                            <img class="tela-claro" src="imagens/landing/startups-claro.webp" alt="Carteira de startups da consultoria" width="1440" height="900" loading="lazy">
+                            <img class="tela-escuro" src="imagens/landing/startups-escuro.webp" alt="" width="1440" height="900" loading="lazy">
+                        </figure>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- Diferenciais -->
+        <section class="bento-section" aria-labelledby="tituloDiferenciais">
+            <div class="container">
+                <div class="secao-cabecalho">
+                    <span class="secao-etiqueta">Por que o Anjo Nexus</span>
+                    <h2 id="tituloDiferenciais">Feito para quem toca várias startups ao mesmo tempo</h2>
                 </div>
 
                 <div class="bento-grid">
-                    <article class="bento-card bento-span-7">
-                        <h3>Troca rápida entre startups da carteira</h3>
-                        <p>
-                            Cada cliente tem seu próprio perfil tecnológico, pipeline Kanban e histórico de minutas. Alterne entre empresas em um clique sem misturar documentos.
-                        </p>
-                        <div class="mini-startups" aria-hidden="true">
-                            <span class="startup-pill active">BioSense Agro Tech</span>
-                            <span class="startup-pill">NorteLog IA</span>
-                            <span class="startup-pill">MedFlow Diagnósticos</span>
-                            <span class="startup-pill">+ Nova startup</span>
-                        </div>
+                    <article class="bento-card">
+                        <span class="bento-icone"><i class="ph ph-alarm" aria-hidden="true"></i></span>
+                        <h3>Nenhum prazo perdido</h3>
+                        <p>A central de prazos avisa quando um edital do Kanban está perto de fechar, no sistema e por e-mail.</p>
                     </article>
-
-                    <article class="bento-card bento-span-5">
-                        <h3>Central de prazos e alertas</h3>
-                        <p>
-                            Acompanhe datas de fechamento e pendências antes que o prazo do edital expire.
-                        </p>
-                        <div class="mini-alerts" aria-hidden="true">
-                            <div class="alert-line">
-                                FINEP Subvenção IA
-                                <span>Fecha em 18 dias</span>
-                            </div>
-                            <div class="alert-line">
-                                FAPESC Inovação
-                                <span>Fecha em 26 dias</span>
-                            </div>
-                        </div>
+                    <article class="bento-card">
+                        <span class="bento-icone"><i class="ph ph-users-three" aria-hidden="true"></i></span>
+                        <h3>Equipe com permissões</h3>
+                        <p>Convide usuários e defina o que cada um pode ver e editar: startups, Kanban, minutas e equipe.</p>
                     </article>
-
-                    <article class="bento-card bento-span-4">
-                        <h3>Radar contínuo</h3>
-                        <p>Oportunidades filtradas por agência e aderência ao estágio da startup.</p>
+                    <article class="bento-card">
+                        <span class="bento-icone"><i class="ph ph-eye" aria-hidden="true"></i></span>
+                        <h3>Portal do cliente</h3>
+                        <p>A startup acompanha as próprias submissões com um acesso só dela, sem ver o resto da carteira.</p>
                     </article>
-
-                    <article class="bento-card bento-span-4">
-                        <h3>Minutas no padrão formal</h3>
-                        <p>Estrutura técnica alinhada ao que as bancas avaliadoras da FINEP e FAPs exigem.</p>
-                    </article>
-
-                    <article class="bento-card bento-span-4">
-                        <h3>Web e App Android</h3>
-                        <p>Mesma conta sincronizada no navegador e no aplicativo Android para acompanhar em campo.</p>
+                    <article class="bento-card">
+                        <span class="bento-icone"><i class="ph ph-device-mobile" aria-hidden="true"></i></span>
+                        <h3>Web e app Android</h3>
+                        <p>A mesma conta no navegador e no celular, para acompanhar prazos e o pipeline de qualquer lugar.</p>
                     </article>
                 </div>
             </div>
         </section>
 
-        <!-- Faixa Final Escura -->
-        <section id="planos" class="cta-band">
+        <!-- Planos (valores do PlanoSeeder; atualizados por GET /api/planos quando a API responde) -->
+        <section id="planos" class="planos-section" aria-labelledby="tituloPlanos">
+            <div class="container">
+                <div class="bento-head">
+                    <h2 id="tituloPlanos">Planos para cada tamanho de carteira</h2>
+                    <p>Todos com Radar de Editais, Kanban, minutas por IA e app Android. Ciclo mensal de 30 dias, sem fidelidade.</p>
+                </div>
+
+                <div class="planos-grid">
+                    <article class="plano-landing" data-plano-id="1">
+                        <h3 data-plano-nome>Standard</h3>
+                        <p class="plano-landing-preco"><strong data-plano-preco>R$ 49,90</strong><span>/mês</span></p>
+                        <ul class="plano-landing-lista">
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-startups>Até 2 startups</span></li>
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-membros>1 usuário (o titular)</span></li>
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-minutas>Até 5 minutas por IA por mês</span></li>
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-armazenamento>1 GB de arquivos no Kanban</span></li>
+                        </ul>
+                        <a href="paginas/cadastro.html" class="btn btn-secundario plano-landing-acao" data-plano-acao>Começar com Standard</a>
+                    </article>
+
+                    <article class="plano-landing plano-destacado" data-plano-id="2">
+                        <span class="plano-etiqueta"><i class="ph-fill ph-star" aria-hidden="true"></i>Mais escolhido</span>
+                        <h3 data-plano-nome>Pro</h3>
+                        <p class="plano-landing-preco"><strong data-plano-preco>R$ 99,90</strong><span>/mês</span></p>
+                        <ul class="plano-landing-lista">
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-startups>Até 10 startups</span></li>
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-membros>Até 5 usuários</span></li>
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-minutas>Até 25 minutas por IA por mês</span></li>
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-armazenamento>5 GB de arquivos no Kanban</span></li>
+                        </ul>
+                        <a href="paginas/cadastro.html" class="btn btn-primario plano-landing-acao" data-plano-acao>Começar com Pro</a>
+                    </article>
+
+                    <article class="plano-landing" data-plano-id="3">
+                        <h3 data-plano-nome>Enterprise</h3>
+                        <p class="plano-landing-preco"><strong data-plano-preco>R$ 299,90</strong><span>/mês</span></p>
+                        <ul class="plano-landing-lista">
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-startups>Até 50 startups</span></li>
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-membros>Até 15 usuários</span></li>
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-minutas>Até 70 minutas por IA por mês</span></li>
+                            <li><i class="ph ph-check-circle" aria-hidden="true"></i><span data-plano-armazenamento>25 GB de arquivos no Kanban</span></li>
+                        </ul>
+                        <a href="paginas/cadastro.html" class="btn btn-secundario plano-landing-acao" data-plano-acao>Começar com Enterprise</a>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Faixa Final -->
+        <section id="comecar" class="cta-band">
             <div class="container cta-grid">
                 <div>
                     <h2>Comece com ativação imediata via PIX</h2>
@@ -301,8 +317,8 @@
                         Escolha o plano compatível com o volume da sua consultoria ou empresa inovadora. Ciclos mensais de 30 dias, sem fidelidade e com conciliação automática pelo AbacatePay.
                     </p>
                     <div class="cta-buttons">
-                        <a href="paginas/cadastro.html" class="btn btn-primary btn-lg">Criar conta e escolher plano</a>
-                        <a href="paginas/baixar-app.html" class="btn btn-dark-ghost btn-lg">Baixar App Android</a>
+                        <a href="paginas/cadastro.html" class="btn btn-primario btn-lg">Criar conta e escolher plano</a>
+                        <a href="paginas/baixar-app.html" class="btn btn-fantasma btn-lg">Baixar App Android</a>
                     </div>
                 </div>
 
@@ -322,8 +338,9 @@
 
     <footer class="site-footer">
         <div class="container footer-inner">
-            <a href="#" class="brand">
-                <img src="imagens/icone-192.png" alt="Anjo Nexus" class="brand-logo-img" style="height: 32px; width: 32px; border-radius: 8px; object-fit: contain;">
+            <a href="#" class="logo">
+                <img class="logo-claro" src="imagens/logo-marca.png" alt="" width="83" height="48">
+            <img class="logo-escuro" src="imagens/logo-marca-escuro.png" alt="" width="83" height="48">
                 <span>Anjo Nexus</span>
             </a>
 
@@ -340,7 +357,7 @@
         </div>
     </footer>
 
-    <script src="scripts/paginas/pagina-inicial.js"></script>
+    <script type="module" src="scripts/paginas/pagina-inicial.js?v=20261218"></script>
 </body>
 
 </html>

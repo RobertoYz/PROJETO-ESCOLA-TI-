@@ -28,7 +28,7 @@ export function inicializarSidebarGlobal(paginaAtiva = 'radar') {
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
                 </button>
                 <div class="logo" style="display: flex; align-items: center; gap: 10px;">
-                    <img src="../imagens/icone-192.png" alt="Logo AnjoNexus" style="height: 32px; width: 32px; border-radius: 8px; object-fit: contain;">
+                    <img src="../imagens/logo-marca-escuro.png?v=2026" alt="Logo AnjoNexus" style="height: 32px; width: auto; max-width: 55px; object-fit: contain;">
                     <span style="font-size: 1.35rem; font-weight: 700; color: #fff; letter-spacing: -0.5px;">Anjo<span style="font-weight: 400; color: #38bdf8;">Nexus</span></span>
                 </div>
                 <div style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #0f172a; font-size: 0.68rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; text-align: center; letter-spacing: 0.6px; box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25);">
@@ -69,7 +69,7 @@ export function inicializarSidebarGlobal(paginaAtiva = 'radar') {
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
             </button>
             <div class="logo" style="display: flex; align-items: center; gap: 10px;">
-                <img src="../imagens/icone-192.png" alt="Logo AnjoNexus" style="height: 32px; width: 32px; border-radius: 8px; object-fit: contain;">
+                <img src="../imagens/logo-marca-escuro.png?v=2026" alt="Logo AnjoNexus" style="height: 32px; width: auto; max-width: 55px; object-fit: contain;">
                 <span style="font-size: 1.35rem; font-weight: 700; color: #fff; letter-spacing: -0.5px;">Anjo<span style="font-weight: 400; color: #3b82f6;">Nexus</span></span>
             </div>
         </div>

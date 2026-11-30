@@ -87,3 +87,21 @@ jobs:
             **/app-debug.apk
             **/build.log
           retention-days: 30
+
+      - name: 7. Atualizar APK diretamente na branch
+        if: success()
+        run: |
+          APK_FILE=$(find . -name "app-debug.apk" | head -n 1)
+          if [ -f "$APK_FILE" ]; then
+            echo "Copiando APK compilado para front/downloads..."
+            mkdir -p "MVPs/Versão Atual/front/downloads"
+            cp "$APK_FILE" "MVPs/Versão Atual/front/downloads/anjonexus.apk"
+            mkdir -p "MVPs/Versão Atual/mobile/www/downloads"
+            cp "$APK_FILE" "MVPs/Versão Atual/mobile/www/downloads/anjonexus.apk"
+            
+            git config --global user.name "github-actions[bot]"
+            git config --global user.email "github-actions[bot]@users.noreply.github.com"
+            git add -f "MVPs/Versão Atual/front/downloads/anjonexus.apk" "MVPs/Versão Atual/mobile/www/downloads/anjonexus.apk"
+            git commit -m "build(mobile): atualizar anjonexus.apk compilado na esteira [skip ci]" || echo "Nenhuma mudanca"
+            git push origin HEAD:${{ github.ref }}
+          fi

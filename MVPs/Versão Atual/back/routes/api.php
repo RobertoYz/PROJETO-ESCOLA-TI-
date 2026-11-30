@@ -143,8 +143,6 @@ Route::middleware('auth:sanctum')->prefix('kanban')->group(function () {
     Route::delete('/cards/{id}', [KanbanController::class, 'destroyCard']);
 });
 
-
-
 // Rotas de Consulta de Dados de CNPJ (EDTAN-134 / UC-10)
 Route::prefix('cnpj')->group(function () {
     Route::get('/{cnpj}', [CnpjController::class, 'consultar'])->middleware('throttle:20,1,cnpj');
@@ -168,31 +166,3 @@ Route::middleware(['auth:sanctum', 'admin.global'])->prefix('admin')->group(func
     Route::post('/radares/{fonte}/sincronizar', [AdminController::class, 'sincronizarRadar']);
 });
 
-// Rota utilitária de Deploy para hospedagem compartilhada sem SSH/Terminal (HostGator/cPanel)
-Route::get('/deploy/executar-migracoes', function (\Illuminate\Http\Request $request) {
-    $chave = $request->query('token');
-    if ($chave !== 'AnjoNexusDeploy2026') {
-        return response()->json(['erro' => 'Acesso negado'], 403);
-    }
-
-    \Illuminate\Support\Facades\Artisan::call('optimize:clear');
-    $out1 = \Illuminate\Support\Facades\Artisan::output();
-
-    \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-    $out2 = \Illuminate\Support\Facades\Artisan::output();
-
-    \Illuminate\Support\Facades\Artisan::call('db:seed', ['--class' => 'PlanoSeeder', '--force' => true]);
-    $out3 = \Illuminate\Support\Facades\Artisan::output();
-
-    // Termos de Uso e Política de Privacidade: sem eles o cadastro falha com "Documentos vigentes indisponíveis".
-    // O seeder só publica a versão inicial quando ainda não existe nenhuma, então pode rodar a cada deploy.
-    \Illuminate\Support\Facades\Artisan::call('db:seed', ['--class' => 'DocumentoLegalSeeder', '--force' => true]);
-    $out3 .= \Illuminate\Support\Facades\Artisan::output();
-    \Illuminate\Support\Facades\Artisan::call('db:seed', ['--class' => 'AdminGlobalSeeder', '--force' => true]);
-    $out3 .= \Illuminate\Support\Facades\Artisan::output();
-
-    \Illuminate\Support\Facades\Artisan::call('optimize');
-    $out4 = \Illuminate\Support\Facades\Artisan::output();
-
-    return response("<pre style='background:#0f172a;color:#38bdf8;padding:20px;border-radius:8px;font-family:monospace;font-size:14px;'><strong>🚀 DEPLOY EXECUTADO COM SUCESSO:</strong>\n\n[1] LIMPEZA DE CACHE:\n{$out1}\n[2] MIGRATIONS:\n{$out2}\n[3] SEEDERS:\n{$out3}\n[4] OTIMIZACAO (CACHE CONFIG/ROTAS):\n{$out4}</pre>");
-});

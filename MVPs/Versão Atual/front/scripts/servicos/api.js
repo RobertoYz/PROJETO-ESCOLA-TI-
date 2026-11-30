@@ -1,5 +1,5 @@
-import './guardaPortal.js?v=20261217';
-import { limparStartupAtiva } from './servicoAutenticacao.js?v=20261217';
+import './guardaPortal.js?v=20261218';
+import { limparStartupAtiva } from './servicoAutenticacao.js?v=20261218';
 
 export const CHAVE_AVISO_STARTUP_INDISPONIVEL = 'aviso_startup_indisponivel';
 const MENSAGEM_STARTUP_INDISPONIVEL = 'A startup selecionada não está mais disponível. Escolha outra.';
@@ -89,6 +89,8 @@ export const URL_BASE_API = (customApiSalva && !customApiSalva.includes('intalen
     ? customApiSalva
     : URL_PADRAO;
 
+let urlBaseEfetiva = URL_BASE_API;
+
 if (typeof window !== 'undefined') {
     const marcarCapacitor = () => {
         const ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
@@ -148,10 +150,44 @@ export async function requisicaoApi(endpoint, opcoes = {}) {
         cabecalhos['X-Frontend-Url'] = window.location.href;
     }
 
-    const resposta = await fetch(`${URL_BASE_API}${endpoint}`, {
-        ...opcoes,
-        headers: cabecalhos
-    });
+    let resposta;
+    try {
+        resposta = await fetch(`${urlBaseEfetiva}${endpoint}`, {
+            ...opcoes,
+            headers: cabecalhos
+        });
+    } catch (networkError) {
+        // Fallback inteligente: se o ambiente local (127.0.0.1:8000) estiver offline,
+        // consome a API oficial na nuvem automaticamente para permitir testes no Live Server
+        if (urlBaseEfetiva.includes('127.0.0.1:8000') || urlBaseEfetiva.includes('localhost:8000')) {
+            try {
+                resposta = await fetch(`https://anjonexus.com.br/api${endpoint}`, {
+                    ...opcoes,
+                    headers: cabecalhos
+                });
+                urlBaseEfetiva = 'https://anjonexus.com.br/api';
+            } catch (fallbackError) {
+                throw networkError;
+            }
+        } else {
+            throw networkError;
+        }
+    }
+
+    // Se o backend local (127.0.0.1:8000) retornar erro 500 (banco local offline/desconfigurado),
+    // tenta fallback automático para a API oficial na nuvem apenas se a resposta for válida
+    if (resposta && resposta.status >= 500 && (urlBaseEfetiva.includes('127.0.0.1:8000') || urlBaseEfetiva.includes('localhost:8000'))) {
+        try {
+            const respostaCloud = await fetch(`https://anjonexus.com.br/api${endpoint}`, {
+                ...opcoes,
+                headers: cabecalhos
+            });
+            if (respostaCloud.ok) {
+                resposta = respostaCloud;
+                urlBaseEfetiva = 'https://anjonexus.com.br/api';
+            }
+        } catch (_) {}
+    }
 
     if (resposta.ok && opcoes.respostaArquivo) return resposta;
     if (resposta.ok && opcoes.respostaBlob) return resposta.blob();
