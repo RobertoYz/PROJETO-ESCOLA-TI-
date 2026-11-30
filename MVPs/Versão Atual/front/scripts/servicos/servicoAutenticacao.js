@@ -1,4 +1,4 @@
-import { requisicaoApi } from './api.js?v=20261214';
+import { requisicaoApi } from './api.js?v=20261215';
 
 const CHAVE_TOKEN = 'token_autenticacao';
 const CHAVE_TOKEN_PENDENCIA = 'token_pendencia';
@@ -333,10 +333,6 @@ export function usuarioEstaAutenticado() {
 
 export function salvarStartupAtiva(id, nome) {
     try {
-        const idAnterior = localStorage.getItem(CHAVE_STARTUP_ID);
-        if (idAnterior !== String(id)) {
-            localStorage.removeItem(`alertas_verificados_em_${id}`);
-        }
         localStorage.setItem(CHAVE_STARTUP_ID, String(id));
         localStorage.setItem(CHAVE_STARTUP_NOME, nome);
     } catch (_) { }

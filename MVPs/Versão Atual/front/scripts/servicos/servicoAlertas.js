@@ -1,4 +1,4 @@
-import { requisicaoApi } from './api.js?v=20261214';
+import { requisicaoApi } from './api.js?v=20261215';
 
 /**
  * RF-26 (EDTAN-172): Módulo de Alertas de Match Inteligente de Editais Compatíveis

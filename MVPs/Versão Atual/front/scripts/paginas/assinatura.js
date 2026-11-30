@@ -2,11 +2,11 @@ import {
     usuarioEstaAutenticado,
     obterUsuarioLogado,
     usuarioEhTitular
-} from '../servicos/servicoAutenticacao.js?v=20261214';
-import { requisicaoApi } from '../servicos/api.js?v=20261214';
-import { inicializarTema } from '../componentes/tema.js?v=20261214';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261214';
-import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261214';
+} from '../servicos/servicoAutenticacao.js?v=20261215';
+import { requisicaoApi } from '../servicos/api.js?v=20261215';
+import { inicializarTema } from '../componentes/tema.js?v=20261215';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261215';
+import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261215';
 
 inicializarTema();
 

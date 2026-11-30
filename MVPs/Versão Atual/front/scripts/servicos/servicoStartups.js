@@ -1,4 +1,4 @@
-import { requisicaoApi } from './api.js?v=20261214';
+import { requisicaoApi } from './api.js?v=20261215';
 
 export async function listarStartupsDaConsultoria(termoBusca = '') {
     const sufixo = termoBusca ? `?busca=${encodeURIComponent(termoBusca)}` : '';

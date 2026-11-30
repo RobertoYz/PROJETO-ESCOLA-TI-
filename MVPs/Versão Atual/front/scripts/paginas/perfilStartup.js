@@ -1,4 +1,4 @@
-import { obterStartupAtiva } from '../servicos/servicoAutenticacao.js?v=20261214';
+import { obterStartupAtiva } from '../servicos/servicoAutenticacao.js?v=20261215';
 
 const id = new URLSearchParams(location.search).get('id') || obterStartupAtiva()?.id;
 const destino = new URL('minhas-startups.html', location.href);

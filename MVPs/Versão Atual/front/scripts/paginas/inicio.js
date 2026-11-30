@@ -4,14 +4,14 @@ import {
     obterUsuarioLogado,
     usuarioEhTitular,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js?v=20261214';
-import { inicializarTema } from '../componentes/tema.js?v=20261214';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261214';
+} from '../servicos/servicoAutenticacao.js?v=20261215';
+import { inicializarTema } from '../componentes/tema.js?v=20261215';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261215';
 import {
     inicializarSeletorGlobal,
     abrirModalEditarPerfil,
     abrirModalMinhaAssinatura
-} from '../componentes/seletorGlobalStartup.js?v=20261214';
+} from '../componentes/seletorGlobalStartup.js?v=20261215';
 
 inicializarTema();
 

@@ -61,7 +61,7 @@
    - Consulte [LOG-REDESIGN-FRONT.md](LOG-REDESIGN-FRONT.md) para o redesign e as telas `inicio.html`, `minutas.html`, `perfil.html`, `assinatura.html` e `detalhe-edital.html`. Use tokens para cores, ícones Phosphor, alvos de pelo menos 44 px e `.campo-erro` com `aria-invalid`. Renderize dados de API com `createElement` e `textContent`. Não use `!important`, cores hexadecimais fora de `tokens.css` ou emojis na interface.
    - **Camadas de CSS:** `tokens.css` → `base.css` → `componentes.css` (botões, campos, cartões, selos, chips, alertas, modal `<dialog>`, tabela, etapas, estados vazio/carregando/erro e `.topo-simples`) → `layout.css` (app-shell, menu lateral recolhido e cabeçalho) → `paginas-internas.css` + um CSS por área (`autenticacao.css`, `radar.css`, `minutas.css`, `startups.css`, `equipe.css`, `kanban.css`, `cadastrar-startup.css`, `portal-startup.css`, `admin-dashboard.css`, `pagina-inicial.css`). A vitrine viva dos componentes é `paginas/amostra-design.html` (`amostra-design.css` + `amostraDesign.js`).
    - **Regras obrigatórias:** zero `!important` e zero cor hexadecimal fora de `tokens.css`; sem emojis na interface; nada vindo da API entra por `innerHTML` com interpolação (montar com DOM/`textContent`); erros de formulário exibidos por campo (`.campo-erro` + `aria-invalid`); alvos de toque com no mínimo 44px. Na interface, o termo é **"Usuário"** (não "Consultor").
-   - **Versão de cache (`?v=AAAAMMDD`):** Todo `<link>`/`<script>` local e todo `import` entre módulos carrega `?v=`. Sempre que algo mudar no front, trocar o número em **todos** os arquivos de uma vez (inclusive o `VERSAO_ASSETS` de `seletorGlobalStartup.js`). (e o de `sidebarGlobal.js`). **Versão atual: `20261214`.**
+   - **Versão de cache (`?v=AAAAMMDD`):** Todo `<link>`/`<script>` local e todo `import` entre módulos carrega `?v=`. Sempre que algo mudar no front, trocar o número em **todos** os arquivos de uma vez (inclusive o `VERSAO_ASSETS` de `seletorGlobalStartup.js`). (e o de `sidebarGlobal.js`). **Versão atual: `20261215`.**
    - **Larguras de tela:** as páginas foram conferidas em 768, 1024, 1280, 1920 e 2560px, nos dois temas (sem rolagem lateral, sem elemento saindo da tela e sem texto com contraste abaixo de 3). A partir de 1800px, `--largura-conteudo` passa de 1200px para 1440px (`@media` em `tokens.css`); `.pagina-estreita` (formulários) não muda. O Kanban tem rolagem lateral de propósito nas colunas.
    - **Kanban em telas estreitas (até 900px):** os botões "Voltar etapa" / "Avançar" de cada card aparecem com estilos do `kanban.css` (`.kanban-card .card-mobile-actions`). As regras antigas do `mobile-adaptive.css` que pintavam o título do card de branco e os botões com cores do tema escuro foram removidas (deixavam o texto invisível no tema claro).
    - **Kanban no computador (a partir de 901px):** o quadro ocupa a altura que sobra da tela (`.main-content` com `100dvh` e `overflow: hidden`, só nesta página), então a barra de rolagem horizontal fica sempre no rodapé; cada coluna rola na vertical por dentro (`.column-body`).
@@ -106,14 +106,22 @@
      - Testes automatizados dedicados em `tests/Feature/ConfigOptimizacaoTest.php` cobrindo rotação de chaves e seeder de admin.
    - **Configuração de Produção (`back/.env.production.example`):**
      - `LOG_LEVEL=warning` e `CACHE_STORE=file` (aliviando conexões MySQL na hospedagem compartilhada sem Redis).
-   - **Redução de Requisições no Front-end (`seletorGlobalStartup.js` e `servicoAutenticacao.js`):**
-     - O cabeçalho global realiza apenas leitura leve de alertas no carregamento (`GET /alertas/match` e `GET /alertas/prazos-criticos`). O recálculo pesado (`POST /alertas/verificar` e `POST /alertas/prazos-criticos/verificar`) roda no máximo uma vez a cada 6 horas por startup (chave `localStorage` `alertas_verificados_em_<id>`) ou na troca de startup ativa.
-     - Fallback redundante que baixava todos os editais (`listarEditais()`) foi totalmente removido.
-     - Dados do usuário (`/auth/perfil`) e assinatura do titular (`/assinatura/atual`) possuem cache de 10 minutos em `sessionStorage` (`perfil_atualizado_em` e `assinatura_atualizada_em`), evitando requisições repetidas na navegação interna. Telas específicas (`perfil.html` e `assinatura.html`) continuam consultando a API de forma atualizada.
-     - `limparUsuarioLogado()` e `salvarToken()` em `servicoAutenticacao.js` limpam as chaves `assinatura_atual_cache` e `assinatura_atualizada_em` do `sessionStorage`, prevenindo herança indevida de dados na troca de conta ou novo login.
+   - **Redução de Requisições no Front-end e Desduplicação de Alertas (seletorGlobalStartup.js e servicoAutenticacao.js):**
+     - O cabeçalho global realiza apenas leitura leve de alertas no carregamento (GET /alertas/match e GET /alertas/prazos-criticos). O recálculo pesado (POST /alertas/verificar e POST /alertas/prazos-criticos/verificar) roda no máximo uma vez a cada 6 horas por startup (chave localStorage lertas_verificados_em_<id>) ou na troca para uma startup que ainda não foi verificada no intervalo.
+     - Desduplicação e proteção concorrente: implementado reaproveitamento de promessa em andamento na mesma página (promessasVerificacaoEmAndamento = new Map()) e trava transitória de curta duração no localStorage (lertas_verificando_<id> com TTL de 30 segundos) para impedir disparos duplicados durante a janela de processamento do backend (1-2s) ou transições imediatas entre páginas.
+     - Gravação condicional do intervalo de 6h: o timestamp lertas_verificados_em_<id> só é registrado caso ambas as requisições tenham sucesso. Em caso de falha de rede ou resposta de erro da API, o timestamp não é gravado, permitindo nova tentativa imediata sem bloquear por 6 horas.
+     - Remoção da exclusão destrutiva do timestamp na alternância de startups em salvarStartupAtiva e no seletor dropdown, respeitando o ciclo de 6 horas da startup selecionada.
+     - Fallback redundante que baixava todos os editais (listarEditais()) foi totalmente removido.
+     - Dados do usuário (/auth/perfil) e assinatura do titular (/assinatura/atual) possuem cache de 10 minutos em sessionStorage (perfil_atualizado_em e ssinatura_atualizada_em), evitando requisições repetidas na navegação interna. Telas específicas (perfil.html e ssinatura.html) continuam consultando a API de forma atualizada.
+     - limparUsuarioLogado() e salvarToken() em servicoAutenticacao.js limpam as chaves ssinatura_atual_cache e ssinatura_atualizada_em do sessionStorage, prevenindo herança indevida de dados na troca de conta ou novo login.
      - Remoção de BOM UTF-8 invisível de todos os arquivos do front.
-     - Remoção definitiva de `front/scripts/componentes/centralPrazos.js` (código não referenciado que chamava rota inexistente).
-     - Versão de cache atualizada para `20261214`.
+     - Remoção definitiva de ront/scripts/componentes/centralPrazos.js (código não referenciado que chamava rota inexistente).
+     - Versão de cache atualizada para 20261215.
+   - **Múltiplos Workers no Docker Local (`PHP_CLI_SERVER_WORKERS`):**
+     - O container `back` utiliza o servidor embutido do PHP (`php -S 0.0.0.0:8000`), que por padrão opera single-thread atendendo uma única requisição por vez.
+     - Configurado `export PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-8}"` no `back/docker/entrypoint.sh`, parametrizado no `docker-compose.yml` e em `.env.docker.example` (padrão 8 workers).
+     - Isso habilita requisições HTTP em paralelo no ambiente Docker de desenvolvimento (como chamadas simultâneas de alertas, cards e perfil), eliminando gargalos artificiais de concorrência sem afetar o Apache de produção (HostGator).
+     - O pool de conexões do MySQL 8.0 (`max_connections=151`) comporta com folga os 8 workers (~8 a 16 conexões concorrentes) somados aos serviços `scheduler` e `spiders`.
    - **Otimização de Banco de Dados e Detecção de N+1:**
      - Índices adicionados direto nas migrations `create_*`:
        - `editals`: índices em `deadline`, `status` e `fonte` (agilizando filtros do Radar, syncs de spiders e varreduras de prazos).
@@ -998,7 +1006,7 @@ Na inicialização do container `back`, o script `entrypoint.sh` executa a segui
 4. Avalia a variável `DOCKER_FRESH_DB` (definida em `.env.docker`, padrão `true`):
    - **`DOCKER_FRESH_DB=true`:** Executa `php artisan migrate:fresh --seed --force`, recriando todas as tabelas limpas e populando os planos (`PlanoSeeder`: Standard, Pro e Enterprise).
    - **`DOCKER_FRESH_DB=false`:** Executa `php artisan migrate --force` e `php artisan db:seed --class=PlanoSeeder --force`, preservando todas as agências, usuários, startups, editais e minutas já gravados no volume `mysql_data`.
-5. Cria o link simbólico de storage (`php artisan storage:link`), limpa os caches (`php artisan optimize:clear`) e inicia o servidor em `0.0.0.0:8000`.
+5. Cria o link simbólico de storage (`php artisan storage:link`), limpa os caches (`php artisan optimize:clear`) e inicia o servidor em `0.0.0.0:8000` com múltiplos workers paralelos (`PHP_CLI_SERVER_WORKERS`, padrão 8).
 
 ### 6.4. Comandos Principais de Operação (a partir de `MVPs/Versão Atual/`)
 

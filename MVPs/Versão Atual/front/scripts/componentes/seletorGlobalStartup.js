@@ -16,10 +16,10 @@ import {
     removerToken,
     usuarioEhTitular,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js?v=20261214';
-import { atualizarVisibilidadeSidebarEquipe } from './sidebarGlobal.js?v=20261214';
-import { requisicaoApi, tratarStartupIndisponivel } from '../servicos/api.js?v=20261214';
-import { listarStartupsDaConsultoria } from '../servicos/servicoStartups.js?v=20261214';
+} from '../servicos/servicoAutenticacao.js?v=20261215';
+import { atualizarVisibilidadeSidebarEquipe } from './sidebarGlobal.js?v=20261215';
+import { requisicaoApi, tratarStartupIndisponivel } from '../servicos/api.js?v=20261215';
+import { listarStartupsDaConsultoria } from '../servicos/servicoStartups.js?v=20261215';
 import {
     listarAlertasMatch,
     verificarAlertasMatch,
@@ -30,9 +30,12 @@ import {
     marcarAlertaPrazoComoLido,
     marcarTodosAlertasPrazoComoLidos,
     dispararEmailAlertaPrazo
-} from '../servicos/servicoAlertas.js?v=20261214';
+} from '../servicos/servicoAlertas.js?v=20261215';
 
-const VERSAO_ASSETS = '20261214';
+const VERSAO_ASSETS = '20261215';
+
+// Mapa em memória para deduplicar requisições concorrentes de verificação de alertas na mesma página
+const promessasVerificacaoEmAndamento = new Map();
 
 function obterIniciais(nome) {
     const partes = String(nome || 'AN').trim().split(/\s+/).filter(Boolean);
@@ -1327,9 +1330,6 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
             btnGear.addEventListener('click', (e) => {
                 e.stopPropagation();
                 fecharDropdownStartups();
-                try {
-                    localStorage.removeItem(`alertas_verificados_em_${st.id}`);
-                } catch (_) {}
                 salvarStartupAtiva(st.id, nomeExibicao);
                 window.location.href = `minhas-startups.html?id=${encodeURIComponent(st.id)}`;
             });
@@ -1337,9 +1337,6 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
             itemEl.addEventListener('click', (e) => {
                 if (e.target.closest('.btn-engrenagem-startup')) return;
                 e.stopPropagation();
-                try {
-                    localStorage.removeItem(`alertas_verificados_em_${st.id}`);
-                } catch (_) {}
                 salvarStartupAtiva(st.id, nomeExibicao);
                 startupAtiva = { id: String(st.id), nome: nomeExibicao };
                 atualizarGatilhoStartup();
@@ -1348,7 +1345,7 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
 
                 if (options.onTrocarStartup) {
                     options.onTrocarStartup(st.id, nomeExibicao);
-                    atualizarTodosAlertas(st.id, true);
+                    atualizarTodosAlertas(st.id);
                 } else {
                     window.location.reload();
                 }
@@ -1705,80 +1702,127 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
     });
 
     const INTERVALO_VERIFICACAO_ALERTAS_MS = 6 * 60 * 60 * 1000; // 6 horas
+    const TIMEOUT_LOCK_VERIFICACAO_MS = 30 * 1000; // 30 segundos (anti-concorrência entre páginas/abas)
 
     async function atualizarTodosAlertas(stId, forcarVerificacao = false) {
         if (!stId) return;
-        try {
-            let deveVerificar = Boolean(forcarVerificacao);
-            if (!deveVerificar) {
-                try {
-                    const ultimaVerificacao = localStorage.getItem(`alertas_verificados_em_${stId}`);
-                    if (!ultimaVerificacao) {
-                        deveVerificar = true;
-                    } else {
-                        const diff = Date.now() - Number(ultimaVerificacao);
-                        if (Number.isNaN(diff) || diff > INTERVALO_VERIFICACAO_ALERTAS_MS) {
-                            deveVerificar = true;
-                        }
-                    }
-                } catch (_) {
-                    deveVerificar = true;
-                }
-            }
 
-            let resMatch;
-            let resPrazos;
+        const chaveStartup = String(stId);
 
-            if (deveVerificar) {
-                [resMatch, resPrazos] = await Promise.allSettled([
-                    verificarAlertasMatch(stId),
-                    verificarAlertasPrazosCriticos(stId, 15)
-                ]);
-                try {
-                    localStorage.setItem(`alertas_verificados_em_${stId}`, String(Date.now()));
-                } catch (_) {}
-            } else {
-                [resMatch, resPrazos] = await Promise.allSettled([
-                    listarAlertasMatch(stId),
-                    listarAlertasPrazosCriticos(stId)
-                ]);
-            }
-
-            if (resMatch.status === 'fulfilled' && resMatch.value?.sucesso) {
-                alertasMatch = (resMatch.value.dados || []).map(a => ({ ...a, _tipo: 'match' }));
-            }
-            if (resPrazos.status === 'fulfilled' && resPrazos.value?.sucesso) {
-                alertasPrazos = (resPrazos.value.dados || []).map(a => ({ ...a, _tipo: 'prazos' }));
-            }
-
-            if (alertasMatch.length === 0 && alertasPrazos.length === 0) {
-                try {
-                    const cacheLocal = JSON.parse(localStorage.getItem('alertas_cache_local') || 'null');
-                    if (cacheLocal) {
-                        alertasPrazos = (cacheLocal.prazos || []).map(a => ({ ...a, _tipo: 'prazos' }));
-                        alertasMatch = (cacheLocal.match || []).map(a => ({ ...a, _tipo: 'match' }));
-                    }
-                } catch (_) {}
-            }
-
-            renderizarCentralAlertas();
-
-            const alertaMaisCritico = alertasPrazos.find(a => !a.lido && a.nivel_urgencia === 'critico');
-            if (alertaMaisCritico) {
-                try {
-                    if (!sessionStorage.getItem('anjo_popup_silenciado_sessao')) {
-                        const chaveDispensado = `anjo_notif_dispensada_${alertaMaisCritico._tipo}_${alertaMaisCritico.id}`;
-                        const chaveSessao = `anjo_notif_visto_${alertaMaisCritico._tipo}_${alertaMaisCritico.id}`;
-                        if (!localStorage.getItem(chaveDispensado) && !sessionStorage.getItem(chaveSessao)) {
-                            sessionStorage.setItem(chaveSessao, '1');
-                            setTimeout(() => exibirPopUpNotificacao(alertaMaisCritico), 1200);
-                        }
-                    }
-                } catch (_) {}
-            }
-        } catch (_) {
-            renderizarCentralAlertas();
+        // Deduplica chamadas simultâneas na mesma página reaproveitando a promessa em andamento
+        if (promessasVerificacaoEmAndamento.has(chaveStartup)) {
+            return promessasVerificacaoEmAndamento.get(chaveStartup);
         }
+
+        const promessaExecucao = (async () => {
+            try {
+                let deveVerificar = Boolean(forcarVerificacao);
+                if (!deveVerificar) {
+                    try {
+                        const ultimaVerificacao = localStorage.getItem(`alertas_verificados_em_${chaveStartup}`);
+                        if (!ultimaVerificacao) {
+                            deveVerificar = true;
+                        } else {
+                            const diff = Date.now() - Number(ultimaVerificacao);
+                            if (Number.isNaN(diff) || diff > INTERVALO_VERIFICACAO_ALERTAS_MS) {
+                                deveVerificar = true;
+                            }
+                        }
+                    } catch (_) {
+                        deveVerificar = true;
+                    }
+                }
+
+                // Protege contra disparos concorrentes entre páginas/abas (lock transitório com timeout de 30s)
+                if (deveVerificar) {
+                    try {
+                        const verificandoEm = localStorage.getItem(`alertas_verificando_${chaveStartup}`);
+                        if (verificandoEm) {
+                            const diffLock = Date.now() - Number(verificandoEm);
+                            if (!Number.isNaN(diffLock) && diffLock < TIMEOUT_LOCK_VERIFICACAO_MS) {
+                                deveVerificar = false;
+                            }
+                        }
+                    } catch (_) {}
+                }
+
+                let resMatch;
+                let resPrazos;
+
+                if (deveVerificar) {
+                    try {
+                        localStorage.setItem(`alertas_verificando_${chaveStartup}`, String(Date.now()));
+                    } catch (_) {}
+
+                    try {
+                        [resMatch, resPrazos] = await Promise.allSettled([
+                            verificarAlertasMatch(chaveStartup),
+                            verificarAlertasPrazosCriticos(chaveStartup, 15)
+                        ]);
+                    } finally {
+                        try {
+                            localStorage.removeItem(`alertas_verificando_${chaveStartup}`);
+                        } catch (_) {}
+                    }
+
+                    // Grava o timestamp de 6 h SOMENTE se a verificação tiver sucesso.
+                    // Se falhar (erro de rede/API), NÃO grava para permitir nova tentativa imediata.
+                    const matchOk = resMatch?.status === 'fulfilled' && resMatch.value?.sucesso !== false;
+                    const prazosOk = resPrazos?.status === 'fulfilled' && resPrazos.value?.sucesso !== false;
+
+                    if (matchOk && prazosOk) {
+                        try {
+                            localStorage.setItem(`alertas_verificados_em_${chaveStartup}`, String(Date.now()));
+                        } catch (_) {}
+                    }
+                } else {
+                    [resMatch, resPrazos] = await Promise.allSettled([
+                        listarAlertasMatch(chaveStartup),
+                        listarAlertasPrazosCriticos(chaveStartup)
+                    ]);
+                }
+
+                if (resMatch?.status === 'fulfilled' && resMatch.value?.sucesso) {
+                    alertasMatch = (resMatch.value.dados || []).map(a => ({ ...a, _tipo: 'match' }));
+                }
+                if (resPrazos?.status === 'fulfilled' && resPrazos.value?.sucesso) {
+                    alertasPrazos = (resPrazos.value.dados || []).map(a => ({ ...a, _tipo: 'prazos' }));
+                }
+
+                if (alertasMatch.length === 0 && alertasPrazos.length === 0) {
+                    try {
+                        const cacheLocal = JSON.parse(localStorage.getItem('alertas_cache_local') || 'null');
+                        if (cacheLocal) {
+                            alertasPrazos = (cacheLocal.prazos || []).map(a => ({ ...a, _tipo: 'prazos' }));
+                            alertasMatch = (cacheLocal.match || []).map(a => ({ ...a, _tipo: 'match' }));
+                        }
+                    } catch (_) {}
+                }
+
+                renderizarCentralAlertas();
+
+                const alertaMaisCritico = alertasPrazos.find(a => !a.lido && a.nivel_urgencia === 'critico');
+                if (alertaMaisCritico) {
+                    try {
+                        if (!sessionStorage.getItem('anjo_popup_silenciado_sessao')) {
+                            const chaveDispensado = `anjo_notif_dispensada_${alertaMaisCritico._tipo}_${alertaMaisCritico.id}`;
+                            const chaveSessao = `anjo_notif_visto_${alertaMaisCritico._tipo}_${alertaMaisCritico.id}`;
+                            if (!localStorage.getItem(chaveDispensado) && !sessionStorage.getItem(chaveSessao)) {
+                                sessionStorage.setItem(chaveSessao, '1');
+                                setTimeout(() => exibirPopUpNotificacao(alertaMaisCritico), 1200);
+                            }
+                        }
+                    } catch (_) {}
+                }
+            } catch (_) {
+                renderizarCentralAlertas();
+            } finally {
+                promessasVerificacaoEmAndamento.delete(chaveStartup);
+            }
+        })();
+
+        promessasVerificacaoEmAndamento.set(chaveStartup, promessaExecucao);
+        return promessaExecucao;
     }
 
     // O sino só busca alertas quando existe startup ativa

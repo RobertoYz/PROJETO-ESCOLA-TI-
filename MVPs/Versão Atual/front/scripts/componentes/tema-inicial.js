@@ -1,7 +1,7 @@
 /*
  * Aplica o tema salvo ANTES da primeira pintura (evita "piscar").
  * Carregar no <head> como script clássico (sem defer/module):
- *   <script src="../scripts/componentes/tema-inicial.js?v=20261214"></script>
+ *   <script src="../scripts/componentes/tema-inicial.js?v=20261215"></script>
  * Chave mantida: localStorage 'tema_preferido' = 'dark' | 'light'.
  */
 (function () {
