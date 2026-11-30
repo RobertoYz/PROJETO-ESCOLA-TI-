@@ -271,6 +271,15 @@ class AdminService
                 'resiliencia' => 'Dupla Camada: Portal Oficial + Snapshot Estruturado Offline',
                 'comando_sync' => 'fapeg:sync',
             ],
+            'FAPEMAT' => [
+                'orgao' => 'Fundação de Amparo à Pesquisa do Estado de Mato Grosso (FAPEMAT)',
+                'regiao' => 'Mato Grosso (MT)',
+                'macro_regiao' => 'Centro-Oeste',
+                'url_portal' => 'https://www.fapemat.mt.gov.br/editais_1',
+                'metodo_extracao' => 'Web Scraping (Liferay / SIGFAP) + Catálogo de Contingência',
+                'resiliencia' => 'Dupla Camada: Portal Oficial + Snapshot Estruturado Offline',
+                'comando_sync' => 'fapemat:sync',
+            ],
             'FINEP' => [
                 'orgao' => 'Financiadora de Estudos e Projetos (FINEP)',
                 'regiao' => 'Nacional (Brasil)',
@@ -279,6 +288,24 @@ class AdminService
                 'metodo_extracao' => 'Web Scraping + Chamadas Abertas',
                 'resiliencia' => 'Camada Única: Portal Federal FINEP',
                 'comando_sync' => 'editais:sync',
+            ],
+            'FAPESC' => [
+                'orgao' => 'Fundação de Amparo à Pesquisa e Inovação do Estado de Santa Catarina (FAPESC)',
+                'regiao' => 'Santa Catarina (SC)',
+                'macro_regiao' => 'Sul',
+                'url_portal' => 'https://fapesc.sc.gov.br/chamadas-abertas/',
+                'metodo_extracao' => 'Web Scraping (XPath Semântico / DomCrawler)',
+                'resiliencia' => 'Camada Única: Portal FAPESC',
+                'comando_sync' => 'spider:fapesc',
+            ],
+            'FAPERGS' => [
+                'orgao' => 'Fundação de Amparo à Pesquisa do Estado do Rio Grande do Sul (FAPERGS)',
+                'regiao' => 'Rio Grande do Sul (RS)',
+                'macro_regiao' => 'Sul',
+                'url_portal' => 'https://fapergs.rs.gov.br/abertos',
+                'metodo_extracao' => 'Web Scraping (Deep Crawling + Heurística de Prazos)',
+                'resiliencia' => 'Camada Única: Portal FAPERGS',
+                'comando_sync' => 'fapergs:sync',
             ],
             'FAPESP' => [
                 'orgao' => 'Fundação de Amparo à Pesquisa do Estado de São Paulo (FAPESP)',
@@ -432,12 +459,33 @@ class AdminService
                 $totalAtualizado = Edital::where('fonte', 'FAPDF')->count();
                 break;
 
+            case 'FAPEMAT':
+                $comandosExecutados[] = 'fapemat:sync';
+                $exitCode = Artisan::call('fapemat:sync');
+                $logTotal .= Artisan::output() . "\n";
+                $totalAtualizado = Edital::where('fonte', 'FAPEMAT')->count();
+                break;
+
+            case 'FAPESC':
+                $comandosExecutados[] = 'spider:fapesc';
+                $exitCode = Artisan::call('spider:fapesc');
+                $logTotal .= Artisan::output() . "\n";
+                $totalAtualizado = Edital::where('fonte', 'FAPESC')->count();
+                break;
+
+            case 'FAPERGS':
+                $comandosExecutados[] = 'fapergs:sync';
+                $exitCode = Artisan::call('fapergs:sync');
+                $logTotal .= Artisan::output() . "\n";
+                $totalAtualizado = Edital::where('fonte', 'FAPERGS')->count();
+                break;
+
             case 'FINEP':
             case 'FAPESP':
             case 'FAPERJ':
             case 'FAPEMIG':
                 $comandosExecutados[] = 'editais:sync';
-                $exitCode = Artisan::call('editais:sync');
+                $exitCode = Artisan::call('editais:sync', ['--fonte' => $alvoNormalizado]);
                 $logTotal .= Artisan::output() . "\n";
                 $totalAtualizado = Edital::where('fonte', $alvoNormalizado)->count();
                 break;
@@ -450,10 +498,26 @@ class AdminService
                 $logTotal .= "[FAPEG]: " . Artisan::output() . "\n";
 
                 $comandosExecutados[] = 'fapdf:sync';
-                $exitCode = Artisan::call('fapdf:sync');
+                Artisan::call('fapdf:sync');
                 $logTotal .= "[FAPDF]: " . Artisan::output() . "\n";
 
-                $totalAtualizado = Edital::whereIn('fonte', ['FAPEG', 'FAPDF'])->count();
+                $comandosExecutados[] = 'fapemat:sync';
+                $exitCode = Artisan::call('fapemat:sync');
+                $logTotal .= "[FAPEMAT]: " . Artisan::output() . "\n";
+
+                $totalAtualizado = Edital::whereIn('fonte', ['FAPEG', 'FAPDF', 'FAPEMAT'])->count();
+                break;
+
+            case 'SUL':
+                $comandosExecutados[] = 'spider:fapesc';
+                Artisan::call('spider:fapesc');
+                $logTotal .= "[FAPESC]: " . Artisan::output() . "\n";
+
+                $comandosExecutados[] = 'fapergs:sync';
+                $exitCode = Artisan::call('fapergs:sync');
+                $logTotal .= "[FAPERGS]: " . Artisan::output() . "\n";
+
+                $totalAtualizado = Edital::whereIn('fonte', ['FAPESC', 'FAPERGS'])->count();
                 break;
 
             case 'SUDESTE':

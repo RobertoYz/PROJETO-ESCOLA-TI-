@@ -71,24 +71,34 @@ test.describe('Painel do Administrador Global & Inteligência de Radares (E2E)',
     await page.click('#botao-confirmar');
     await page.waitForURL('**/paginas/admin-dashboard.html');
 
-    // Aguarda o container de radares carregar todos os 6 cards
+    // Aguarda o container de radares carregar todos os 9 cards
     const containerRadares = page.locator('#container-radares');
-    await expect(containerRadares.locator('.radar-card')).toHaveCount(6, { timeout: 35000 });
+    await expect(containerRadares.locator('.radar-card')).toHaveCount(9, { timeout: 35000 });
 
     // Valida a presença dos principais órgãos governamentais
     await expect(page.locator('.radar-card[data-fonte="FAPDF"]')).toBeVisible();
     await expect(page.locator('.radar-card[data-fonte="FAPEG"]')).toBeVisible();
+    await expect(page.locator('.radar-card[data-fonte="FAPEMAT"]')).toBeVisible();
     await expect(page.locator('.radar-card[data-fonte="FINEP"]')).toBeVisible();
+    await expect(page.locator('.radar-card[data-fonte="FAPESC"]')).toBeVisible();
+    await expect(page.locator('.radar-card[data-fonte="FAPERGS"]')).toBeVisible();
     await expect(page.locator('.radar-card[data-fonte="FAPESP"]')).toBeVisible();
 
     // Filtra pela região Centro-Oeste via chip interativo
     const chipCentroOeste = page.locator('.chip-filtro-radar[data-regiao="Centro-Oeste"]');
     await chipCentroOeste.click();
 
-    // Radares do Centro-Oeste (FAPDF, FAPEG) devem ser os únicos 2 exibidos
-    await expect(containerRadares.locator('.radar-card')).toHaveCount(2);
+    // Radares do Centro-Oeste (FAPDF, FAPEG, FAPEMAT) devem ser os únicos 3 exibidos
+    await expect(containerRadares.locator('.radar-card')).toHaveCount(3);
     await expect(page.locator('.radar-card[data-fonte="FAPDF"]')).toBeVisible();
     await expect(page.locator('.radar-card[data-fonte="FAPEG"]')).toBeVisible();
+    await expect(page.locator('.radar-card[data-fonte="FAPEMAT"]')).toBeVisible();
+
+    // Filtra pela região Sul (FAPESC, FAPERGS)
+    const chipSul = page.locator('.chip-filtro-radar[data-regiao="Sul"]');
+    await chipSul.click();
+    await expect(containerRadares.locator('.radar-card')).toHaveCount(2);
+    await expect(page.locator('.radar-card[data-fonte="FAPESC"]')).toBeVisible();
 
     // Filtra pela região Sudeste (FAPESP, FAPERJ, FAPEMIG)
     const chipSudeste = page.locator('.chip-filtro-radar[data-regiao="Sudeste"]');
@@ -98,7 +108,7 @@ test.describe('Painel do Administrador Global & Inteligência de Radares (E2E)',
 
     // Restaura o filtro para TODAS
     await page.locator('.chip-filtro-radar[data-regiao="TODAS"]').click();
-    await expect(containerRadares.locator('.radar-card')).toHaveCount(6);
+    await expect(containerRadares.locator('.radar-card')).toHaveCount(9);
   });
 
   test('Cenário 4: Modal Técnico de Inspeção do Radar com Metadados e Editais', async ({ page }) => {

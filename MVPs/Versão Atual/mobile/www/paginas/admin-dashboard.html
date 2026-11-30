@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
@@ -107,13 +107,17 @@
                             <label class="sr-only" for="select-sync-alvo">O que sincronizar</label>
                             <select id="select-sync-alvo" class="selecao">
                                 <option value="TODOS">Todos os radares</option>
-                                <option value="CENTRO-OESTE">Região Centro-Oeste (DF + GO)</option>
+                                <option value="CENTRO-OESTE">Região Centro-Oeste (DF, GO, MT)</option>
                                 <option value="SUDESTE">Região Sudeste (SP, RJ, MG)</option>
+                                <option value="SUL">Região Sul (SC, RS)</option>
                                 <option value="NACIONAL">Nacional (FINEP)</option>
                                 <optgroup label="Órgão específico">
                                     <option value="FAPDF">FAPDF (Distrito Federal)</option>
                                     <option value="FAPEG">FAPEG (Goiás)</option>
+                                    <option value="FAPEMAT">FAPEMAT (Mato Grosso)</option>
                                     <option value="FINEP">FINEP (Nacional)</option>
+                                    <option value="FAPESC">FAPESC (Santa Catarina)</option>
+                                    <option value="FAPERGS">FAPERGS (Rio Grande do Sul)</option>
                                     <option value="FAPESP">FAPESP (São Paulo)</option>
                                     <option value="FAPERJ">FAPERJ (Rio de Janeiro)</option>
                                     <option value="FAPEMIG">FAPEMIG (Minas Gerais)</option>
@@ -130,6 +134,7 @@
                         <button type="button" class="chip chip-filtro-radar" data-regiao="TODAS" aria-pressed="true">Todas</button>
                         <button type="button" class="chip chip-filtro-radar" data-regiao="Centro-Oeste" aria-pressed="false">Centro-Oeste</button>
                         <button type="button" class="chip chip-filtro-radar" data-regiao="Sudeste" aria-pressed="false">Sudeste</button>
+                        <button type="button" class="chip chip-filtro-radar" data-regiao="Sul" aria-pressed="false">Sul</button>
                         <button type="button" class="chip chip-filtro-radar" data-regiao="Nacional" aria-pressed="false">Nacional</button>
                     </div>
 
