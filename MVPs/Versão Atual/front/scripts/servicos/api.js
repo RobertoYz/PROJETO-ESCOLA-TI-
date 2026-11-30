@@ -148,10 +148,28 @@ export async function requisicaoApi(endpoint, opcoes = {}) {
         cabecalhos['X-Frontend-Url'] = window.location.href;
     }
 
-    const resposta = await fetch(`${URL_BASE_API}${endpoint}`, {
-        ...opcoes,
-        headers: cabecalhos
-    });
+    let resposta;
+    try {
+        resposta = await fetch(`${URL_BASE_API}${endpoint}`, {
+            ...opcoes,
+            headers: cabecalhos
+        });
+    } catch (networkError) {
+        // Fallback inteligente: se o ambiente local (127.0.0.1:8000) estiver offline,
+        // consome a API oficial na nuvem automaticamente para permitir testes no Live Server
+        if (URL_BASE_API.includes('127.0.0.1:8000') || URL_BASE_API.includes('localhost:8000')) {
+            try {
+                resposta = await fetch(`https://anjonexus.com.br/api${endpoint}`, {
+                    ...opcoes,
+                    headers: cabecalhos
+                });
+            } catch (fallbackError) {
+                throw networkError;
+            }
+        } else {
+            throw networkError;
+        }
+    }
 
     if (resposta.ok && opcoes.respostaArquivo) return resposta;
     if (resposta.ok && opcoes.respostaBlob) return resposta.blob();
