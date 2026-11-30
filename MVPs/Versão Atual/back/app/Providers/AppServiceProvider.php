@@ -25,5 +25,9 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::policy(Startup::class, StartupPolicy::class);
         Gate::policy(User::class, EquipePolicy::class);
+
+        Gate::define('viewHorizon', function (?User $user = null) {
+            return app()->environment('local') || ($user && $user->is_admin_global);
+        });
     }
 }

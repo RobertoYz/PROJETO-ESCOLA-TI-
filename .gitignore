@@ -29,6 +29,9 @@ scratch_artifact_info.json
 atualizacao_servidor.zip
 env_servidor
 env_Server
+env_docker.docker
+*.docker
+(v6).env
 *.log
 bootstrap/cache/
 storage/logs/

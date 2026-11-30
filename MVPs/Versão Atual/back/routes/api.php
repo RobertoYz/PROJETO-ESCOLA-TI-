@@ -172,14 +172,17 @@ Route::get('/deploy/executar-migracoes', function (\Illuminate\Http\Request $req
         return response()->json(['erro' => 'Acesso negado'], 403);
     }
 
+    // 1. Executa as Migrações do Banco
     \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
     $out1 = \Illuminate\Support\Facades\Artisan::output();
 
+    // 2. Executa o Seeder do Admin Global e Planos
     \Illuminate\Support\Facades\Artisan::call('db:seed', ['--class' => 'AdminGlobalSeeder', '--force' => true]);
     $out2 = \Illuminate\Support\Facades\Artisan::output();
 
-    \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+    // 3. Limpa e Compila Cache de Performance (php artisan optimize)
+    \Illuminate\Support\Facades\Artisan::call('optimize');
     $out3 = \Illuminate\Support\Facades\Artisan::output();
 
-    return response("<pre style='background:#0f172a;color:#38bdf8;padding:20px;border-radius:8px;font-family:monospace;font-size:14px;'><strong>🚀 DEPLOY EXECUTADO COM SUCESSO:</strong>\n\n[1] MIGRATIONS:\n{$out1}\n[2] SEEDER ADMIN GLOBAL:\n{$out2}\n[3] LIMPEZA DE CACHE:\n{$out3}</pre>");
+    return response("<pre style='background:#0f172a;color:#38bdf8;padding:20px;border-radius:8px;font-family:monospace;font-size:14px;'><strong>🚀 DEPLOY E OTIMIZAÇÃO EXECUTADOS COM SUCESSO:</strong>\n\n[1] MIGRATIONS (BANCO DE DADOS):\n{$out1}\n[2] SEEDER ADMIN GLOBAL:\n{$out2}\n[3] PERFORMANCE & CACHE (OPTIMIZE):\n{$out3}</pre>");
 });

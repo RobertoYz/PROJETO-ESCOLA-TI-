@@ -17,10 +17,10 @@ mkdir -p storage/framework/cache/data \
 
 chmod -R 775 storage bootstrap/cache >/dev/null 2>&1 || true
 
-# 2. Se vendor/autoload.php nao existir, instala dependencias do Composer
-if [ ! -f "vendor/autoload.php" ]; then
-    echo "-> [Composer] Pasta vendor/ ausente. Executando composer install..."
-    composer install --no-interaction --prefer-dist --optimize-autoloader
+# 2. Se vendor/autoload.php nao existir ou faltar pacote novo (ex: laravel/horizon), instala dependencias do Composer
+if [ ! -f "vendor/autoload.php" ] || [ ! -d "vendor/laravel/horizon" ]; then
+    echo "-> [Composer] Instalando/atualizando dependencias do Composer (incluindo Laravel Horizon e Predis)..."
+    composer update --no-interaction --prefer-dist --optimize-autoloader || composer install --no-interaction --prefer-dist --optimize-autoloader
 fi
 
 # 3. Se .env nao existir, cria a partir do .env.example
@@ -93,8 +93,10 @@ rm -rf public/storage >/dev/null 2>&1 || true
 php artisan storage:link --force >/dev/null 2>&1 || true
 php artisan optimize:clear || true
 
+export PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-8}"
+
 echo "=================================================="
-echo " 🚀 [Anjo Nexus API] Servidor pronto em 0.0.0.0:8000"
+echo " 🚀 [Anjo Nexus API] Servidor pronto em 0.0.0.0:8000 (Workers: ${PHP_CLI_SERVER_WORKERS})"
 echo "=================================================="
 
 cd /var/www/html/public

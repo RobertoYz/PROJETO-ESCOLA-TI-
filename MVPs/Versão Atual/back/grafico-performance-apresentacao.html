@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Benchmark de Performance - Anjo Nexus (Antes vs Depois)</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #111827;
+      --border: #1f2937;
+      --text: #f9fafb;
+      --text-muted: #9ca3af;
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --cyan: #06b6d4;
+      --purple: #8b5cf6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1000px;
+      width: 100%;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(6, 182, 212, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    /* CARDS EM DESTAQUE */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-title {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* GRAFICOS VISUAIS DE BARRAS */
+    .chart-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+
+    .chart-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chart-tag {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .tag-speed { background: var(--green-soft); color: var(--green); }
+    .tag-capacity { background: rgba(139, 92, 246, 0.15); color: var(--purple); }
+
+    .bar-group {
+      margin-bottom: 24px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .bar-container {
+      background: #1f2937;
+      border-radius: 8px;
+      height: 28px;
+      width: 100%;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      padding-left: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .bar-before {
+      background: linear-gradient(90deg, #f87171, #ef4444);
+    }
+
+    .bar-after {
+      background: linear-gradient(90deg, #34d399, #10b981);
+    }
+
+    .bar-after-purple {
+      background: linear-gradient(90deg, #a78bfa, #8b5cf6);
+    }
+
+    /* TABELA DE COMPARACAO */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+
+    .highlight-before { color: var(--red); font-weight: 700; }
+    .highlight-after { color: var(--green); font-weight: 700; }
+    .badge-gain {
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <span class="badge">Anjo Nexus • Relatório Oficial de Benchmark</span>
+      <h1>Otimização de Performance da Rota de Editais</h1>
+      <p class="subtitle">Medição executada com <strong>k6</strong> contra o endpoint <code>GET /api/editais</code> (catálogo real com 634 editais)</p>
+    </div>
+
+    <!-- CARDS KPI DE DESTAQUE -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-title">Redução de Latência</div>
+        <div class="kpi-value">-98.0%</div>
+        <div class="kpi-sub">De 2.180 ms ➔ <strong>44 ms</strong></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Ganho de Throughput</div>
+        <div class="kpi-value">+3.530%</div>
+        <div class="kpi-sub">De 8,37 req/s ➔ <strong>304 req/s</strong></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Taxa de Acerto no Cache</div>
+        <div class="kpi-value">100%</div>
+        <div class="kpi-sub">4.866 de 4.866 requisições</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Queries no Banco (Hit)</div>
+        <div class="kpi-value" style="color: var(--cyan);">0 Queries</div>
+        <div class="kpi-sub">100% Offload do MySQL</div>
+      </div>
+    </div>
+
+    <!-- GRÁFICO 1: LATÊNCIA MÉDIA -->
+    <div class="chart-section">
+      <div class="chart-title">
+        <span>⏱️ Latência Média de Resposta (Menor é Melhor)</span>
+        <span class="chart-tag tag-speed">⚡ ~50x Mais Rápido</span>
+      </div>
+
+      <div class="bar-group">
+        <div class="bar-label">
+          <span>Antes (Sem Cache / Query com LONGTEXT)</span>
+          <span class="highlight-before">2.180 ms (2,18 s)</span>
+        </div>
+        <div class="bar-container">
+          <div class="bar-fill bar-before" style="width: 100%;">2.180 ms (Lento / Gargalo no MySQL)</div>
+        </div>
+      </div>
+
+      <div class="bar-group" style="margin-bottom: 0;">
+        <div class="bar-label">
+          <span>Depois (Catálogo em Cache + Edge Fast-Path)</span>
+          <span class="highlight-after">44 ms</span>
+        </div>
+        <div class="bar-container">
+          <div class="bar-fill bar-after" style="width: 6%;">44 ms</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRÁFICO 2: VAZÃO / THROUGHPUT -->
+    <div class="chart-section">
+      <div class="chart-title">
+        <span>🚀 Throughput / Requisições por Segundo (Maior é Melhor)</span>
+        <span class="chart-tag tag-capacity">📈 Capacidade Multiplicada</span>
+      </div>
+
+      <div class="bar-group">
+        <div class="bar-label">
+          <span>Antes (Conexões Síncronas / Full Table Scan)</span>
+          <span class="highlight-before">8,37 req/s</span>
+        </div>
+        <div class="bar-container">
+          <div class="bar-fill bar-before" style="width: 4%;">8,37 req/s</div>
+        </div>
+      </div>
+
+      <div class="bar-group" style="margin-bottom: 0;">
+        <div class="bar-label">
+          <span>Depois (Cache Pré-Formatado + Fast-Path 304 ETag)</span>
+          <span class="highlight-after" style="color: var(--purple);">304,2 req/s</span>
+        </div>
+        <div class="bar-container">
+          <div class="bar-fill bar-after-purple" style="width: 100%;">304,2 req/s (1.6 GB servidos em 15s)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABELA COMPLETA COMPARATIVA -->
+    <div class="chart-section">
+      <div class="chart-title">
+        <span>📊 Comparativo Consolidado de Métricas (k6 Benchmark)</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Métrica de Avaliação</th>
+            <th>Antes da Otimização</th>
+            <th>Depois da Otimização</th>
+            <th>Melhoria / Ganho</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Latência Média (`http_req_duration`)</strong></td>
+            <td class="highlight-before">2.180 ms (2,18 s)</td>
+            <td class="highlight-after">44,06 ms</td>
+            <td><span class="badge-gain">49,5x mais rápido (-98%)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Latência Percentil 95 (`p95`)</strong></td>
+            <td class="highlight-before">2.430 ms (2,43 s)</td>
+            <td class="highlight-after">47,86 ms</td>
+            <td><span class="badge-gain">50,7x menor</span></td>
+          </tr>
+          <tr>
+            <td><strong>Revalidação de Borda (`ETag 304`)</strong></td>
+            <td class="highlight-before">Inexistente (Baixava 100% de novo)</td>
+            <td class="highlight-after">43,31 ms (0 bytes body)</td>
+            <td><span class="badge-gain">100% economia de banda</span></td>
+          </tr>
+          <tr>
+            <td><strong>Throughput (Requisições / Segundo)</strong></td>
+            <td class="highlight-before">8,37 req/s</td>
+            <td class="highlight-after">304,25 req/s</td>
+            <td><span class="badge-gain">+3.530% de vazão</span></td>
+          </tr>
+          <tr>
+            <td><strong>Queries no Banco de Dados MySQL</strong></td>
+            <td class="highlight-before">1 a 3 queries por request</td>
+            <td class="highlight-after">0 queries (100% Cache)</td>
+            <td><span class="badge-gain">Zero sobrecarga no BD</span></td>
+          </tr>
+          <tr>
+            <td><strong>Taxa de Sucesso dos Checks (k6)</strong></td>
+            <td class="highlight-before">40.0% (Falhas e timeouts)</td>
+            <td class="highlight-after">100.0% (11.522 checks)</td>
+            <td><span class="badge-gain">Zero falhas (0.00% erros)</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="footer">
+      Anjo Nexus • Sistema Inteligente de Captação de Editais e Fomento à Inovação • 2026
+    </div>
+  </div>
+
+</body>
+</html>

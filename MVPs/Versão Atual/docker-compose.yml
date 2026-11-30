@@ -23,6 +23,23 @@ services:
     networks:
       - anjonexus_net
 
+  redis:
+    image: redis:7-alpine
+    container_name: anjonexus_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    ports:
+      - "${REDIS_EXTERNAL_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks:
+      - anjonexus_net
+
   back:
     build:
       context: ./back
@@ -32,6 +49,8 @@ services:
     restart: unless-stopped
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     ports:
       - "${API_EXTERNAL_PORT:-8000}:8000"
@@ -46,15 +65,20 @@ services:
       APP_URL: ${APP_URL:-http://localhost:8000}
       FRONT_URL: ${FRONT_URL:-http://localhost:5500}
       DOCKER_FRESH_DB: ${DOCKER_FRESH_DB:-true}
+      PHP_CLI_SERVER_WORKERS: ${PHP_CLI_SERVER_WORKERS:-8}
       DB_CONNECTION: mysql
       DB_HOST: db
       DB_PORT: 3306
       DB_DATABASE: ${DB_DATABASE:-anjonexus}
       DB_USERNAME: root
       DB_PASSWORD: ${DB_ROOT_PASSWORD:-root}
-      SESSION_DRIVER: ${SESSION_DRIVER:-database}
-      QUEUE_CONNECTION: ${QUEUE_CONNECTION:-database}
-      CACHE_STORE: ${CACHE_STORE:-database}
+      SESSION_DRIVER: ${SESSION_DRIVER:-redis}
+      QUEUE_CONNECTION: ${QUEUE_CONNECTION:-redis}
+      CACHE_STORE: ${CACHE_STORE:-redis}
+      REDIS_CLIENT: ${REDIS_CLIENT:-phpredis}
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-null}
+      REDIS_PORT: ${REDIS_PORT:-6379}
       MAIL_MAILER: ${MAIL_MAILER:-smtp}
       MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
       MAIL_PORT: ${MAIL_PORT:-465}
@@ -82,6 +106,70 @@ services:
     networks:
       - anjonexus_net
 
+  horizon:
+    build:
+      context: ./back
+      dockerfile: Dockerfile
+    image: anjonexus-back:latest
+    container_name: anjonexus_horizon
+    restart: unless-stopped
+    depends_on:
+      back:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    entrypoint: []
+    command:
+      - bash
+      - -c
+      - |
+        if [ -f "vendor/laravel/horizon/src/HorizonServiceProvider.php" ]; then
+          php artisan horizon
+        else
+          php artisan queue:work redis --queue=default,ia,spiders --tries=3 --timeout=120
+        fi
+    environment:
+      APP_NAME: "${APP_NAME:-Anjo Nexus}"
+      TERMOS_HMAC_KEY: ${TERMOS_HMAC_KEY:-desenvolvimento-exclusivo-termos-nao-usar-em-producao}
+      TERMOS_HMAC_KEY_ID: ${TERMOS_HMAC_KEY_ID:-v1}
+      TERMOS_RETENCAO_ANOS: ${TERMOS_RETENCAO_ANOS:-5}
+      APP_ENV: ${APP_ENV:-local}
+      APP_KEY: ${APP_KEY:-}
+      APP_DEBUG: ${APP_DEBUG:-true}
+      APP_URL: ${APP_URL:-http://localhost:8000}
+      FRONT_URL: ${FRONT_URL:-http://localhost:5500}
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-anjonexus}
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      SESSION_DRIVER: ${SESSION_DRIVER:-redis}
+      QUEUE_CONNECTION: ${QUEUE_CONNECTION:-redis}
+      CACHE_STORE: ${CACHE_STORE:-redis}
+      REDIS_CLIENT: ${REDIS_CLIENT:-phpredis}
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-null}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      MAIL_MAILER: ${MAIL_MAILER:-smtp}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-465}
+      MAIL_USERNAME: ${MAIL_USERNAME:-projetoanjonexus@gmail.com}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_ENCRYPTION: ${MAIL_ENCRYPTION:-ssl}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-projetoanjonexus@gmail.com}
+      MAIL_FROM_NAME: "${MAIL_FROM_NAME:-Anjo Nexus}"
+      ABACATEPAY_API_KEY: ${ABACATEPAY_API_KEY:-}
+      ABACATEPAY_WEBHOOK_SECRET: ${ABACATEPAY_WEBHOOK_SECRET:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    volumes:
+      - ./back:/var/www/html
+      - /var/www/html/vendor
+    networks:
+      - anjonexus_net
+
   scheduler:
     build:
       context: ./back
@@ -91,6 +179,8 @@ services:
     restart: unless-stopped
     depends_on:
       back:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     entrypoint: []
     command: ["php", "artisan", "schedule:work"]
@@ -110,9 +200,13 @@ services:
       DB_DATABASE: ${DB_DATABASE:-anjonexus}
       DB_USERNAME: root
       DB_PASSWORD: ${DB_ROOT_PASSWORD:-root}
-      SESSION_DRIVER: ${SESSION_DRIVER:-database}
-      QUEUE_CONNECTION: ${QUEUE_CONNECTION:-database}
-      CACHE_STORE: ${CACHE_STORE:-database}
+      SESSION_DRIVER: ${SESSION_DRIVER:-redis}
+      QUEUE_CONNECTION: ${QUEUE_CONNECTION:-redis}
+      CACHE_STORE: ${CACHE_STORE:-redis}
+      REDIS_CLIENT: ${REDIS_CLIENT:-phpredis}
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-null}
+      REDIS_PORT: ${REDIS_PORT:-6379}
       MAIL_MAILER: ${MAIL_MAILER:-smtp}
       MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
       MAIL_PORT: ${MAIL_PORT:-465}
@@ -144,6 +238,8 @@ services:
     depends_on:
       back:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     entrypoint: []
     command:
       - bash
@@ -174,9 +270,13 @@ services:
       DB_DATABASE: ${DB_DATABASE:-anjonexus}
       DB_USERNAME: root
       DB_PASSWORD: ${DB_ROOT_PASSWORD:-root}
-      SESSION_DRIVER: ${SESSION_DRIVER:-database}
-      QUEUE_CONNECTION: ${QUEUE_CONNECTION:-database}
-      CACHE_STORE: ${CACHE_STORE:-database}
+      SESSION_DRIVER: ${SESSION_DRIVER:-redis}
+      QUEUE_CONNECTION: ${QUEUE_CONNECTION:-redis}
+      CACHE_STORE: ${CACHE_STORE:-redis}
+      REDIS_CLIENT: ${REDIS_CLIENT:-phpredis}
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-null}
+      REDIS_PORT: ${REDIS_PORT:-6379}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
@@ -225,3 +325,5 @@ networks:
 volumes:
   mysql_data:
     name: anjonexus_mysql_data
+  redis_data:
+    name: anjonexus_redis_data
