@@ -1,4 +1,4 @@
-﻿import './guardaPortal.js?v=20261218';
+import './guardaPortal.js?v=20261218';
 import { limparStartupAtiva } from './servicoAutenticacao.js?v=20261218';
 
 export const CHAVE_AVISO_STARTUP_INDISPONIVEL = 'aviso_startup_indisponivel';
@@ -175,14 +175,14 @@ export async function requisicaoApi(endpoint, opcoes = {}) {
     }
 
     // Se o backend local (127.0.0.1:8000) retornar erro 500 (banco local offline/desconfigurado),
-    // tenta fallback automático para a API oficial na nuvem
+    // tenta fallback automático para a API oficial na nuvem apenas se a resposta for válida
     if (resposta && resposta.status >= 500 && (urlBaseEfetiva.includes('127.0.0.1:8000') || urlBaseEfetiva.includes('localhost:8000'))) {
         try {
             const respostaCloud = await fetch(`https://anjonexus.com.br/api${endpoint}`, {
                 ...opcoes,
                 headers: cabecalhos
             });
-            if (respostaCloud.ok || respostaCloud.status < 500) {
+            if (respostaCloud.ok) {
                 resposta = respostaCloud;
                 urlBaseEfetiva = 'https://anjonexus.com.br/api';
             }
