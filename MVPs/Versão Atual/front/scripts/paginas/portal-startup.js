@@ -186,6 +186,51 @@ async function carregar() {
     }
 }
 
+function configurarTabsMobile() {
+    const tabs = document.querySelectorAll('.mobile-tab-btn');
+    const board = document.getElementById('kanbanBoard');
+    if (!tabs.length || !board) return;
+
+    tabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const etapa = btn.dataset.target;
+            const targetCol = document.querySelector(`.kanban-readonly-column[data-etapa="${etapa}"]`);
+            if (targetCol) {
+                targetCol.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+            tabs.forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+        });
+    });
+
+    let scrollTimeout;
+    board.addEventListener('scroll', () => {
+        clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(() => {
+            const boardRect = board.getBoundingClientRect();
+            const cols = document.querySelectorAll('.kanban-readonly-column');
+            let colMaisProxima = null;
+            let menorDistancia = Infinity;
+
+            cols.forEach(col => {
+                const rect = col.getBoundingClientRect();
+                const distancia = Math.abs(rect.left - boardRect.left);
+                if (distancia < menorDistancia) {
+                    menorDistancia = distancia;
+                    colMaisProxima = col;
+                }
+            });
+
+            if (colMaisProxima) {
+                const etapa = colMaisProxima.dataset.etapa;
+                tabs.forEach(t => {
+                    t.classList.toggle('active', t.dataset.target === etapa);
+                });
+            }
+        }, 60);
+    }, { passive: true });
+}
+
 document.getElementById('sair')?.addEventListener('click', async () => {
     try {
         await requisicaoApi('/auth/logout', { method: 'POST' });
@@ -199,3 +244,4 @@ document.getElementById('sair')?.addEventListener('click', async () => {
 });
 
 carregar();
+configurarTabsMobile();
