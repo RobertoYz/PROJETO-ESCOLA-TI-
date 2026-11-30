@@ -3,7 +3,7 @@
 ## Status
 Aceito
 
-> Revisada pela [ADR 020B](./020B-revisao-modelo-de-custos-precificacao-e-benchmark-competitivo.md): custos de IA, imposto, cartão, armazenamento, benchmark e cotas de minutas atualizados.
+> Revisada pela [ADR 020B](./020B-revisao-modelo-de-custos-precificacao-e-benchmark.md): custos de IA, imposto, cartão, armazenamento, benchmark e cotas de minutas atualizados.
 
 ---
 
