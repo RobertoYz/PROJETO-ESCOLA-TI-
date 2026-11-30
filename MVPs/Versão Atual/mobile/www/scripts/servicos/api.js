@@ -174,6 +174,21 @@ export async function requisicaoApi(endpoint, opcoes = {}) {
         }
     }
 
+    // Se o backend local (127.0.0.1:8000) retornar erro 500 (banco local offline/desconfigurado),
+    // tenta fallback automático para a API oficial na nuvem
+    if (resposta && resposta.status >= 500 && (urlBaseEfetiva.includes('127.0.0.1:8000') || urlBaseEfetiva.includes('localhost:8000'))) {
+        try {
+            const respostaCloud = await fetch(`https://anjonexus.com.br/api${endpoint}`, {
+                ...opcoes,
+                headers: cabecalhos
+            });
+            if (respostaCloud.ok || respostaCloud.status < 500) {
+                resposta = respostaCloud;
+                urlBaseEfetiva = 'https://anjonexus.com.br/api';
+            }
+        } catch (_) {}
+    }
+
     if (resposta.ok && opcoes.respostaArquivo) return resposta;
     if (resposta.ok && opcoes.respostaBlob) return resposta.blob();
 
