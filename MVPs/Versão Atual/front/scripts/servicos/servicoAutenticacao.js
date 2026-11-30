@@ -1,4 +1,4 @@
-import { requisicaoApi } from './api.js?v=20261212';
+﻿import { requisicaoApi } from './api.js?v=20261213';
 
 const CHAVE_TOKEN = 'token_autenticacao';
 const CHAVE_TOKEN_PENDENCIA = 'token_pendencia';
@@ -9,34 +9,38 @@ const CHAVE_STARTUP_NOME = 'startup_ativa_nome';
 const CHAVE_USUARIO = 'usuario_logado';
 const CHAVE_USUARIO_NOME = 'usuario_nome';
 const CHAVE_USUARIO_EMAIL = 'usuario_email';
+const CHAVE_PERFIL_ATUALIZADO_EM = 'perfil_atualizado_em';
+const INTERVALO_CACHE_PERFIL_MS = 10 * 60 * 1000; // 10 minutos
 
 export function salvarUsuarioLogado(usuario) {
     if (!usuario) return;
-    const atual = obterUsuarioLogado() || {};
-    const perfilAcesso = usuario.perfil_acesso || atual.perfil_acesso || 'consultor_admin';
-    const isOwner = typeof usuario.is_owner === 'boolean'
-        ? usuario.is_owner
-        : (typeof atual.is_owner === 'boolean' ? atual.is_owner : perfilAcesso === 'consultor_admin');
-    const permissoes = Array.isArray(usuario.permissoes)
-        ? usuario.permissoes
-        : (Array.isArray(atual.permissoes) ? atual.permissoes : null);
+    try {
+        const atual = obterUsuarioLogado() || {};
+        const perfilAcesso = usuario.perfil_acesso || atual.perfil_acesso || 'consultor_admin';
+        const isOwner = typeof usuario.is_owner === 'boolean'
+            ? usuario.is_owner
+            : (typeof atual.is_owner === 'boolean' ? atual.is_owner : perfilAcesso === 'consultor_admin');
+        const permissoes = Array.isArray(usuario.permissoes)
+            ? usuario.permissoes
+            : (Array.isArray(atual.permissoes) ? atual.permissoes : null);
 
-    const dadosConsolidados = {
-        id: usuario.id ?? atual.id ?? null,
-        name: usuario.name || usuario.nome || atual.name || '',
-        email: usuario.email || atual.email || '',
-        perfil_acesso: perfilAcesso,
-        status: usuario.status || atual.status || 'ativo',
-        is_owner: isOwner,
-        permissoes: permissoes
-    };
-    localStorage.setItem(CHAVE_USUARIO, JSON.stringify(dadosConsolidados));
-    if (dadosConsolidados.name) {
-        localStorage.setItem(CHAVE_USUARIO_NOME, dadosConsolidados.name);
-    }
-    if (dadosConsolidados.email) {
-        localStorage.setItem(CHAVE_USUARIO_EMAIL, dadosConsolidados.email);
-    }
+        const dadosConsolidados = {
+            id: usuario.id ?? atual.id ?? null,
+            name: usuario.name || usuario.nome || atual.name || '',
+            email: usuario.email || atual.email || '',
+            perfil_acesso: perfilAcesso,
+            status: usuario.status || atual.status || 'ativo',
+            is_owner: isOwner,
+            permissoes: permissoes
+        };
+        localStorage.setItem(CHAVE_USUARIO, JSON.stringify(dadosConsolidados));
+        if (dadosConsolidados.name) {
+            localStorage.setItem(CHAVE_USUARIO_NOME, dadosConsolidados.name);
+        }
+        if (dadosConsolidados.email) {
+            localStorage.setItem(CHAVE_USUARIO_EMAIL, dadosConsolidados.email);
+        }
+    } catch (_) {}
 }
 
 export function usuarioEhTitular(usuario = null) {
@@ -95,12 +99,28 @@ export function obterUsuarioLogado() {
 }
 
 export function limparUsuarioLogado() {
-    localStorage.removeItem(CHAVE_USUARIO);
-    localStorage.removeItem(CHAVE_USUARIO_NOME);
-    localStorage.removeItem(CHAVE_USUARIO_EMAIL);
+    try {
+        localStorage.removeItem(CHAVE_USUARIO);
+        localStorage.removeItem(CHAVE_USUARIO_NOME);
+        localStorage.removeItem(CHAVE_USUARIO_EMAIL);
+        sessionStorage.removeItem(CHAVE_PERFIL_ATUALIZADO_EM);
+    } catch (_) {}
 }
 
-export async function obterPerfilUsuario() {
+export async function obterPerfilUsuario(forcarAtualizacao = false) {
+    if (!forcarAtualizacao) {
+        try {
+            const usuarioSalvo = obterUsuarioLogado();
+            const ultimoFetch = sessionStorage.getItem(CHAVE_PERFIL_ATUALIZADO_EM);
+            if (usuarioSalvo && ultimoFetch) {
+                const diff = Date.now() - Number(ultimoFetch);
+                if (!Number.isNaN(diff) && diff < INTERVALO_CACHE_PERFIL_MS) {
+                    return usuarioSalvo;
+                }
+            }
+        } catch (_) {}
+    }
+
     try {
         const resposta = await requisicaoApi('/auth/perfil', {
             method: 'GET'
@@ -108,6 +128,9 @@ export async function obterPerfilUsuario() {
         const usuario = resposta.usuario || resposta.dados?.usuario || resposta;
         if (usuario && (usuario.name || usuario.email)) {
             salvarUsuarioLogado(usuario);
+            try {
+                sessionStorage.setItem(CHAVE_PERFIL_ATUALIZADO_EM, String(Date.now()));
+            } catch (_) {}
             return usuario;
         }
     } catch (_) {
@@ -301,24 +324,40 @@ export function usuarioEstaAutenticado() {
 }
 
 export function salvarStartupAtiva(id, nome) {
-    localStorage.setItem(CHAVE_STARTUP_ID, String(id));
-    localStorage.setItem(CHAVE_STARTUP_NOME, nome);
+    try {
+        const idAnterior = localStorage.getItem(CHAVE_STARTUP_ID);
+        if (idAnterior !== String(id)) {
+            localStorage.removeItem(`alertas_verificados_em_${id}`);
+        }
+        localStorage.setItem(CHAVE_STARTUP_ID, String(id));
+        localStorage.setItem(CHAVE_STARTUP_NOME, nome);
+    } catch (_) {}
 }
 
 export function obterStartupAtiva() {
-    const id = localStorage.getItem(CHAVE_STARTUP_ID);
-    const nome = localStorage.getItem(CHAVE_STARTUP_NOME);
-    if (!id) return null;
-    return { id, nome };
+    try {
+        const id = localStorage.getItem(CHAVE_STARTUP_ID);
+        const nome = localStorage.getItem(CHAVE_STARTUP_NOME);
+        if (!id) return null;
+        return { id, nome };
+    } catch (_) {
+        return null;
+    }
 }
 
 export function limparStartupAtiva() {
-    localStorage.removeItem(CHAVE_STARTUP_ID);
-    localStorage.removeItem(CHAVE_STARTUP_NOME);
+    try {
+        localStorage.removeItem(CHAVE_STARTUP_ID);
+        localStorage.removeItem(CHAVE_STARTUP_NOME);
+    } catch (_) {}
 }
 
 export function possuiStartupSelecionada() {
-    return Boolean(localStorage.getItem(CHAVE_STARTUP_ID));
+    try {
+        return Boolean(localStorage.getItem(CHAVE_STARTUP_ID));
+    } catch (_) {
+        return false;
+    }
 }
 
 /**

@@ -690,6 +690,8 @@ class AuthController extends Controller
             return response()->json(['message' => 'Usuário não autenticado.'], 401);
         }
 
+        $usuario->loadMissing('agencia');
+
         return response()->json([
             'status' => 'sucesso',
             'id' => $usuario->id,

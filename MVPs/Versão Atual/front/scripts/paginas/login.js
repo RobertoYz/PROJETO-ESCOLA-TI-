@@ -1,4 +1,4 @@
-import {
+﻿import {
     limparUsuarioLogado,
     realizarLogin,
     salvarToken,
@@ -8,8 +8,8 @@ import {
     salvarAgenciaPendencia,
     limparDadosPendencia,
     salvarUsuarioLogado
-} from '../servicos/servicoAutenticacao.js?v=20261212';
-import { inicializarTema } from '../componentes/tema.js?v=20261212';
+} from '../servicos/servicoAutenticacao.js?v=20261213';
+import { inicializarTema } from '../componentes/tema.js?v=20261213';
 
 inicializarTema();
 

@@ -1,14 +1,14 @@
-import {
+﻿import {
     usuarioEstaAutenticado,
     obterUsuarioLogado,
     obterPerfilUsuario,
     atualizarPerfilUsuario,
     cancelarContaDefinitivamente,
     usuarioEhTitular
-} from '../servicos/servicoAutenticacao.js?v=20261212';
-import { inicializarTema } from '../componentes/tema.js?v=20261212';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261212';
-import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261212';
+} from '../servicos/servicoAutenticacao.js?v=20261213';
+import { inicializarTema } from '../componentes/tema.js?v=20261213';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261213';
+import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261213';
 
 inicializarTema();
 
@@ -71,7 +71,7 @@ function preencherDadosNaTela(usuario) {
 }
 
 preencherDadosNaTela(usuarioInicial);
-obterPerfilUsuario().then((usuarioApi) => {
+obterPerfilUsuario(true).then((usuarioApi) => {
     if (usuarioApi) preencherDadosNaTela(usuarioApi);
 });
 

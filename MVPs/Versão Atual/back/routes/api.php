@@ -183,5 +183,8 @@ Route::get('/deploy/executar-migracoes', function (\Illuminate\Http\Request $req
     \Illuminate\Support\Facades\Artisan::call('optimize:clear');
     $out3 = \Illuminate\Support\Facades\Artisan::output();
 
-    return response("<pre style='background:#0f172a;color:#38bdf8;padding:20px;border-radius:8px;font-family:monospace;font-size:14px;'><strong>🚀 DEPLOY EXECUTADO COM SUCESSO:</strong>\n\n[1] MIGRATIONS:\n{$out1}\n[2] SEEDER ADMIN GLOBAL:\n{$out2}\n[3] LIMPEZA DE CACHE:\n{$out3}</pre>");
+    \Illuminate\Support\Facades\Artisan::call('optimize');
+    $out4 = \Illuminate\Support\Facades\Artisan::output();
+
+    return response("<pre style='background:#0f172a;color:#38bdf8;padding:20px;border-radius:8px;font-family:monospace;font-size:14px;'><strong>🚀 DEPLOY EXECUTADO COM SUCESSO:</strong>\n\n[1] MIGRATIONS:\n{$out1}\n[2] SEEDER ADMIN GLOBAL:\n{$out2}\n[3] LIMPEZA DE CACHE:\n{$out3}\n[4] OTIMIZACAO (CACHE CONFIG/ROTAS):\n{$out4}</pre>");
 });

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Componente Global de Cabeçalho (Seletor Simples de Startup + Notificações Agrupadas + Menu do Usuário)
  * - Seletor de startup limpo: avatar + nome + seta (sem rótulo pequeno e sem caixa dentro de caixa).
  * - Ícone de engrenagem Phosphor (ph-gear) para configurar cada startup.
@@ -16,22 +16,23 @@ import {
     removerToken,
     usuarioEhTitular,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js?v=20261212';
-import { atualizarVisibilidadeSidebarEquipe } from './sidebarGlobal.js?v=20261212';
-import { requisicaoApi, tratarStartupIndisponivel } from '../servicos/api.js?v=20261212';
-import { listarStartupsDaConsultoria } from '../servicos/servicoStartups.js?v=20261212';
+} from '../servicos/servicoAutenticacao.js?v=20261213';
+import { atualizarVisibilidadeSidebarEquipe } from './sidebarGlobal.js?v=20261213';
+import { requisicaoApi, tratarStartupIndisponivel } from '../servicos/api.js?v=20261213';
+import { listarStartupsDaConsultoria } from '../servicos/servicoStartups.js?v=20261213';
 import {
+    listarAlertasMatch,
     verificarAlertasMatch,
     marcarAlertaComoLido,
     marcarTodosAlertasComoLidos,
+    listarAlertasPrazosCriticos,
     verificarAlertasPrazosCriticos,
     marcarAlertaPrazoComoLido,
     marcarTodosAlertasPrazoComoLidos,
     dispararEmailAlertaPrazo
-} from '../servicos/servicoAlertas.js?v=20261212';
-import { listarEditais, calcularDiasRestantes } from '../servicos/servicoEditais.js?v=20261212';
+} from '../servicos/servicoAlertas.js?v=20261213';
 
-const VERSAO_ASSETS = '20261212';
+const VERSAO_ASSETS = '20261213';
 
 function obterIniciais(nome) {
     const partes = String(nome || 'AN').trim().split(/\s+/).filter(Boolean);
@@ -1248,7 +1249,26 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
 
         if (ehOwner) {
             try {
-                const dadosAssinatura = await requisicaoApi('/assinatura/atual', { method: 'GET' });
+                let dadosAssinatura = null;
+                const agora = Date.now();
+                const ultimaAssinaturaEm = sessionStorage.getItem('assinatura_atualizada_em');
+                const cacheAssinatura = sessionStorage.getItem('assinatura_atual_cache');
+
+                if (cacheAssinatura && ultimaAssinaturaEm) {
+                    const diffAssinatura = agora - Number(ultimaAssinaturaEm);
+                    if (!Number.isNaN(diffAssinatura) && diffAssinatura < 10 * 60 * 1000) {
+                        dadosAssinatura = JSON.parse(cacheAssinatura);
+                    }
+                }
+
+                if (!dadosAssinatura) {
+                    dadosAssinatura = await requisicaoApi('/assinatura/atual', { method: 'GET' });
+                    try {
+                        sessionStorage.setItem('assinatura_atual_cache', JSON.stringify(dadosAssinatura));
+                        sessionStorage.setItem('assinatura_atualizada_em', String(agora));
+                    } catch (_) {}
+                }
+
                 aplicarAlertaProativoAssinatura(dadosAssinatura);
             } catch (_) {}
         }
@@ -1307,6 +1327,9 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
             btnGear.addEventListener('click', (e) => {
                 e.stopPropagation();
                 fecharDropdownStartups();
+                try {
+                    localStorage.removeItem(`alertas_verificados_em_${st.id}`);
+                } catch (_) {}
                 salvarStartupAtiva(st.id, nomeExibicao);
                 window.location.href = `minhas-startups.html?id=${encodeURIComponent(st.id)}`;
             });
@@ -1314,6 +1337,9 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
             itemEl.addEventListener('click', (e) => {
                 if (e.target.closest('.btn-engrenagem-startup')) return;
                 e.stopPropagation();
+                try {
+                    localStorage.removeItem(`alertas_verificados_em_${st.id}`);
+                } catch (_) {}
                 salvarStartupAtiva(st.id, nomeExibicao);
                 startupAtiva = { id: String(st.id), nome: nomeExibicao };
                 atualizarGatilhoStartup();
@@ -1322,6 +1348,7 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
 
                 if (options.onTrocarStartup) {
                     options.onTrocarStartup(st.id, nomeExibicao);
+                    atualizarTodosAlertas(st.id, true);
                 } else {
                     window.location.reload();
                 }
@@ -1677,13 +1704,45 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
         renderizarCentralAlertas();
     });
 
-    async function atualizarTodosAlertas(stId) {
+    const INTERVALO_VERIFICACAO_ALERTAS_MS = 6 * 60 * 60 * 1000; // 6 horas
+
+    async function atualizarTodosAlertas(stId, forcarVerificacao = false) {
         if (!stId) return;
         try {
-            const [resMatch, resPrazos] = await Promise.allSettled([
-                verificarAlertasMatch(stId),
-                verificarAlertasPrazosCriticos(stId, 15)
-            ]);
+            let deveVerificar = Boolean(forcarVerificacao);
+            if (!deveVerificar) {
+                try {
+                    const ultimaVerificacao = localStorage.getItem(`alertas_verificados_em_${stId}`);
+                    if (!ultimaVerificacao) {
+                        deveVerificar = true;
+                    } else {
+                        const diff = Date.now() - Number(ultimaVerificacao);
+                        if (Number.isNaN(diff) || diff > INTERVALO_VERIFICACAO_ALERTAS_MS) {
+                            deveVerificar = true;
+                        }
+                    }
+                } catch (_) {
+                    deveVerificar = true;
+                }
+            }
+
+            let resMatch;
+            let resPrazos;
+
+            if (deveVerificar) {
+                [resMatch, resPrazos] = await Promise.allSettled([
+                    verificarAlertasMatch(stId),
+                    verificarAlertasPrazosCriticos(stId, 15)
+                ]);
+                try {
+                    localStorage.setItem(`alertas_verificados_em_${stId}`, String(Date.now()));
+                } catch (_) {}
+            } else {
+                [resMatch, resPrazos] = await Promise.allSettled([
+                    listarAlertasMatch(stId),
+                    listarAlertasPrazosCriticos(stId)
+                ]);
+            }
 
             if (resMatch.status === 'fulfilled' && resMatch.value?.sucesso) {
                 alertasMatch = (resMatch.value.dados || []).map(a => ({ ...a, _tipo: 'match' }));
@@ -1702,46 +1761,20 @@ export async function inicializarSeletorGlobal(containerId, options = {}) {
                 } catch (_) {}
             }
 
-            if (alertasMatch.length === 0 && alertasPrazos.length === 0) {
-                try {
-                    const editais = await listarEditais({ startupId: stId });
-                    if (Array.isArray(editais) && editais.length > 0) {
-                        const calculados = [];
-                        editais.forEach((ed) => {
-                            const dias = calcularDiasRestantes(ed.deadline);
-                            if (dias !== null && dias >= 0 && dias <= 15) {
-                                const nivel = dias <= 3 ? 'critico' : (dias <= 7 ? 'urgente' : 'atencao');
-                                calculados.push({
-                                    id: `fallback_prazo_${ed.id}`,
-                                    edital_id: ed.id,
-                                    _tipo: 'prazos',
-                                    nivel_urgencia: nivel,
-                                    dias_restantes: dias,
-                                    titulo: ed.name || ed.title,
-                                    mensagem: dias === 0
-                                        ? `O edital encerra hoje (${ed.deadline}). Conclua sua submissão.`
-                                        : `Faltam ${dias} dias para o encerramento das inscrições (${ed.deadline}).`,
-                                    lido: false,
-                                    edital: { title: ed.name || ed.title }
-                                });
-                            }
-                        });
-                        calculados.sort((a, b) => a.dias_restantes - b.dias_restantes);
-                        alertasPrazos = calculados.slice(0, 10);
-                    }
-                } catch (_) {}
-            }
-
             renderizarCentralAlertas();
 
             const alertaMaisCritico = alertasPrazos.find(a => !a.lido && a.nivel_urgencia === 'critico');
-            if (alertaMaisCritico && !sessionStorage.getItem('anjo_popup_silenciado_sessao')) {
-                const chaveDispensado = `anjo_notif_dispensada_${alertaMaisCritico._tipo}_${alertaMaisCritico.id}`;
-                const chaveSessao = `anjo_notif_visto_${alertaMaisCritico._tipo}_${alertaMaisCritico.id}`;
-                if (!localStorage.getItem(chaveDispensado) && !sessionStorage.getItem(chaveSessao)) {
-                    sessionStorage.setItem(chaveSessao, '1');
-                    setTimeout(() => exibirPopUpNotificacao(alertaMaisCritico), 1200);
-                }
+            if (alertaMaisCritico) {
+                try {
+                    if (!sessionStorage.getItem('anjo_popup_silenciado_sessao')) {
+                        const chaveDispensado = `anjo_notif_dispensada_${alertaMaisCritico._tipo}_${alertaMaisCritico.id}`;
+                        const chaveSessao = `anjo_notif_visto_${alertaMaisCritico._tipo}_${alertaMaisCritico.id}`;
+                        if (!localStorage.getItem(chaveDispensado) && !sessionStorage.getItem(chaveSessao)) {
+                            sessionStorage.setItem(chaveSessao, '1');
+                            setTimeout(() => exibirPopUpNotificacao(alertaMaisCritico), 1200);
+                        }
+                    }
+                } catch (_) {}
             }
         } catch (_) {
             renderizarCentralAlertas();

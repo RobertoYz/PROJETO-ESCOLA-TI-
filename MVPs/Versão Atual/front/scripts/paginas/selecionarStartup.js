@@ -1,4 +1,4 @@
-import {
+﻿import {
     usuarioEstaAutenticado,
     salvarStartupAtiva,
     obterUsuarioLogado,
@@ -6,14 +6,14 @@ import {
     removerToken,
     usuarioEhTitular,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js?v=20261212';
-import { listarStartupsComCota } from '../servicos/servicoStartups.js?v=20261212';
-import { CHAVE_AVISO_STARTUP_INDISPONIVEL } from '../servicos/api.js?v=20261212';
+} from '../servicos/servicoAutenticacao.js?v=20261213';
+import { listarStartupsComCota } from '../servicos/servicoStartups.js?v=20261213';
+import { CHAVE_AVISO_STARTUP_INDISPONIVEL } from '../servicos/api.js?v=20261213';
 import {
     abrirModalMinhaAssinatura,
     exibirModalLimiteStartups
-} from '../componentes/seletorGlobalStartup.js?v=20261212';
-import { inicializarTema } from '../componentes/tema.js?v=20261212';
+} from '../componentes/seletorGlobalStartup.js?v=20261213';
+import { inicializarTema } from '../componentes/tema.js?v=20261213';
 
 inicializarTema();
 

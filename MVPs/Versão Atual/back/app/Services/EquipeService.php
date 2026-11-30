@@ -40,12 +40,14 @@ class EquipeService
      */
     public function listarMembros(User $actor): array
     {
+        $actor->loadMissing('agencia');
+
         if (!$this->policy->viewAny($actor)) {
             throw new AuthorizationException('Você não possui permissão para visualizar ou gerenciar a equipe.');
         }
 
         $agencia = $actor->agencia?->fresh();
-        $membros = User::where('agencia_id', $actor->agencia_id)
+        $membros = User::with('agencia')->where('agencia_id', $actor->agencia_id)
             ->orderByRaw("CASE WHEN id = ? THEN 0 ELSE 1 END", [$agencia?->owner_id ?? 0])
             ->orderBy('name', 'asc')
             ->get();
