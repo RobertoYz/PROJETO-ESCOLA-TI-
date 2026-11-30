@@ -445,11 +445,11 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     gap: var(--esp-5);
+    padding-top: var(--esp-4); /* espaço para a etiqueta do plano em destaque */
 }
 
 .plano-card { align-items: flex-start; }
 .plano-card .btn { margin-top: auto; }
-.plano-card:has(.selo-primario) { border-color: var(--cor-primaria); }
 .plano-beneficios { padding-inline-start: var(--esp-5); }
 .plano-beneficios li + li { margin-top: var(--esp-2); }
 #painel-pix[hidden], #painel-confirmacao[hidden], #resumo-pre-cadastro[hidden] { display: none; }

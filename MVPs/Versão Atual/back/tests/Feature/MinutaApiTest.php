@@ -86,7 +86,7 @@ class MinutaApiTest extends TestCase
         $response = $this->actingAs($this->usuario, 'sanctum')
             ->postJson('/api/minutas/gerar', $payload);
 
-        $response->assertStatus(201)
+        $response->assertJsonPath('consumo.usadas', 1)->assertStatus(201)
             ->assertJson([
                 'sucesso' => true,
                 'message' => 'Minuta gerada com sucesso pela Inteligência Artificial.'
@@ -144,7 +144,7 @@ class MinutaApiTest extends TestCase
             'status' => 'concluido'
         ]);
 
-        $response = $this->getJson("/api/minutas?edital_id={$this->edital->id}");
+        $response = $this->actingAs($this->usuario, 'sanctum')->getJson("/api/minutas?edital_id={$this->edital->id}");
 
         $response->assertStatus(200)
             ->assertJson([
@@ -225,7 +225,7 @@ class MinutaApiTest extends TestCase
             'status' => 'concluido'
         ]);
 
-        $response = $this->get("/api/minutas/{$minuta->id}/exportar-docx");
+        $response = $this->actingAs($this->usuario, 'sanctum')->get("/api/minutas/{$minuta->id}/exportar-docx");
 
         $response->assertStatus(200);
         $this->assertTrue(
@@ -278,7 +278,7 @@ class MinutaApiTest extends TestCase
             'startup_id' => $this->startup->id,
             'edital_id' => $this->edital->id,
             'user_id' => $this->usuario->id,
-            'versao' => 1,
+            'versao' => 2,
             'titulo_projeto' => 'Minuta 2',
             'ideia_projeto' => 'Ideia 2',
             'conteudo_gerado' => 'Conteudo 2',
@@ -307,5 +307,41 @@ class MinutaApiTest extends TestCase
             ->assertJsonPath('consumo.usadas', 2)
             ->assertJsonPath('consumo.limite', 2);
     }
-}
 
+    public function test_fluxo_de_versoes_preserva_credito_e_reaponta_filhas(): void
+    {
+        $v1 = Minuta::create(['startup_id' => $this->startup->id, 'edital_id' => $this->edital->id, 'conteudo_gerado' => 'Original']);
+        $this->actingAs($this->usuario, 'sanctum');
+        $url = '/api/minutas/'.$v1->id;
+        $this->deleteJson($url)->assertConflict();
+        $v2 = $this->putJson($url, ['conteudo_gerado' => 'Revisão A'])->assertOk()->assertJsonPath('dados.versao', 2)->json('dados.id');
+        $this->putJson($url, ['conteudo_gerado' => 'Revisão B'])->assertOk()->assertJsonPath('dados.versao', 3);
+        $this->getJson('/api/minutas/consumo')->assertJsonPath('dados.usadas', 1);
+        $this->deleteJson($url)->assertNoContent();
+        $this->assertSoftDeleted($v1);
+        $this->assertNull(Minuta::findOrFail($v2)->parent_minuta_id);
+        $this->getJson('/api/minutas/consumo')->assertJsonPath('dados.usadas', 1);
+        $this->getJson('/api/assinatura/atual')->assertJsonPath('creditos_minutas.usadas', 1);
+    }
+
+    public function test_minutas_exigem_autenticacao(): void
+    {
+        $this->getJson('/api/minutas/1')->assertUnauthorized();
+        $this->postJson('/api/ia/match-editais')->assertUnauthorized();
+    }
+
+    public function test_minuta_de_outra_agencia_nao_e_visivel(): void
+    {
+        $minuta = Minuta::create(['startup_id' => $this->startup->id, 'edital_id' => $this->edital->id, 'conteudo_gerado' => 'Restrito']);
+        $outra = Agencia::create(['nome' => 'Outra', 'plano_id' => $this->agencia->plano_id, 'status_pagamento' => 'ativo']);
+        $this->usuario->update(['agencia_id' => $outra->id]);
+        $this->actingAs($this->usuario->fresh(), 'sanctum');
+        $url = '/api/minutas/'.$minuta->id;
+        $this->getJson('/api/minutas')->assertJsonCount(0, 'dados.data');
+        $this->getJson($url)->assertNotFound();
+        $this->putJson($url, ['conteudo_gerado' => 'Alterado'])->assertNotFound();
+        $this->deleteJson($url)->assertNotFound();
+        $this->getJson($url.'/exportar-docx')->assertNotFound();
+        $this->getJson($url.'/exportar-pdf')->assertNotFound();
+    }
+}

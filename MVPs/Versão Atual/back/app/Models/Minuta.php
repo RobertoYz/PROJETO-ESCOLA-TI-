@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Minuta extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'startup_id',
@@ -15,6 +16,7 @@ class Minuta extends Model
         'user_id',
         'kanban_card_id',
         'versao',
+        'origem',
         'parent_minuta_id',
         'titulo_projeto',
         'ideia_projeto',

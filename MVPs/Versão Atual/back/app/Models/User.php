@@ -21,7 +21,6 @@ class User extends Authenticatable
         'password',
         'agencia_id',
         'perfil_acesso',
-        'role',
         'permissoes',
         'status',
         'convite_token',
@@ -37,16 +36,6 @@ class User extends Authenticatable
         'convite_token',
         'convite_codigo_criptografado',
     ];
-
-    public function setRoleAttribute($value): void
-    {
-        $this->attributes['perfil_acesso'] = $value;
-    }
-
-    public function getRoleAttribute(): string
-    {
-        return $this->attributes['perfil_acesso'] ?? 'consultor_admin';
-    }
 
     protected function casts(): array
     {

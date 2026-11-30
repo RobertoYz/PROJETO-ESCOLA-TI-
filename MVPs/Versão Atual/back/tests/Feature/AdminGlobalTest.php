@@ -48,7 +48,6 @@ class AdminGlobalTest extends TestCase
             'password' => bcrypt('Senha@123'),
             'agencia_id' => $this->agencia->id,
             'perfil_acesso' => 'consultor_admin',
-            'role' => 'consultor_admin',
             'status' => 'ativo',
             'email_verified_at' => now(),
         ]);
@@ -60,7 +59,6 @@ class AdminGlobalTest extends TestCase
             'email' => 'admin@anjonexus.com.br',
             'password' => bcrypt('Admin@2026!'),
             'perfil_acesso' => 'admin_global',
-            'role' => 'admin_global',
             'status' => 'ativo',
             'email_verified_at' => now(),
         ]);
@@ -354,9 +352,17 @@ class AdminGlobalTest extends TestCase
             ->assertJsonPath('codigo_erro', 'CONSULTORIA_SUSPENSA');
 
         // 5. Empresa tenta burlar o bloqueio chamando 'consultarPagamentoAnterior'
+        //    Só com o e-mail não identifica ninguém (auditoria A1)
         $this->getJson("/api/pagamentos/consultar-anterior?email={$this->usuarioComum->email}")
+            ->assertStatus(404);
+
+        //    Mesmo com um token de pendência válido, a suspensão administrativa continua valendo
+        $tokenPendencia = $this->usuarioComum->createToken('token_pendencia', ['pagamento:gerenciar'])->plainTextToken;
+        $this->withHeader('X-Pending-Token', $tokenPendencia)
+            ->getJson('/api/pagamentos/consultar-anterior')
             ->assertForbidden()
             ->assertJsonPath('codigo_erro', 'CONSULTORIA_SUSPENSA');
+        $this->app['auth']->forgetGuards();
 
         // 6. Middleware CheckPagamentoAtivo bloqueia o acesso mesmo se autenticado
         $this->actingAs($this->usuarioComum)

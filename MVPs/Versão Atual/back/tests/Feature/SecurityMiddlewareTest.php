@@ -130,10 +130,87 @@ class SecurityMiddlewareTest extends TestCase
                 'email' => $usuario->email
             ]);
 
-        $response->assertStatus(400)
-            ->assertJson([
-                'message' => 'Não é permitido cancelar uma conta com assinatura ativa.'
-            ]);
+        $response->assertStatus(403);
+        $this->assertDatabaseHas('agencias', ['id' => $agenciaAtiva->id]);
+    }
+
+    /**
+     * Auditoria A1: só o e-mail não identifica ninguém — ninguém apaga a conta de outra pessoa.
+     */
+    public function test_cancelar_cadastro_pendente_so_com_email_nao_apaga_nada(): void
+    {
+        $agencia = Agencia::create([
+            'nome' => 'Agência Vítima',
+            'plano_id' => $this->plano->id,
+            'status_pagamento' => 'pendente'
+        ]);
+        $vitima = User::create([
+            'name' => 'Vítima',
+            'email' => 'vitima@agencia.com',
+            'password' => bcrypt('Senha@12345'),
+            'agencia_id' => $agencia->id
+        ]);
+
+        $this->deleteJson('/api/auth/cancelar-cadastro-pendente', ['email' => $vitima->email])
+            ->assertStatus(401);
+        $this->withHeader('X-Pending-Email', $vitima->email)
+            ->deleteJson('/api/auth/cancelar-cadastro-pendente')
+            ->assertStatus(401);
+
+        $this->assertDatabaseHas('agencias', ['id' => $agencia->id]);
+        $this->assertDatabaseHas('users', ['id' => $vitima->id]);
+    }
+
+    /**
+     * Auditoria A1: cliente que já pagou e cuja assinatura venceu NÃO é apagado por esta rota,
+     * mesmo com o próprio token (deve usar o cancelamento com senha).
+     */
+    public function test_cancelar_cadastro_pendente_preserva_cliente_com_assinatura_vencida(): void
+    {
+        $agencia = Agencia::create([
+            'nome' => 'Agência Ex-Cliente',
+            'plano_id' => $this->plano->id,
+            'status_pagamento' => 'suspenso',
+            'assinatura_expira_em' => now()->subDays(10),
+        ]);
+        $usuario = User::create([
+            'name' => 'Ex-Cliente',
+            'email' => 'ex@agencia.com',
+            'password' => bcrypt('Senha@12345'),
+            'agencia_id' => $agencia->id
+        ]);
+        $token = $usuario->createToken('token_pendencia', ['pagamento:gerenciar'])->plainTextToken;
+
+        $this->withHeader('X-Pending-Token', $token)
+            ->deleteJson('/api/auth/cancelar-cadastro-pendente')
+            ->assertStatus(403);
+
+        $this->assertDatabaseHas('agencias', ['id' => $agencia->id]);
+    }
+
+    /**
+     * Auditoria A1: quem nunca pagou continua podendo desistir do cadastro com o próprio token.
+     */
+    public function test_cancelar_cadastro_pendente_com_token_apaga_cadastro_que_nunca_pagou(): void
+    {
+        $agencia = Agencia::create([
+            'nome' => 'Agência Desistente',
+            'plano_id' => $this->plano->id,
+            'status_pagamento' => 'pendente'
+        ]);
+        $usuario = User::create([
+            'name' => 'Desistente',
+            'email' => 'desiste@agencia.com',
+            'password' => bcrypt('Senha@12345'),
+            'agencia_id' => $agencia->id
+        ]);
+        $token = $usuario->createToken('token_pendencia', ['pagamento:gerenciar'])->plainTextToken;
+
+        $this->withHeader('X-Pending-Token', $token)
+            ->deleteJson('/api/auth/cancelar-cadastro-pendente')
+            ->assertStatus(200);
+
+        $this->assertDatabaseMissing('agencias', ['id' => $agencia->id]);
     }
 }
 

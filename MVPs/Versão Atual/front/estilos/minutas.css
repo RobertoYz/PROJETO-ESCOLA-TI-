@@ -171,3 +171,14 @@
         min-height: 22rem;
     }
 }
+
+.minutas-aviso-sem-edital {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--esp-2);
+    margin-top: var(--esp-4);
+}
+
+.minutas-versao { flex-wrap: wrap; }
+.minutas-versao .btn, .minutas-acoes .btn { min-height: var(--controle-md); }
+.minutas-versao-textos { flex: 1 1 12rem; min-width: 0; }

@@ -1,5 +1,5 @@
-import { redefinirSenha } from '../servicos/servicoAutenticacao.js?v=20261205';
-import { inicializarTema } from '../componentes/tema.js?v=20261205';
+import { redefinirSenha } from '../servicos/servicoAutenticacao.js?v=20261212';
+import { inicializarTema } from '../componentes/tema.js?v=20261212';
 
 inicializarTema();
 

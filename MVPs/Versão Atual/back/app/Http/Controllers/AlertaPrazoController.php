@@ -54,7 +54,16 @@ class AlertaPrazoController extends Controller
             $usuario = $request->user();
             $startup = null;
             if ($request->filled('startup_id')) {
-                $startup = Startup::find($request->input('startup_id'));
+                // Só startups da própria agência (auditoria B1)
+                $startup = Startup::where('agencia_id', $usuario->agencia_id)
+                    ->find($request->input('startup_id'));
+
+                if (!$startup || !$usuario->agencia_id) {
+                    return response()->json([
+                        'sucesso' => false,
+                        'message' => 'Startup não encontrada.'
+                    ], 404);
+                }
             }
 
             $diasMaximos = (int) $request->input('dias_maximos', 15);
@@ -70,9 +79,11 @@ class AlertaPrazoController extends Controller
                 'dados' => $alertas
             ]);
         } catch (Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Falha ao verificar prazos críticos', ['erro' => $e->getMessage()]);
+
             return response()->json([
                 'sucesso' => false,
-                'message' => 'Falha ao verificar prazos críticos: ' . $e->getMessage()
+                'message' => 'Não foi possível verificar os prazos agora. Tente novamente em instantes.'
             ], 500);
         }
     }

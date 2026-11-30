@@ -1,4 +1,4 @@
-import { requisicaoApi } from './api.js?v=20261205';
+import { requisicaoApi } from './api.js?v=20261212';
 
 const CHAVE_TOKEN = 'token_autenticacao';
 const CHAVE_TOKEN_PENDENCIA = 'token_pendencia';
@@ -205,33 +205,18 @@ export async function realizarLogin(credenciais) {
     return resposta;
 }
 
+// O token de pendência vai no cabeçalho X-Pending-Token (requisicaoApi cuida disso).
+// Nada de e-mail ou token na URL: a API não aceita mais e-mail como identificação (auditoria A1)
+// e URL fica registrada em logs e no histórico do navegador.
 export async function consultarPagamentoAnterior() {
-    const email = obterEmailPendencia();
-    const tokenPend = obterTokenPendencia();
-    const params = new URLSearchParams();
-    if (email) params.set('email', email);
-    if (tokenPend) params.set('token_pendencia', tokenPend);
-    const query = params.toString() ? `?${params.toString()}` : '';
-
-    return await requisicaoApi(`/pagamentos/consultar-anterior${query}`, {
+    return await requisicaoApi('/pagamentos/consultar-anterior', {
         method: 'GET'
     });
 }
 
 export async function cancelarCadastroPendente() {
-    const email = obterEmailPendencia();
-    const tokenPend = obterTokenPendencia();
-    const params = new URLSearchParams();
-    if (email) params.set('email', email);
-    if (tokenPend) params.set('token_pendencia', tokenPend);
-    const query = params.toString() ? `?${params.toString()}` : '';
-
-    return await requisicaoApi(`/auth/cancelar-cadastro-pendente${query}`, {
-        method: 'DELETE',
-        body: JSON.stringify({
-            email: email || undefined,
-            token_pendencia: tokenPend || undefined
-        })
+    return await requisicaoApi('/auth/cancelar-cadastro-pendente', {
+        method: 'DELETE'
     });
 }
 
@@ -343,12 +328,19 @@ export function possuiStartupSelecionada() {
  * Sem login vai para login.html; sem startup ativa vai para
  * selecionar-startup.html?motivo=sem-startup. Nesses casos a promessa nunca
  * resolve, então o restante do módulo não roda e nenhum dado é carregado.
+ *
+ * `permitirAdminGlobal: true` libera o Administrador Global, que nunca tem startup:
+ * usado só no catálogo (Radar e detalhe do edital), que ele consulta sem startup.
+ * Nesse caso a promessa resolve com null.
  */
-export function exigirStartupAtiva() {
+export function exigirStartupAtiva({ permitirAdminGlobal = false } = {}) {
     const interromper = () => new Promise(() => {});
     if (!usuarioEstaAutenticado()) {
         window.location.replace('login.html');
         return interromper();
+    }
+    if (permitirAdminGlobal && obterUsuarioLogado()?.perfil_acesso === 'admin_global') {
+        return Promise.resolve(null);
     }
     if (!possuiStartupSelecionada()) {
         window.location.replace('selecionar-startup.html?motivo=sem-startup');

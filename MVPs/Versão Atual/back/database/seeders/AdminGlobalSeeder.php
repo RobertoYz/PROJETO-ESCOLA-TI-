@@ -22,7 +22,6 @@ class AdminGlobalSeeder extends Seeder
                 'name' => 'Administrador Global Nexus',
                 'password' => Hash::make($senha),
                 'perfil_acesso' => 'admin_global',
-                'role' => 'admin_global',
                 'status' => 'ativo',
                 'email_verified_at' => now(),
             ]

@@ -219,15 +219,51 @@ class AuthApiTest extends TestCase
     }
 
     /**
-     * RF-05: Teste de solicitação de recuperação de senha para e-mail não existente retorna 404.
+     * RF-05 / auditoria A5: e-mail inexistente recebe a mesma resposta de um e-mail cadastrado
+     * (não revela quais contas existem) e nenhum token é criado.
      */
-    public function test_solicitar_recuperacao_senha_retorna_404_para_email_inexistente(): void
+    public function test_solicitar_recuperacao_senha_nao_revela_email_inexistente(): void
     {
-        $response = $this->postJson('/api/auth/esqueci-senha', [
-            'email' => 'naoexiste@nexus.com.br'
+        Mail::fake();
+
+        User::create([
+            'name' => 'Conta Existente',
+            'email' => 'existe@nexus.com.br',
+            'password' => Hash::make('SenhaVelha#123')
         ]);
 
-        $response->assertStatus(404);
+        $existente = $this->postJson('/api/auth/esqueci-senha', ['email' => 'existe@nexus.com.br']);
+        $inexistente = $this->postJson('/api/auth/esqueci-senha', ['email' => 'naoexiste@nexus.com.br']);
+
+        $inexistente->assertStatus(200);
+        $this->assertSame($existente->json('message'), $inexistente->json('message'));
+        $this->assertDatabaseMissing('password_reset_tokens', ['email' => 'naoexiste@nexus.com.br']);
+    }
+
+    /**
+     * Auditoria A2: o link do e-mail usa sempre FRONT_URL, ignorando cabeçalhos enviados por quem pede.
+     */
+    public function test_link_de_recuperacao_ignora_cabecalhos_do_atacante(): void
+    {
+        Mail::fake();
+        config(['app.front_url' => 'https://anjonexus.com.br']);
+
+        User::create([
+            'name' => 'Vitima',
+            'email' => 'vitima@nexus.com.br',
+            'password' => Hash::make('SenhaVelha#123')
+        ]);
+
+        $this->withHeaders([
+            'X-Frontend-Url' => 'https://site-do-atacante.com/paginas/login.html',
+            'Referer' => 'https://site-do-atacante.com/paginas/login.html',
+        ])->postJson('/api/auth/esqueci-senha', ['email' => 'vitima@nexus.com.br'])->assertStatus(200);
+
+        Mail::assertSent(\App\Mail\MensagemAnjoNexusMail::class, function ($mail) {
+            $html = $mail->render();
+            return str_contains($html, 'https://anjonexus.com.br/paginas/redefinir-senha.html?token=')
+                && !str_contains($html, 'site-do-atacante');
+        });
     }
 
     /**
