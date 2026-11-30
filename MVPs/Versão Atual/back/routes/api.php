@@ -23,6 +23,7 @@ Route::get('/termos/meu-aceite', [TermoAceiteController::class, 'meuAceite'])->m
 
 // Rotas de Editais
 Route::get('/editais', [EditalController::class, 'index']);
+Route::get('/editais/{id}', [EditalController::class, 'show'])->whereNumber('id');
 
 // Listagem pública dos planos disponíveis
 Route::get('/planos', [PlanoController::class, 'listarPlanos']);

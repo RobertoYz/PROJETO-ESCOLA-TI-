@@ -1,5 +1,5 @@
-import { validarTokenConvitePublico, aceitarConvitePublico } from '../servicos/servicoEquipe.js?v=20261215';
-import { inicializarTema } from '../componentes/tema.js?v=20261215';
+import { validarTokenConvitePublico, aceitarConvitePublico } from '../servicos/servicoEquipe.js?v=20261216';
+import { inicializarTema } from '../componentes/tema.js?v=20261216';
 
 inicializarTema();
 

@@ -1,6 +1,6 @@
-import { requisicaoApi } from '../servicos/api.js?v=20261215';
-import { limparDadosPendencia } from '../servicos/servicoAutenticacao.js?v=20261215';
-import { inicializarTema } from '../componentes/tema.js?v=20261215';
+import { requisicaoApi } from '../servicos/api.js?v=20261216';
+import { limparDadosPendencia } from '../servicos/servicoAutenticacao.js?v=20261216';
+import { inicializarTema } from '../componentes/tema.js?v=20261216';
 
 inicializarTema();
 

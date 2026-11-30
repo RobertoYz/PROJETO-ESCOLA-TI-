@@ -1,7 +1,54 @@
-import { requisicaoApi } from './api.js?v=20261215';
+import { requisicaoApi } from './api.js?v=20261216';
 
 /**
- * Busca a listagem de editais da API com suporte a filtro por fonte, favoritos e startup ativa.
+ * Radar paginado: filtros, busca, ordenação e compatibilidade são feitos no servidor.
+ * Devolve `{ data, meta }`; `meta.contagens` e `meta.total_catalogo` vêm só na página 1.
+ */
+export async function buscarEditaisRadar({
+    pagina = 1,
+    porPagina = 20,
+    busca = '',
+    fontes = [],
+    apenasFavoritos = false,
+    perfil = '',
+    matchMinimo = 0,
+    orcamentoMinimo = 0,
+    abrangencia = '',
+    ordenacao = 'match_desc',
+    startupId = null,
+    signal
+} = {}) {
+    const params = new URLSearchParams();
+    params.set('page', String(pagina));
+    params.set('per_page', String(porPagina));
+    params.set('ordenacao', ordenacao);
+    if (busca.trim()) params.set('busca', busca.trim());
+    if (fontes.length > 0) params.set('fontes', fontes.join(','));
+    if (apenasFavoritos) params.set('apenas_favoritos', '1');
+    if (perfil) params.set('perfil', perfil);
+    if (matchMinimo > 0) params.set('match_minimo', String(matchMinimo));
+    if (orcamentoMinimo > 0) params.set('orcamento_minimo', String(orcamentoMinimo));
+    if (abrangencia) params.set('abrangencia', abrangencia);
+    if (startupId) params.set('startup_id', String(startupId));
+
+    const dados = await requisicaoApi(`/editais?${params.toString()}`, { method: 'GET', signal });
+    return {
+        data: Array.isArray(dados?.data) ? dados.data : [],
+        meta: dados?.meta || {}
+    };
+}
+
+/**
+ * Detalhe completo de um edital (documentos, diagnóstico, datas e link oficial).
+ */
+export async function obterEdital(editalId, startupId = null) {
+    const qs = startupId ? `?startup_id=${encodeURIComponent(startupId)}` : '';
+    return await requisicaoApi(`/editais/${encodeURIComponent(editalId)}${qs}`, { method: 'GET' });
+}
+
+/**
+ * Formato antigo (lista completa, sem paginação). Usado só pelo legado js/app.js;
+ * o Radar e o detalhe usam buscarEditaisRadar() e obterEdital().
  */
 export async function listarEditais({ fonte = '', apenasFavoritos = false, startupId = null } = {}) {
     const params = new URLSearchParams();

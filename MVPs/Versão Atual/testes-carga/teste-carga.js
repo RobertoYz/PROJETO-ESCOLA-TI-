@@ -86,7 +86,7 @@ export default function (dados) {
     sleep(1 + Math.random() * 2);
 
     group('Radar de Editais', () => {
-        ok(http.get(`${API}/editais?startup_id=${dados.startupId}`, cabecalhos), 'lista de editais');
+        ok(http.get(`${API}/editais?page=1&per_page=20&ordenacao=match_desc&startup_id=${dados.startupId}`, cabecalhos), 'lista de editais (página 1)');
     });
     sleep(2 + Math.random() * 3);
 

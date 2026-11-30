@@ -1,5 +1,5 @@
-import { inicializarTema } from '../componentes/tema.js?v=20261215';
-import { inicializarTopoPublico } from '../componentes/topoPublico.js?v=20261215';
+import { inicializarTema } from '../componentes/tema.js?v=20261216';
+import { inicializarTopoPublico } from '../componentes/topoPublico.js?v=20261216';
 
 inicializarTema();
 inicializarTopoPublico();

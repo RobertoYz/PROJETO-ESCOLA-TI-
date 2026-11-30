@@ -40,7 +40,7 @@
      - `usuario_logado`, `usuario_nome`, `usuario_email` (`localStorage`): Cache local dos dados do usuário autenticado (`{ id, name, email, perfil_acesso, status, is_owner, permissoes }`).
      - `tema_preferido` (`localStorage`): `'dark'` ou `'light'`. Aplicado antes da primeira pintura por `tema-inicial.js` (atributo `data-tema` no `<html>`).
      - `aviso_startup_indisponivel` (`sessionStorage`): Mensagem amigável ("A startup selecionada não está mais disponível. Escolha outra.") exibida uma única vez em `selecionar-startup.html` após a limpeza de uma startup inexistente.
-     - `radar_editais_estado_retorno_v1` (`sessionStorage`): Filtros e posição de rolagem do Radar, restaurados quando o usuário volta de `detalhe-edital.html`.
+     - `radar_editais_estado_retorno_v1` (`sessionStorage`): Filtros, quantidade de páginas carregadas (`paginasCarregadas`, até 10) e posição de rolagem do Radar, restaurados quando o usuário volta de `detalhe-edital.html`.
    - **Headers HTTP Injetados Automaticamente por `requisicaoApi()` (`api.js`):**
      - `Authorization: Bearer <token>` (prioriza `token_pendencia` em rotas de pendência/renovação e `token_autenticacao` nas demais).
      - `X-Startup-Id: <startup_ativa_id>` (sempre que houver startup ativa selecionada no `localStorage`).
@@ -61,7 +61,7 @@
    - Consulte [LOG-REDESIGN-FRONT.md](LOG-REDESIGN-FRONT.md) para o redesign e as telas `inicio.html`, `minutas.html`, `perfil.html`, `assinatura.html` e `detalhe-edital.html`. Use tokens para cores, ícones Phosphor, alvos de pelo menos 44 px e `.campo-erro` com `aria-invalid`. Renderize dados de API com `createElement` e `textContent`. Não use `!important`, cores hexadecimais fora de `tokens.css` ou emojis na interface.
    - **Camadas de CSS:** `tokens.css` → `base.css` → `componentes.css` (botões, campos, cartões, selos, chips, alertas, modal `<dialog>`, tabela, etapas, estados vazio/carregando/erro e `.topo-simples`) → `layout.css` (app-shell, menu lateral recolhido e cabeçalho) → `paginas-internas.css` + um CSS por área (`autenticacao.css`, `radar.css`, `minutas.css`, `startups.css`, `equipe.css`, `kanban.css`, `cadastrar-startup.css`, `portal-startup.css`, `admin-dashboard.css`, `pagina-inicial.css`). A vitrine viva dos componentes é `paginas/amostra-design.html` (`amostra-design.css` + `amostraDesign.js`).
    - **Regras obrigatórias:** zero `!important` e zero cor hexadecimal fora de `tokens.css`; sem emojis na interface; nada vindo da API entra por `innerHTML` com interpolação (montar com DOM/`textContent`); erros de formulário exibidos por campo (`.campo-erro` + `aria-invalid`); alvos de toque com no mínimo 44px. Na interface, o termo é **"Usuário"** (não "Consultor").
-   - **Versão de cache (`?v=AAAAMMDD`):** Todo `<link>`/`<script>` local e todo `import` entre módulos carrega `?v=`. Sempre que algo mudar no front, trocar o número em **todos** os arquivos de uma vez (inclusive o `VERSAO_ASSETS` de `seletorGlobalStartup.js`). (e o de `sidebarGlobal.js`). **Versão atual: `20261215`.**
+   - **Versão de cache (`?v=AAAAMMDD`):** Todo `<link>`/`<script>` local e todo `import` entre módulos carrega `?v=`. Sempre que algo mudar no front, trocar o número em **todos** os arquivos de uma vez (inclusive o `VERSAO_ASSETS` de `seletorGlobalStartup.js`). (e o de `sidebarGlobal.js`). **Versão atual: `20261216`.**
    - **Larguras de tela:** as páginas foram conferidas em 768, 1024, 1280, 1920 e 2560px, nos dois temas (sem rolagem lateral, sem elemento saindo da tela e sem texto com contraste abaixo de 3). A partir de 1800px, `--largura-conteudo` passa de 1200px para 1440px (`@media` em `tokens.css`); `.pagina-estreita` (formulários) não muda. O Kanban tem rolagem lateral de propósito nas colunas.
    - **Kanban em telas estreitas (até 900px):** os botões "Voltar etapa" / "Avançar" de cada card aparecem com estilos do `kanban.css` (`.kanban-card .card-mobile-actions`). As regras antigas do `mobile-adaptive.css` que pintavam o título do card de branco e os botões com cores do tema escuro foram removidas (deixavam o texto invisível no tema claro).
    - **Kanban no computador (a partir de 901px):** o quadro ocupa a altura que sobra da tela (`.main-content` com `100dvh` e `overflow: hidden`, só nesta página), então a barra de rolagem horizontal fica sempre no rodapé; cada coluna rola na vertical por dentro (`.column-body`).
@@ -117,6 +117,16 @@
      - Remoção de BOM UTF-8 invisível de todos os arquivos do front.
      - Remoção definitiva de ront/scripts/componentes/centralPrazos.js (código não referenciado que chamava rota inexistente).
      - Versão de cache atualizada para 20261215.
+   - **Radar de Editais paginado com filtros no servidor (`RadarEditaisService`):**
+     - Antes, `GET /api/editais` devolvia todos os editais (~950 KB por chamada, com `conteudo_completo`) e o Radar filtrava e ordenava no navegador. Agora o Radar pede `?page=&per_page=` e recebe `{ data, meta }` com 20 itens enxutos (cerca de 13 KB por página).
+     - Fonte (`whereIn` no índice `fonte`), favoritos e orçamento mínimo viram `WHERE`; prazo, orçamento e título viram `ORDER BY` + `LIMIT` quando não há busca, perfil, abrangência, compatibilidade mínima nem ordenação por compatibilidade.
+     - Busca, perfil do beneficiário, abrangência e compatibilidade dependem de regras textuais e do score da startup, então rodam em PHP sobre colunas enxutas (sem `conteudo_completo`; quando falta `objetivo`, só os 6.000 primeiros caracteres via `SUBSTR`). As regras são as mesmas que o front usava (normalização sem acentos, sinônimos regionais, palavras-chave de perfil).
+     - Sem `page`/`per_page`, a resposta continua no formato antigo (array completo), porque o `mobile/www/` (Radar, Kanban e central de alertas) e o legado `front/js/app.js` ainda usam esse formato.
+     - O detalhe do edital usa a nova rota `GET /api/editais/{id}` em vez de baixar a lista inteira. Edital inexistente responde 404 e a página mostra o aviso (antes caía no primeiro edital da lista).
+     - Front: botão "Carregar mais editais" com `aria-controls` e status `role="status"` ("Exibindo X de Y"), foco no primeiro edital novo, busca com espera de 350 ms, consulta anterior cancelada (`AbortController`) e contadores dos chips vindos de `meta.contagens`.
+     - `testes-carga/teste-carga.js` passou a pedir a página 1 do Radar, como o navegador.
+     - Testes em `tests/Feature/RadarEditaisPaginadoTest.php`.
+     - Versão de cache atualizada para 20261216.
    - **Múltiplos Workers no Docker Local (`PHP_CLI_SERVER_WORKERS`):**
      - O container `back` utiliza o servidor embutido do PHP (`php -S 0.0.0.0:8000`), que por padrão opera single-thread atendendo uma única requisição por vez.
      - Configurado `export PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-8}"` no `back/docker/entrypoint.sh`, parametrizado no `docker-compose.yml` e em `.env.docker.example` (padrão 8 workers).
@@ -226,7 +236,7 @@ MVPs/Versão Atual/back/
 │   │   │   ├── AuthController.php                              # Pré-validação de e-mail, registro com plano (PIX/CARD), login (com bloqueio 403 para convite pendente ou inativo), gestão de pagamento pendente, recuperação de senha, perfil (/api/me e /api/auth/perfil com is_owner e permissoes) e exclusão LGPD
 │   │   │   ├── CnpjController.php                              # Consulta pública GET/POST de CNPJ com validação Módulo 11 e tratamento de erros (EDTAN-134)
 │   │   │   ├── Controller.php                                  # Classe base abstrata dos Controllers Laravel
-│   │   │   ├── EditalController.php                            # Listagem formatada de editais para o Radar (Custo Zero IA) e toggle/listagem de favoritos (RF-10 / RF-11)
+│   │   │   ├── EditalController.php                            # Radar paginado (index), detalhe GET /api/editais/{id} (show) e toggle/listagem de favoritos (RF-10 / RF-11); a regra fica no RadarEditaisService
 │   │   │   ├── EquipeController.php                            # Gestão de equipe da consultoria (/api/equipe*), governança de cota_equipe e ativação pública de convite em 2 canais (/api/convites*) (EDTAN-163 / EDTAN-309 / ADR 040 / ADR 041 / ADR 042)
 │   │   │   ├── KanbanController.php                            # CRUD de cards do Kanban, movimentação fractional indexing e upload validado de anexos (10MB/arq, 25MB/card)
 │   │   │   ├── MinutaController.php                            # Geração de minutas com trava de cota mensal (EDTAN-250), versionamento imutável, exportação DOCX/PDF e ranking de Match IA
@@ -276,6 +286,7 @@ MVPs/Versão Atual/back/
 │   │   ├── MinutaLimitService.php                              # Contabiliza minutas geradas no mês corrente por toda a agência e verifica se atingiu 'limite_minutas_ia' do plano (EDTAN-250)
 │   │   ├── PdfExtractorService.php                             # Extrator determinístico (Custo Zero IA) de texto PDF (Smalot PdfParser), prazos, orçamentos, faturamento e checklist de 15 documentos
 │   │   ├── PlanoQuotaService.php                               # Motor centralizado de cotas de startups e de equipe do plano (getUsageSummary, assertCanCreateStartup, obterResumoCotaEquipe, validarLimiteEquipe - EDTAN-249 / EDTAN-309 / ADR 038 / ADR 042)
+│   │   ├── RadarEditaisService.php                             # Radar: filtros, busca, ordenação, favoritos, score de compatibilidade, paginação (20 por padrão, máximo 50), formato antigo e detalhe
 │   │   └── RegistroService.php                                 # Serviço transacional para criação inicial de Agência (status pendente + owner_id) + Usuário (consultor_admin) + Token Sanctum
 │   ├── Spiders/
 │   │   ├── BaseSpider.php                                      # Classe abstrata RoachPHP com SalvarNoBancoProcessor, limpeza de texto, parser de datas BR e hash MD5 único
@@ -303,6 +314,7 @@ MVPs/Versão Atual/back/
     ├── ExampleTest.php                                         # Smoke test básico na rota web GET /
     ├── KanbanApiTest.php                                       # Testa inicialização das 6 colunas padrão, criação/movimentação fractional indexing e limites de upload (10MB/arq e 25MB/card)
     ├── MinutaApiTest.php                                       # Testa geração v1 (consome crédito), versão manual (não consome), numeração MAX+1, exclusão sem devolver crédito, 401 sem token, 404 para outra agência, .docx/.pdf e bloqueio 403 por cota
+    ├── RadarEditaisPaginadoTest.php                            # Testa paginação e per_page máximo, cada filtro, busca, ordenações (incluindo compatibilidade), favoritos com e sem login, isolamento entre agências, formato antigo, detalhe e número fixo de consultas
     ├── SecurityMiddlewareTest.php                              # Testa 401 sem token, 403 do CheckPagamentoAtivo e o cancelamento de cadastro pendente (só por token; só apaga quem nunca pagou; ex-cliente preservado)
     └── StartupQuotaAndPolicyTest.php                           # Testa trava 403 LIMITE_STARTUPS_ATINGIDO (PlanoQuotaService), Soft Delete liberando vaga, StartupPolicy (Anti-IDOR + RBAC/owner_id) e estrutura de cota no GET /api/startups (EDTAN-249)
 ```
@@ -346,11 +358,11 @@ MVPs/Versão Atual/front/
 │   ├── amostra-design.html                                     # Vitrine viva dos componentes do design system
 │   ├── assinatura.html                                         # Minha Assinatura (página da conta): plano, ciclo, forma de pagamento, consumo e troca de plano
 │   ├── baixar-app.html                                         # Página pública para download direto do APK Android (anjonexus.apk) com QR Code
-│   ├── busca-editais.html                                      # Radar de Editais com busca e filtros no topo (agência, perfil, compatibilidade, orçamento, abrangência) e ordenação
+│   ├── busca-editais.html                                      # Radar de Editais com busca e filtros no topo (agência, perfil, compatibilidade, orçamento, abrangência), ordenação e botão "Carregar mais editais"
 │   ├── cadastrar-startup.html                                  # Formulário de cadastro de nova startup com busca automática de CNPJ na Receita Federal
 │   ├── cadastro.html                                           # Onboarding SaaS em 2 etapas na mesma página: dados cadastrais e confirmação do e-mail (OTP)
 │   ├── convidar-usuario.html                                   # Convite de novo usuário da equipe (presets e permissões)
-│   ├── detalhe-edital.html                                     # Detalhe do edital; "Voltar" restaura filtros e posição do Radar via sessionStorage('radar_editais_estado_retorno_v1')
+│   ├── detalhe-edital.html                                     # Detalhe do edital (GET /api/editais/{id}); "Voltar" restaura filtros, páginas e posição do Radar via sessionStorage('radar_editais_estado_retorno_v1')
 │   ├── equipe.html                                             # Painel de Gestão de Equipe (Usuários), indicador de cota, banner de limite com CTA de upgrade e revogação de acesso (EDTAN-163 / EDTAN-309)
 │   ├── escolher-pagamento.html                                 # Etapa de pagamento do onboarding (ou modo=renovacao): resumo do plano, PIX ou Cartão e checkout AbacatePay
 │   ├── esqueci-senha.html                                      # Solicitação de link de recuperação de senha por e-mail
@@ -385,11 +397,11 @@ MVPs/Versão Atual/front/
     │   ├── amostraDesign.js                                    # Interações da vitrine do design system (senha, chips, carregamento, menu e modal)
     │   ├── assinatura.js                                       # Controlador de assinatura.html
     │   ├── baixarApp.js                                        # QR Code e links de baixar-app.html conforme o estado de autenticação
-    │   ├── buscaEditais.js                                     # Controlador do Radar (filtros, ordenação, favoritos, envio ao Kanban e estado de retorno); exige startup ativa
+    │   ├── buscaEditais.js                                     # Controlador do Radar: filtros e busca disparam GET /api/editais paginado (busca com espera de 350 ms), "Carregar mais", favoritos, envio ao Kanban e estado de retorno; exige startup ativa
     │   ├── cadastrarStartup.js                                 # Máscara de CNPJ/CEP, auto-preenchimento via GET /api/cnpj/{cnpj} e criação de startup
     │   ├── cadastro.js                                         # Etapas do cadastro, envio e confirmação de OTP e persistência em sessionStorage('dados_pre_cadastro')
     │   ├── convidarUsuario.js                                  # Controlador de convidar-usuario.html
-    │   ├── detalheEdital.js                                    # Controlador de detalhe-edital.html; exige startup ativa
+    │   ├── detalheEdital.js                                    # Controlador de detalhe-edital.html (pinta o resumo vindo do Radar e completa com GET /api/editais/{id}); exige startup ativa
     │   ├── equipe.js                                           # Controlador de equipe.html: listagem de membros, convite, edição de permissões, inativação e remoção
     │   ├── escolherPagamento.js                                # Seleção entre PIX e CARD e persistência final via registrarComPlano ou gerarNovaCobranca
     │   ├── esqueciSenha.js                                     # Submissão de recuperação de senha com cooldown de 30 segundos contra spam
@@ -413,7 +425,7 @@ MVPs/Versão Atual/front/
         ├── guardaPortal.js                                     # Separa a sessão da agência da sessão do portal da startup (redireciona entre portal-startup.html e as páginas internas)
         ├── servicoAlertas.js                                   # Endpoints de Alertas de Match (/alertas/*) e de Prazos Críticos (/alertas/prazos-criticos/*)
         ├── servicoAutenticacao.js                              # Tokens, estado do usuário (is_owner, status, permissoes), usuarioEhTitular/usuarioTemPermissao, startup ativa (salvar/obter/limpar) e a guarda exigirStartupAtiva()
-        ├── servicoEditais.js                                   # Listagem de editais (fonte, favoritos, startup), favoritar e envio de edital ao Kanban
+        ├── servicoEditais.js                                   # buscarEditaisRadar() (paginado), obterEdital(id), listarEditais() (formato antigo, só para o legado), favoritar e envio de edital ao Kanban
         ├── servicoEquipe.js                                    # Endpoints de gestão de equipe (/equipe*) e ativação pública de convites (/convites*) (EDTAN-163)
         ├── servicoPlanos.js                                    # Planos, nova cobrança (PIX/CARD), assinatura e atualização de forma de pagamento
         └── servicoStartups.js                                  # CRUD de startups (/startups) e enriquecimento de CNPJ (/cnpj/{cnpj})
@@ -794,10 +806,14 @@ MVPs/Versão Atual/front/
     3. **Google Gemini API** (`gemini-3.6-flash:generateContent`);
     4. **Mock Determinístico de Emergência** (`match: 50`, `trl: 'A definir (Fallback IA)'`).
     - Suporta balanceamento de carga por múltiplas chaves separadas por vírgula no `.env` (`getRandomKey()`).
-- **Listagem e Favoritos por Startup (`EditalController` — `RF-10` / `RF-11`):**
-  - `GET /api/editais` filtra opcionalmente por `fonte` (`FINEP`, `FAPESP`, `FAPESC`) e identifica o usuário autenticado via guard `'sanctum'`.
-  - Se autenticado, busca em `edital_favoritos` os IDs favoritados pelo usuário (filtrando por `startup_id` ou `startup_id IS NULL` quando `startup_id` é informado) e marca `'favorite' => true/false` em cada item.
-  - Se enviado `?favoritos=1`, `?apenas_favoritos=1` ou `?fonte=favoritos` (ou via rota `GET /api/editais/favoritos`), filtra a query com `whereIn('id', $favoritosIds)`.
+- **Listagem e Favoritos por Startup (`EditalController` + `RadarEditaisService` — `RF-10` / `RF-11`):**
+  - `GET /api/editais` identifica o usuário pelo guard `'sanctum'` (rota pública). Com `page` ou `per_page` responde paginado (`per_page` padrão 20, máximo 50; valores maiores viram 50); sem eles, devolve o array completo no formato antigo, na ordem do id.
+  - Filtros: `fontes` (lista separada por vírgula) ou o antigo `fonte` (`todos` e `favoritos` são especiais), `apenas_favoritos` / `favoritos=1` / `fonte=favoritos`, `busca` (todas as palavras, sem acento e sem caixa, em título, órgão, objetivo, público, região, TRL, títulos dos documentos e sinônimos regionais), `perfil` (`empresa_sozinha`, `pesquisador_empresa`, `apenas_pesquisador`, `consorcio`), `match_minimo`, `orcamento_minimo` (`max_budget >=`), `abrangencia` (`nacional`, `estadual`, `mg`, `mt`, `go`, `df`, `centro-oeste`, `regional`).
+  - `ordenacao`: `match_desc` (padrão da paginação), `prazo_asc` (por dia; sem prazo ou ano < 2000 vai para o fim), `orcamento_desc` e `titulo_asc`. O id desempata.
+  - Compatibilidade (`calcularScoreMatch`): usa a startup de `startup_id` se for da agência do usuário; senão, a primeira startup da agência. Sem login, usa `ai_match` ou o score base do edital.
+  - Favoritos: IDs de `edital_favoritos` do usuário (da `startup_id` informada ou sem startup) marcam `'favorite'`. Pedir só favoritos sem login devolve lista vazia.
+  - Na página 1, `meta` traz `total_catalogo` e `contagens` (`fontes` por agência e `favoritos`) do catálogo inteiro, para os chips de filtro.
+  - `GET /api/editais/{id}` devolve um edital no formato completo (mesmos campos do formato antigo), com compatibilidade e favorito; 404 com `message` se não existir.
   - `POST /api/editais/{id}/favoritar` alterna (toggle) o registro em `edital_favoritos` para o par `(user_id, edital_id, startup_id)`.
 - **Cálculo do Score de Match / Elegibilidade (`MinutaAiService::calcularMatchEditais` — `RF-47`):**
   - Parte de um **score base de `50` pontos** e avalia 3 critérios determinísticos entre a `Startup` e cada `Edital`:
@@ -898,7 +914,8 @@ MVPs/Versão Atual/front/
 
 | Método HTTP | URI Completa | Controller@Método | Middlewares | Payload de Entrada (Body / Query) | Resposta e Códigos HTTP |
 | :---: | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/editais` | `EditalController@index` | Público *(lê `auth:sanctum` opcional)* | Query opcional: `fonte` (`FINEP`, `FAPESP`, `FAPESC`, `favoritos`), `startup_id`, `favoritos` (`1`), `apenas_favoritos` (`1`) | `200`: Array JSON de editais formatados para o Radar com flag booleana `favorite` |
+| `GET` | `/api/editais` | `EditalController@index` | Público *(lê `auth:sanctum` opcional)* | Query opcional: `page`, `per_page` (padrão 20, máx. 50), `ordenacao`, `busca`, `fontes`, `fonte`, `apenas_favoritos` / `favoritos`, `perfil`, `match_minimo`, `orcamento_minimo`, `abrangencia`, `startup_id` | Com `page`/`per_page`: `200` `{ "data": [{ id, name, org, budget, deadline, status, statusClass, match, target, region, resumo, favorite }], "meta": { current_page, per_page, total, last_page, ordenacao, total_catalogo*, contagens* } }` (*só na página 1). Sem paginação: array no formato antigo (todos os campos). `422` para `page`/`per_page` inválidos |
+| `GET` | `/api/editais/{id}` | `EditalController@show` | Público *(lê `auth:sanctum` opcional)* | Query opcional: `startup_id` | `200`: edital no formato completo (`objetivo`, `documentos`, `diagnosis`, datas, `url`, `match`, `favorite`) \| `404`: `{ "message": "Edital não encontrado." }` |
 | `GET` | `/api/planos` | `PlanoController@listarPlanos` | Público | Nenhum | `200`: Array de planos (`id`, `nome`, `preco`, `preco_mensal`, `limite_startups`, `limite_membros_equipe`, `limite_usuarios`, `limite_minutas_ia`) |
 | `POST` | `/api/auth/enviar-codigo-verificacao` | `AuthController@enviarCodigoVerificacao` | Público, 10/min por IP | `email`, `nome` opcional | 200 com validade (900 s) e reenvio (60 s). 422 para e-mail cadastrado. 429 no cooldown com `segundos_restantes`. |
 | `POST` | `/api/auth/verificar-codigo-email` | `AuthController@verificarCodigoEmail` | Público, 15/min por IP | `email`, `codigo` de seis dígitos | 200 com `verification_token` e validade (3600 s). 422 para código inválido ou expirado. 429 após cinco erros. |
