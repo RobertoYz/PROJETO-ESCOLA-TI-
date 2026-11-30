@@ -1,4 +1,4 @@
-import { requisicaoApi } from './api.js';
+import { requisicaoApi } from './api.js?v=20261217';
 
 export async function buscarPlanos() {
     return await requisicaoApi('/planos', {
@@ -16,16 +16,13 @@ export async function confirmarSelecaoPlano(planoId, formaPagamento = 'PIX') {
     });
 }
 
+// A conta é identificada pelo token (cabeçalho X-Pending-Token / Authorization, via requisicaoApi).
 export async function gerarNovaCobranca(planoId, formaPagamento = 'PIX') {
-    const email = sessionStorage.getItem('email_pendencia') || localStorage.getItem('email_pendencia') || undefined;
-    const tokenPend = sessionStorage.getItem('token_pendencia') || localStorage.getItem('token_pendencia') || undefined;
     return await requisicaoApi('/planos/gerar-nova-cobranca', {
         method: 'POST',
         body: JSON.stringify({
             plano_id: planoId,
-            forma_pagamento: formaPagamento || 'PIX',
-            email,
-            token_pendencia: tokenPend
+            forma_pagamento: formaPagamento || 'PIX'
         })
     });
 }

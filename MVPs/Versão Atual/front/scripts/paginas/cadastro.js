@@ -1,11 +1,15 @@
-import { requisicaoApi } from '../servicos/api.js';
-import { limparDadosPendencia } from '../servicos/servicoAutenticacao.js';
+import { requisicaoApi } from '../servicos/api.js?v=20261217';
+import { limparDadosPendencia } from '../servicos/servicoAutenticacao.js?v=20261217';
+import { inicializarTema } from '../componentes/tema.js?v=20261217';
+
+inicializarTema();
 
 const formulario = document.getElementById('formulario-cadastro');
 const campoNomeAgencia = document.getElementById('campo-nome-agencia');
 const campoNomeUsuario = document.getElementById('campo-nome-usuario');
 const campoEmail = document.getElementById('campo-email');
 const campoSenha = document.getElementById('campo-senha');
+const botaoMostrarSenha = document.getElementById('botao-mostrar-senha');
 const divMensagemErro = document.getElementById('mensagem-erro');
 const botaoConfirmar = document.getElementById('botao-confirmar');
 
@@ -16,11 +20,13 @@ const voltar = document.getElementById('alterar-email');
 const confirmar = verificacao.querySelector('[type="submit"]');
 const titulo = document.querySelector('.form-title');
 const subtitulo = document.querySelector('.form-subtitle');
+const linkLoginRodape = document.getElementById('link-login-rodape');
+
+const TEMPO_REENVIO_PADRAO_SEGUNDOS = 60;
 let cadastro;
 let intervalo;
 let disponivelEm = 0;
 let ocupado = false;
-
 
 const aceite = document.getElementById('aceite');
 const dialogo = document.getElementById('documentos-legais');
@@ -28,6 +34,7 @@ const painel = document.getElementById('painel-documento');
 const estado = document.getElementById('estado-documentos');
 const concordar = document.getElementById('confirmar-documentos');
 const abas = [...dialogo.querySelectorAll('[role="tab"]')];
+
 const DOCUMENTOS_FALLBACK = {
     documento_termos_id: 1,
     versao_termos: '1.0.0',
@@ -39,9 +46,9 @@ const DOCUMENTOS_FALLBACK = {
         titulo: 'Termos de Uso',
         versao: '1.0.0',
         conteudo_json: [
-            { titulo: 'Quem presta o serviço', texto: 'Anjo Nexus é uma plataforma para consultorias que acompanham editais, organizam startups, propostas e equipes. Canal para dúvidas: projetoanjonexus@gmail.com.' },
-            { titulo: 'Conta e equipe', texto: 'Informe dados corretos e confirme seu e-mail com o código recebido. O titular da agência administra os convites e permissões da equipe.' },
-            { titulo: 'Propostas e inteligência artificial', texto: 'Sugestões, correspondências com editais e minutas podem conter erros. Uma pessoa qualificada deve conferir o edital original antes do envio.' },
+            { titulo: 'Quem presta o serviço', texto: 'Anjo Nexus é uma plataforma em desenvolvimento para consultorias que acompanham editais, organizam startups, propostas e equipes. A identificação do controlador com razão social e CNPJ será atualizada antes da operação comercial. Canal para dúvidas, cancelamento e exercício de direitos: projetoanjonexus@gmail.com.' },
+            { titulo: 'Conta e equipe', texto: 'Informe dados corretos e confirme seu e-mail com o código recebido. Proteja sua senha, códigos e links. O titular da agência administra os convites e permissões da equipe, revoga acessos desnecessários e responde pela autorização de quem usa a conta.' },
+            { titulo: 'Propostas e inteligência artificial', texto: 'Sugestões, correspondências com editais e minutas podem conter erros ou omissões. Uma pessoa qualificada deve conferir o edital original, prazos e anexos antes do envio.' },
             { titulo: 'Plano e pagamento', texto: 'Confira preço e cotas do plano antes do checkout. A cobrança é processada pela plataforma de pagamento.' },
             { titulo: 'Vencimento e encerramento', texto: 'O ciclo prevê carência após o vencimento e posterior suspensão.' },
             { titulo: 'Direitos e responsabilidades', texto: 'A plataforma responde pelas próprias falhas nos limites da legislação aplicável.' },
@@ -53,8 +60,8 @@ const DOCUMENTOS_FALLBACK = {
         titulo: 'Política de Privacidade',
         versao: '1.0.0',
         conteudo_json: [
-            { titulo: 'Quem trata os dados', texto: 'Anjo Nexus define as finalidades e meios do tratamento dos dados de conta e autenticação.' },
-            { titulo: 'Do pré-cadastro à assinatura', texto: 'Usamos nome, nome da consultoria e e-mail. Enviamos um código válido por 15 minutos.' },
+            { titulo: 'Quem trata os dados', texto: 'Anjo Nexus, plataforma em desenvolvimento, define as finalidades e os meios do tratamento dos dados de conta, autenticação, registros operacionais e assinatura como controlador. Para privacidade, escreva a projetoanjonexus@gmail.com.' },
+            { titulo: 'Do pré-cadastro à assinatura', texto: 'Usamos nome, nome da consultoria e e-mail. Enviamos um código válido por 15 minutos. O servidor armazena resumos criptográficos do código e do token descartável de confirmação, válido por uma hora.' },
             { titulo: 'Por que tratamos', texto: 'Tratamos os dados necessários ao cadastro, à verificação e à prestação do serviço (LGPD).' },
             { titulo: 'Registro da sua escolha', texto: 'Ao confirmar, você aceita os Termos e declara ciência desta Política.' },
             { titulo: 'Serviços externos', texto: 'O transporte de e-mail entrega códigos e avisos. Gateways processam o checkout.' },
@@ -78,6 +85,52 @@ let metadados = {
 let abaAtual = 'termos_uso';
 let acionador;
 let pendente;
+
+function exibirErro(mensagem) {
+    divMensagemErro.replaceChildren();
+    const icone = document.createElement('i');
+    icone.className = 'ph-fill ph-x-circle';
+    icone.setAttribute('aria-hidden', 'true');
+    const texto = document.createElement('p');
+    texto.textContent = mensagem;
+    divMensagemErro.append(icone, texto);
+    divMensagemErro.hidden = false;
+}
+
+function limparErro() {
+    divMensagemErro.replaceChildren();
+    divMensagemErro.hidden = true;
+}
+
+function definirErroCampo(campo, idErro, mensagem) {
+    const elErro = document.getElementById(idErro);
+    if (elErro) elErro.textContent = mensagem || '';
+    if (campo) {
+        if (mensagem) campo.setAttribute('aria-invalid', 'true');
+        else campo.removeAttribute('aria-invalid');
+    }
+}
+
+function limparErrosCampos() {
+    definirErroCampo(campoNomeAgencia, 'erro-nome-agencia', '');
+    definirErroCampo(campoNomeUsuario, 'erro-nome-usuario', '');
+    definirErroCampo(campoEmail, 'erro-email', '');
+    definirErroCampo(campoSenha, 'erro-senha', '');
+    definirErroCampo(aceite, 'erro-aceite', '');
+    definirErroCampo(campoCodigo, 'erro-codigo', '');
+}
+
+// 4 - Botão para mostrar ou esconder a senha digitada
+botaoMostrarSenha?.addEventListener('click', () => {
+    const mostrando = campoSenha.type === 'text';
+    campoSenha.type = mostrando ? 'password' : 'text';
+    botaoMostrarSenha.setAttribute('aria-pressed', String(!mostrando));
+    botaoMostrarSenha.setAttribute('aria-label', mostrando ? 'Mostrar senha' : 'Ocultar senha');
+    const icone = botaoMostrarSenha.querySelector('.ph');
+    if (icone) {
+        icone.className = `ph ${mostrando ? 'ph-eye' : 'ph-eye-slash'}`;
+    }
+});
 
 function limparAceite() {
     aceite.checked = false;
@@ -115,14 +168,15 @@ function exibirDocumento(tipo) {
     if (!documentos) return;
     const documento = documentos[tipo];
     const versao = document.createElement('p');
+    versao.className = 'documento-versao';
     versao.textContent = documento.titulo + ' · Versão ' + documento.versao;
     painel.append(versao);
     for (const secao of documento.conteudo_json) {
-        const titulo = document.createElement('h3');
-        const texto = document.createElement('p');
-        titulo.textContent = secao.titulo;
-        texto.textContent = secao.texto;
-        painel.append(titulo, texto);
+        const h3 = document.createElement('h3');
+        const p = document.createElement('p');
+        h3.textContent = secao.titulo;
+        p.textContent = secao.texto;
+        painel.append(h3, p);
     }
     painel.scrollTop = 0;
 }
@@ -156,8 +210,7 @@ async function atualizarDocumentos() {
         if (aceite.checked) {
             registrarEscolha();
         }
-    } catch (e) {
-        console.warn('Utilizando documentos legais locais:', e);
+    } catch {
         if (!documentos) {
             documentos = DOCUMENTOS_FALLBACK;
             metadados = {
@@ -183,14 +236,24 @@ function carregarDocumentos() {
 
 limparAceite();
 carregarDocumentos();
-window.addEventListener('pageshow', evento => {
+window.addEventListener('pageshow', (evento) => {
     if (evento.persisted) {
         limparAceite();
         retornarAoFormulario();
         carregarDocumentos();
     }
 });
-aceite.addEventListener('change', registrarEscolha);
+
+aceite.addEventListener('change', () => {
+    registrarEscolha();
+    if (aceite.checked) {
+        definirErroCampo(aceite, 'erro-aceite', '');
+        if (!divMensagemErro.hidden) {
+            limparErro();
+        }
+    }
+});
+
 for (const botao of formulario.querySelectorAll('[data-documento]')) {
     botao.addEventListener('click', (evento) => {
         evento.preventDefault();
@@ -202,9 +265,10 @@ for (const botao of formulario.querySelectorAll('[data-documento]')) {
         carregarDocumentos();
     });
 }
+
 for (const aba of abas) {
     aba.addEventListener('click', () => exibirDocumento(aba.id.slice(4)));
-    aba.addEventListener('keydown', evento => {
+    aba.addEventListener('keydown', (evento) => {
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(evento.key)) return;
         evento.preventDefault();
         const proxima = evento.key === 'Home' ? abas[0] : evento.key === 'End' ? abas[1] : abas.find(item => item !== aba);
@@ -212,40 +276,27 @@ for (const aba of abas) {
         proxima.focus();
     });
 }
+
 document.getElementById('fechar-documentos').onclick = () => dialogo.close();
 dialogo.addEventListener('close', () => acionador?.focus());
-dialogo.addEventListener('click', evento => {
+dialogo.addEventListener('click', (evento) => {
     const limites = dialogo.getBoundingClientRect();
     if (evento.target === dialogo && (evento.clientX < limites.left || evento.clientX > limites.right
-        || evento.clientY < limites.top || evento.clientY > limites.bottom)) dialogo.close();
-});
-dialogo.addEventListener('keydown', evento => {
-    if (evento.key !== 'Tab') return;
-    const focaveis = [...dialogo.querySelectorAll('button:not(:disabled), [tabindex="0"]')].filter(item => item.tabIndex >= 0);
-    const primeiro = focaveis[0];
-    const ultimo = focaveis.at(-1);
-    if (evento.shiftKey && document.activeElement === primeiro || !evento.shiftKey && document.activeElement === ultimo) {
-        evento.preventDefault();
-        (evento.shiftKey ? ultimo : primeiro).focus();
+        || evento.clientY < limites.top || evento.clientY > limites.bottom)) {
+        dialogo.close();
     }
 });
+
 concordar.onclick = () => {
     aceite.checked = true;
     registrarEscolha();
+    definirErroCampo(aceite, 'erro-aceite', '');
+    limparErro();
     dialogo.close();
 };
+
 if (new URLSearchParams(location.search).has('rever-termos')) {
-    exibirErro('Confira os documentos vigentes e confirme novamente para continuar.');
-}
-
-function exibirErro(mensagem) {
-    divMensagemErro.textContent = mensagem;
-    divMensagemErro.hidden = false;
-}
-
-function limparErro() {
-    divMensagemErro.textContent = '';
-    divMensagemErro.hidden = true;
+    exibirErro('Leia os termos de aceite e privacidade e marque a caixa de ciência de leitura.');
 }
 
 try {
@@ -267,8 +318,14 @@ try {
     sessionStorage.removeItem('dados_pre_cadastro');
 }
 
-[campoNomeAgencia, campoNomeUsuario, campoEmail, campoSenha].forEach((campo) => {
+[
+    [campoNomeAgencia, 'erro-nome-agencia'],
+    [campoNomeUsuario, 'erro-nome-usuario'],
+    [campoEmail, 'erro-email'],
+    [campoSenha, 'erro-senha']
+].forEach(([campo, idErro]) => {
     campo?.addEventListener('input', () => {
+        definirErroCampo(campo, idErro, '');
         if (!divMensagemErro.hidden) {
             limparErro();
         }
@@ -278,22 +335,12 @@ try {
 formulario.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     limparErro();
+    limparErrosCampos();
 
     const nomeAgencia = campoNomeAgencia ? campoNomeAgencia.value.trim() : '';
     const nomeUsuario = campoNomeUsuario.value.trim();
     const email = campoEmail.value.trim().toLowerCase();
     const senha = campoSenha.value;
-
-    if (!nomeAgencia || !nomeUsuario || !email || !senha) {
-        exibirErro('Preencha todos os campos obrigatórios, incluindo o nome da consultoria/agência.');
-        return;
-    }
-
-    const regexEmail = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
-    if (!regexEmail.test(email)) {
-        exibirErro('Informe um endereço de e-mail válido com domínio completo.');
-        return;
-    }
 
     const dominiosProibidos = [
         'teste.com', 'test.com', 'teste.com.br', 'test.com.br',
@@ -304,22 +351,66 @@ formulario.addEventListener('submit', async (evento) => {
         'throwawaymail.com', 'dispostable.com', 'fakeinbox.com', 'mohmal.com',
         'crazymailing.com', 'getairmail.com', 'generator.email', 'nada.ltd'
     ];
+    const regexEmail = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
     const partesEmail = email.split('@');
     const usuarioEmail = partesEmail[0] || '';
     const dominioEmail = partesEmail[1] || '';
 
-    if (dominiosProibidos.includes(dominioEmail)) {
-        exibirErro('E-mails temporários, fictícios ou de teste não são aceitos. Informe um e-mail válido.');
-        return;
+    let primeiroInvalido = null;
+    let mensagemTopo = '';
+
+    if (!nomeAgencia) {
+        definirErroCampo(campoNomeAgencia, 'erro-nome-agencia', 'Informe o nome da empresa ou consultoria.');
+        primeiroInvalido ??= campoNomeAgencia;
+        mensagemTopo ||= 'Preencha todos os campos obrigatórios para criar sua conta.';
     }
 
-    if (['teste', 'test', 'fake', 'asdf'].includes(usuarioEmail) && ['email.com', 'gmail.com', 'hotmail.com'].includes(dominioEmail)) {
-        exibirErro('Informe um e-mail válido para receber o código.');
-        return;
+    if (!nomeUsuario) {
+        definirErroCampo(campoNomeUsuario, 'erro-nome-usuario', 'Informe o nome completo do responsável.');
+        primeiroInvalido ??= campoNomeUsuario;
+        mensagemTopo ||= 'Preencha todos os campos obrigatórios para criar sua conta.';
     }
 
-    if (senha.length < 8) {
-        exibirErro('A senha deve ter no mínimo 8 caracteres.');
+    if (!email) {
+        definirErroCampo(campoEmail, 'erro-email', 'Informe seu endereço de e-mail.');
+        primeiroInvalido ??= campoEmail;
+        mensagemTopo ||= 'Preencha todos os campos obrigatórios para criar sua conta.';
+    } else if (!regexEmail.test(email)) {
+        const msg = 'Informe um endereço de e-mail válido com domínio completo.';
+        definirErroCampo(campoEmail, 'erro-email', msg);
+        primeiroInvalido ??= campoEmail;
+        mensagemTopo ||= msg;
+    } else if (dominiosProibidos.includes(dominioEmail)) {
+        const msg = 'E-mails temporários, fictícios ou de teste não são aceitos. Informe um e-mail válido.';
+        definirErroCampo(campoEmail, 'erro-email', msg);
+        primeiroInvalido ??= campoEmail;
+        mensagemTopo ||= msg;
+    } else if (['teste', 'test', 'fake', 'asdf'].includes(usuarioEmail) && ['email.com', 'gmail.com', 'hotmail.com'].includes(dominioEmail)) {
+        const msg = 'Informe um e-mail válido para receber o código.';
+        definirErroCampo(campoEmail, 'erro-email', msg);
+        primeiroInvalido ??= campoEmail;
+        mensagemTopo ||= msg;
+    }
+
+    // 3 - Caso C: A senha deve ter no mínimo 8 caracteres.
+    if (!senha || senha.length < 8) {
+        const msg = 'A senha deve ter no mínimo 8 caracteres.';
+        definirErroCampo(campoSenha, 'erro-senha', msg);
+        primeiroInvalido ??= campoSenha;
+        mensagemTopo ||= msg;
+    }
+
+    // 3 - Caso B: Leia os termos de aceite e privacidade e marque a caixa de ciência de leitura.
+    if (!aceite.checked || !documentos) {
+        const msg = 'Leia os termos de aceite e privacidade e marque a caixa de ciência de leitura.';
+        definirErroCampo(aceite, 'erro-aceite', msg);
+        primeiroInvalido ??= aceite;
+        mensagemTopo ||= msg;
+    }
+
+    if (primeiroInvalido) {
+        exibirErro(mensagemTopo);
+        primeiroInvalido.focus();
         return;
     }
 
@@ -328,9 +419,10 @@ formulario.addEventListener('submit', async (evento) => {
     await enviarCodigo();
 });
 
+// 12 - Timer visual de 60 segundos no mesmo texto do botão de reenviar
 function atualizarBotoes() {
     const segundos = Math.max(0, Math.ceil((disponivelEm - Date.now()) / 1000));
-    reenviar.textContent = segundos ? `Reenviar código em ${segundos}s` : 'Reenviar código';
+    reenviar.textContent = segundos ? `Reenviar código (${segundos}s)` : 'Reenviar código';
     reenviar.disabled = ocupado || segundos > 0;
     confirmar.disabled = ocupado;
     voltar.disabled = ocupado;
@@ -338,22 +430,39 @@ function atualizarBotoes() {
     if (!segundos) clearInterval(intervalo);
 }
 
-function mostrarVerificacao(segundos) {
+function mostrarVerificacao(segundos = TEMPO_REENVIO_PADRAO_SEGUNDOS) {
     clearInterval(intervalo);
-    disponivelEm = Date.now() + segundos * 1000;
+    const duracao = Number(segundos) > 0 ? Number(segundos) : TEMPO_REENVIO_PADRAO_SEGUNDOS;
+    disponivelEm = Date.now() + duracao * 1000;
     formulario.hidden = true;
     verificacao.hidden = false;
-    titulo.textContent = 'Confirme seu e-mail';
-    subtitulo.textContent = 'Informe o código para escolher seu plano.';
-    document.getElementById('destino-codigo').textContent = `Enviado para ${cadastro.email}. Válido por 15 minutos.`;
+    titulo.textContent = 'Confirmação de e-mail';
+    if (subtitulo) {
+        subtitulo.hidden = true;
+    }
+    if (linkLoginRodape) {
+        linkLoginRodape.textContent = 'Voltar ao Login';
+    }
+    // 9 - Texto informando para qual email a mensagem foi enviada
+    document.getElementById('destino-codigo').textContent = `Código de verificação enviado para ${cadastro.email}`;
     campoCodigo.value = '';
     campoCodigo.focus();
+    atualizarBotoes();
     intervalo = setInterval(atualizarBotoes, 250);
+}
+
+function normalizarErroEnvioCodigo(erro) {
+    const msg = String(erro?.message || '');
+    // 3 - Caso A: Este e-mail já está cadastrado. Faça login para continuar.
+    if (erro?.status === 409 || /j[aá]\s+(est[aá]\s+)?cadastrad|already\s+taken|unique|existe/i.test(msg)) {
+        return 'Este e-mail já está cadastrado. Faça login para continuar.';
+    }
+    return msg || 'Não foi possível enviar o código.';
 }
 
 async function enviarCodigo() {
     if (!aceite.checked || !documentos) {
-        exibirErro('Carregue os documentos e confirme o aceite antes de solicitar o código.');
+        exibirErro('Leia os termos de aceite e privacidade e marque a caixa de ciência de leitura.');
         return;
     }
     ocupado = true;
@@ -363,16 +472,21 @@ async function enviarCodigo() {
         await carregarDocumentos();
         if (!aceite.checked || !documentos) {
             retornarAoFormulario();
-            exibirErro('Confira os documentos vigentes e confirme novamente.');
+            exibirErro('Leia os termos de aceite e privacidade e marque a caixa de ciência de leitura.');
             return;
         }
         const resposta = await requisicaoApi('/auth/enviar-codigo-verificacao', {
-            method: 'POST', body: JSON.stringify({ email: cadastro.email, nome: cadastro.name })
+            method: 'POST',
+            body: JSON.stringify({ email: cadastro.email, nome: cadastro.name })
         });
-        if (aceite.checked && documentos) mostrarVerificacao(resposta.reenvio_em_segundos);
+        if (aceite.checked && documentos) {
+            mostrarVerificacao(resposta.reenvio_em_segundos || TEMPO_REENVIO_PADRAO_SEGUNDOS);
+        }
     } catch (erro) {
-        if (erro.dados?.segundos_restantes) mostrarVerificacao(erro.dados.segundos_restantes);
-        exibirErro(erro.message || 'Não foi possível enviar o código.');
+        if (erro.dados?.segundos_restantes) {
+            mostrarVerificacao(erro.dados.segundos_restantes);
+        }
+        exibirErro(normalizarErroEnvioCodigo(erro));
     } finally {
         ocupado = false;
         atualizarBotoes();
@@ -381,25 +495,44 @@ async function enviarCodigo() {
 
 campoCodigo.addEventListener('input', () => {
     campoCodigo.value = campoCodigo.value.replace(/\D/g, '').slice(0, 6);
+    definirErroCampo(campoCodigo, 'erro-codigo', '');
     limparErro();
 });
 
 reenviar.addEventListener('click', enviarCodigo);
+
 function retornarAoFormulario() {
     clearInterval(intervalo);
     verificacao.hidden = true;
     formulario.hidden = false;
-    titulo.textContent = 'Criar conta de consultoria';
-    subtitulo.textContent = 'Cadastre seus dados para acessar a inteligência de editais';
+    titulo.textContent = 'Criar conta';
+    if (subtitulo) {
+        subtitulo.hidden = true;
+    }
+    if (linkLoginRodape) {
+        linkLoginRodape.textContent = 'Fazer login';
+    }
     cadastro = null;
     limparErro();
+    limparErrosCampos();
     campoEmail.focus();
 }
+
 voltar.addEventListener('click', retornarAoFormulario);
 
 verificacao.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     if (ocupado) return;
+
+    const codigoLimpo = campoCodigo.value.trim();
+    if (codigoLimpo.length !== 6) {
+        const msg = 'Informe os 6 dígitos enviados para o seu e-mail.';
+        definirErroCampo(campoCodigo, 'erro-codigo', msg);
+        exibirErro('Código incorreto. ' + msg);
+        campoCodigo.focus();
+        return;
+    }
+
     ocupado = true;
     atualizarBotoes();
     limparErro();
@@ -407,20 +540,23 @@ verificacao.addEventListener('submit', async (evento) => {
         await carregarDocumentos();
         if (!aceite.checked || !documentos) {
             retornarAoFormulario();
-            exibirErro('Confira os documentos vigentes e confirme novamente.');
+            exibirErro('Leia os termos de aceite e privacidade e marque a caixa de ciência de leitura.');
             return;
         }
         const resposta = await requisicaoApi('/auth/verificar-codigo-email', {
-            method: 'POST', body: JSON.stringify({ email: cadastro.email, codigo: campoCodigo.value })
+            method: 'POST',
+            body: JSON.stringify({ email: cadastro.email, codigo: codigoLimpo })
         });
         limparDadosPendencia();
         sessionStorage.setItem('dados_pre_cadastro', JSON.stringify({
-            ...cadastro, email_verificado: cadastro.email, verification_token: resposta.verification_token
+            ...cadastro,
+            email_verificado: cadastro.email,
+            verification_token: resposta.verification_token
         }));
         window.location.replace('selecionar-plano.html');
     } catch (erro) {
         const restantes = erro.dados?.tentativas_restantes;
-        let mensagem = erro.message || 'Não foi possível confirmar o código.';
+        let mensagem = erro.message || 'Código incorreto.';
         if (restantes === 0) mensagem += ' Solicite outro código.';
         else if (restantes !== undefined) mensagem += ` Tentativas restantes: ${restantes}.`;
         exibirErro(mensagem);

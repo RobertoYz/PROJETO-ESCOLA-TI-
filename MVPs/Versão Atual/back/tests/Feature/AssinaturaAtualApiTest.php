@@ -400,8 +400,9 @@ class AssinaturaAtualApiTest extends TestCase
             'forma_pagamento' => 'CARD',
         ]);
 
-        // Geração de nova cobrança alterando para PIX
-        $resNovaCobranca = $this->postJson('/api/planos/gerar-nova-cobranca', [
+        // Geração de nova cobrança alterando para PIX (identificada pelo token de pendência, não pelo e-mail)
+        $resNovaCobranca = $this->withHeader('X-Pending-Token', (string) $resRegistro->json('token_pendencia'))
+            ->postJson('/api/planos/gerar-nova-cobranca', [
             'plano_id' => $this->plano->id,
             'email' => 'cartao@consultoria.com.br',
             'forma_pagamento' => 'PIX',

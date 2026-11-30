@@ -11,6 +11,10 @@ class CheckPagamentoAtivo
     {
         $usuario = $requisicao->user();
 
+        if ($usuario) {
+            $usuario->loadMissing('agencia');
+        }
+
         // Administrador Global tem acesso irrestrito e não possui validação de pagamento
         if ($usuario && $usuario->perfil_acesso === 'admin_global') {
             return $proximo($requisicao);

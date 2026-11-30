@@ -4,82 +4,98 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Ativar Convite de Equipe — Anjo Nexus</title>
+    <meta name="theme-color" content="#F4F6FB">
+    <link rel="icon" href="../favicon.svg?v=20261217" type="image/svg+xml">
+    <link rel="icon" href="../favicon.ico?v=20261217" sizes="any">
+    <title>Ativar Convite — Anjo Nexus</title>
+    <script src="../scripts/componentes/tema-inicial.js?v=20261217"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="../estilos/login.css">
-    <link rel="stylesheet" href="../estilos/redefinir-senha.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261217">
+    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/tokens.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/base.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/componentes.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/autenticacao.css?v=20261217">
 </head>
 
-<body class="dark-mode">
-    <div class="auth-container">
-        <button id="btnAlternarTema" class="theme-toggle-btn" type="button" aria-label="Alternar tema claro e escuro" title="Alternar tema">
-            <svg id="iconeSol" style="display: block;" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="5"></circle>
-                <line x1="12" y1="1" x2="12" y2="3"></line>
-                <line x1="12" y1="21" x2="12" y2="23"></line>
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                <line x1="1" y1="12" x2="3" y2="12"></line>
-                <line x1="21" y1="12" x2="23" y2="12"></line>
-                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-            </svg>
-            <svg id="iconeLua" style="display: none;" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-            </svg>
-        </button>
+<body>
+    <a class="pular-conteudo" href="#conteudo-principal">Pular para o formulário</a>
 
-        <aside class="auth-brand-panel">
-            <div class="brand-logo-panel">
-                <div class="brand-symbol" aria-hidden="true" style="display: flex; align-items: center; justify-content: center; background: none;">
-                    <img src="../imagens/icone-192.png" alt="AnjoNexus" style="width: 32px; height: 32px; border-radius: 8px; object-fit: contain;">
-                </div>
-                <div class="brand-title">Anjo Nexus</div>
+    <div class="autenticacao">
+        <aside class="autenticacao-painel-marca" aria-label="Apresentação institucional">
+            <div class="autenticacao-marca-topo">
+                <a class="logo logo-lg" href="../index.html">
+                    <img class="logo-claro" src="../imagens/logo-marca.png" alt="" width="97" height="56">
+                    <img class="logo-escuro" src="../imagens/logo-marca-escuro.png" alt="" width="97" height="56">
+                    <span>Anjo Nexus</span>
+                </a>
             </div>
 
-            <div class="brand-statement">
-                <h1 class="brand-headline">Ativação segura em 2 canais para consultores</h1>
-                <p class="brand-paragraph">
-                    Valide o código PIN de 6 dígitos enviado pelo administrador da sua consultoria
-                    e defina sua senha pessoal intransferível.
+            <div class="autenticacao-marca-corpo">
+                <h1 class="autenticacao-marca-titulo">Ativação segura do seu acesso à equipe</h1>
+                <p class="autenticacao-marca-texto">
+                    Confirme o código de 6 dígitos que o titular da conta passou para você e crie sua senha pessoal.
                 </p>
 
-                <div class="brand-metrics">
-                    <div class="metric-item">
-                        <span class="metric-title">Verificação Out-of-Band</span>
-                        <span class="metric-detail">Link único no e-mail combinado ao código PIN de 6 dígitos.</span>
+                <div class="autenticacao-destaques">
+                    <div class="autenticacao-destaque">
+                        <span class="autenticacao-destaque-titulo">
+                            <i class="ph ph-shield-check" aria-hidden="true"></i>
+                            Verificação em 2 canais
+                        </span>
+                        <span class="autenticacao-destaque-texto">
+                            Link único no seu e-mail combinado ao código informado pelo titular.
+                        </span>
                     </div>
-                    <div class="metric-item">
-                        <span class="metric-title">Privacidade LGPD Art. 46</span>
-                        <span class="metric-detail">Sua senha é criada diretamente por você, sem compartilhamento.</span>
+                    <div class="autenticacao-destaque">
+                        <span class="autenticacao-destaque-titulo">
+                            <i class="ph ph-lock-key" aria-hidden="true"></i>
+                            Senha só sua
+                        </span>
+                        <span class="autenticacao-destaque-texto">
+                            Você mesmo cria a senha; ninguém da equipe tem acesso a ela (LGPD).
+                        </span>
                     </div>
                 </div>
             </div>
 
-            <footer class="brand-footer">
+            <footer class="autenticacao-marca-rodape">
                 Anjo Nexus &copy; 2026. Todos os direitos reservados.
             </footer>
         </aside>
 
-        <main class="auth-form-panel">
-            <div class="form-wrapper">
-                <div class="form-header">
-                    <h2 class="form-title" id="tituloBoasVindasConvite">Ativar Conta de Consultor</h2>
-                    <p class="form-subtitle" id="subtituloConviteAgencia">Validando seu link de convite...</p>
+        <main id="conteudo-principal" class="autenticacao-painel-form">
+            <div class="autenticacao-topo-acoes">
+                <button id="btnAlternarTema" type="button" class="btn btn-fantasma btn-icone" data-acao="alternar-tema" aria-label="Alternar tema">
+                    <i class="ph ph-moon" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="autenticacao-caixa">
+                <div class="autenticacao-cabecalho">
+                    <h2 class="autenticacao-titulo" id="tituloBoasVindasConvite">Ativar meu acesso</h2>
+                    <p class="texto-apoio" id="subtituloConviteAgencia">Validando seu link de convite…</p>
                 </div>
 
-                <div id="boxResumoConvidado" style="display: none; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 10px; padding: 12px 14px; margin-bottom: 1rem; font-size: 0.86rem; line-height: 1.5; color: #dbeafe;">
-                    <div>Consultoria: <strong id="lblNomeAgenciaConvite" style="color: #fff;">--</strong></div>
-                    <div>Convidado(a): <strong id="lblNomeConvidado" style="color: #fff;">--</strong> (<span id="lblEmailMascarado">--</span>)</div>
+                <div id="boxResumoConvidado" class="alerta alerta-info" hidden>
+                    <i class="ph-fill ph-buildings" aria-hidden="true"></i>
+                    <div>
+                        <p>Equipe: <strong id="lblNomeAgenciaConvite">—</strong></p>
+                        <p>Convidado(a): <strong id="lblNomeConvidado">—</strong> <span id="lblEmailMascarado" class="texto-apoio"></span></p>
+                    </div>
                 </div>
 
-                <div id="mensagem-feedback-convite" class="alert-box" role="alert" aria-live="polite" hidden></div>
+                <div id="mensagem-feedback-convite" class="alerta" role="alert" aria-live="polite" hidden></div>
 
-                <form id="form-aceitar-convite" novalidate>
-                    <div class="form-group">
-                        <label for="codigo-pin">Código de Verificação (6 dígitos)</label>
+                <form id="form-aceitar-convite" class="autenticacao-form" novalidate>
+                    <div class="campo">
+                        <label class="campo-rotulo" for="codigo-pin">
+                            Código de verificação (6 dígitos): <span class="campo-obrigatorio" aria-hidden="true">*</span>
+                        </label>
                         <input
+                            class="entrada entrada-codigo"
                             type="text"
                             id="codigo-pin"
                             name="codigo"
@@ -89,80 +105,60 @@
                             placeholder="000000"
                             required
                             autocomplete="one-time-code"
-                            style="letter-spacing: 6px; font-weight: 700; font-size: 1.1rem; text-align: center;"
+                            aria-describedby="ajuda-codigo-pin erro-codigo-pin"
                         >
+                        <p class="campo-ajuda" id="ajuda-codigo-pin">Peça o código ao titular da conta que enviou o convite.</p>
+                        <p class="campo-erro" id="erro-codigo-pin"></p>
                     </div>
 
-                    <div class="form-group">
-                        <label for="nova-senha">Criar Senha Pessoal</label>
-                        <input
-                            type="password"
-                            id="nova-senha"
-                            name="password"
-                            autocomplete="new-password"
-                            placeholder="Mínimo de 8 caracteres"
-                            required
-                        >
+                    <div class="campo">
+                        <label class="campo-rotulo" for="nova-senha">
+                            Crie sua senha: <span class="campo-obrigatorio" aria-hidden="true">*</span>
+                        </label>
+                        <div class="entrada-grupo">
+                            <input class="entrada" type="password" id="nova-senha" name="password" autocomplete="new-password"
+                                placeholder="Mínimo de 8 caracteres…" required aria-describedby="erro-nova-senha">
+                            <button type="button" class="btn btn-fantasma btn-icone entrada-acao btn-toggle-password"
+                                data-target="nova-senha" aria-controls="nova-senha" aria-pressed="false" aria-label="Mostrar senha">
+                                <i class="ph ph-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <p class="campo-erro" id="erro-nova-senha"></p>
                     </div>
 
-                    <div class="form-group">
-                        <label for="confirmar-senha">Confirmar Senha</label>
-                        <input
-                            type="password"
-                            id="confirmar-senha"
-                            name="password_confirmation"
-                            autocomplete="new-password"
-                            placeholder="Digite a senha novamente"
-                            required
-                        >
+                    <div class="campo">
+                        <label class="campo-rotulo" for="confirmar-senha">
+                            Repita a senha: <span class="campo-obrigatorio" aria-hidden="true">*</span>
+                        </label>
+                        <div class="entrada-grupo">
+                            <input class="entrada" type="password" id="confirmar-senha" name="password_confirmation" autocomplete="new-password"
+                                placeholder="Repita a senha…" required aria-describedby="erro-confirmar-senha">
+                            <button type="button" class="btn btn-fantasma btn-icone entrada-acao btn-toggle-password"
+                                data-target="confirmar-senha" aria-controls="confirmar-senha" aria-pressed="false" aria-label="Mostrar confirmação de senha">
+                                <i class="ph ph-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <p class="campo-erro" id="erro-confirmar-senha"></p>
                     </div>
 
-                    <button type="submit" class="btn-submit" id="botao-ativar-convite">
-                        Ativar Minha Conta
+                    <button type="submit" class="btn btn-primario btn-lg btn-bloco" id="botao-ativar-convite">
+                        Ativar meu acesso
                     </button>
                 </form>
 
-                <div id="boxSucessoAtivacao" style="display: none; flex-direction: column; gap: 14px; margin-top: 1rem; text-align: center;">
-                    <a href="login.html" class="btn-submit" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">
-                        Ir para o Login →
-                    </a>
-                </div>
+                <a href="login.html" class="btn btn-primario btn-lg btn-bloco" id="boxSucessoAtivacao" hidden>
+                    <span>Ir para o login</span>
+                    <i class="ph ph-arrow-right" aria-hidden="true"></i>
+                </a>
 
-                <footer class="form-footer">
-                    Já ativou sua conta? <a href="login.html">Fazer login</a>
-                </footer>
+                <div class="autenticacao-links">
+                    <p>Já ativou seu acesso? <a href="login.html">Fazer login</a></p>
+                </div>
             </div>
         </main>
     </div>
 
-    <script>
-        const btnTema = document.getElementById('btnAlternarTema');
-        const iconeSol = document.getElementById('iconeSol');
-        const iconeLua = document.getElementById('iconeLua');
-
-        function aplicarTema(escuro) {
-            if (escuro) {
-                document.body.classList.add('dark-mode');
-                iconeSol.style.display = 'block';
-                iconeLua.style.display = 'none';
-                localStorage.setItem('tema_preferido', 'dark');
-            } else {
-                document.body.classList.remove('dark-mode');
-                iconeSol.style.display = 'none';
-                iconeLua.style.display = 'block';
-                localStorage.setItem('tema_preferido', 'light');
-            }
-        }
-
-        const temaSalvo = localStorage.getItem('tema_preferido');
-        aplicarTema(temaSalvo !== 'light');
-
-        btnTema.addEventListener('click', () => {
-            aplicarTema(!document.body.classList.contains('dark-mode'));
-        });
-    </script>
-
-    <script type="module" src="../scripts/paginas/aceitarConvite.js"></script>
+    <script type="module" src="../scripts/paginas/aceitarConvite.js?v=20261217"></script>
 </body>
 
 </html>

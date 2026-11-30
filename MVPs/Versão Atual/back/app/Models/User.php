@@ -21,7 +21,6 @@ class User extends Authenticatable
         'password',
         'agencia_id',
         'perfil_acesso',
-        'role',
         'permissoes',
         'status',
         'convite_token',
@@ -37,16 +36,6 @@ class User extends Authenticatable
         'convite_token',
         'convite_codigo_criptografado',
     ];
-
-    public function setRoleAttribute($value): void
-    {
-        $this->attributes['perfil_acesso'] = $value;
-    }
-
-    public function getRoleAttribute(): string
-    {
-        return $this->attributes['perfil_acesso'] ?? 'consultor_admin';
-    }
 
     protected function casts(): array
     {
@@ -88,7 +77,9 @@ class User extends Authenticatable
             return true;
         }
 
-        $agencia = $this->agencia;
+        $agencia = $this->relationLoaded('agencia')
+            ? $this->agencia
+            : ($this->agencia_id ? $this->loadMissing('agencia')->agencia : null);
         if ($agencia && $agencia->owner_id !== null) {
             return (int) $agencia->owner_id === (int) $this->id;
         }

@@ -3,9 +3,12 @@
 namespace App\Services;
 
 use App\Adapters\AbacatePayAdapter;
-use Illuminate\Support\Facades\Http;
 use Carbon\Carbon;
 use Exception;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class AbacatePayService
 {
@@ -63,8 +66,18 @@ class AbacatePayService
             $dadosEnvio['externalId'] .= '_troca';
         }
 
-        $resposta = Http::withToken($this->chaveApi)
-            ->post("{$this->urlBase}/checkouts/create", $dadosEnvio);
+        try {
+            $resposta = $this->criarClienteHttp()
+                ->post("{$this->urlBase}/checkouts/create", $dadosEnvio);
+        } catch (ConnectionException $e) {
+            Log::warning('Tempo esgotado ou falha de conexão com a API do AbacatePay ao gerar cobrança.', [
+                'erro' => $e->getMessage(),
+                'forma_pagamento' => $metodoPagamento,
+                'troca_plano' => $trocaPlano,
+            ]);
+
+            throw new Exception('O serviço de pagamento está demorando para responder. Tente novamente em instantes.', 0, $e);
+        }
 
         if ($resposta->failed()) {
             $detalheErro = $resposta->json('error.message') ?? $resposta->json('message') ?? $resposta->body();
@@ -91,17 +104,37 @@ class AbacatePayService
         }
 
         try {
-            $resposta = Http::withToken($this->chaveApi)
+            $resposta = $this->criarClienteHttp()
                 ->get("{$this->urlBase}/checkouts/get", ['id' => $idTransacao]);
 
             if ($resposta->successful()) {
                 return $resposta->json('data.status');
             }
+        } catch (ConnectionException $e) {
+            Log::warning('Tempo esgotado ou falha de conexão com a API do AbacatePay ao consultar status de cobrança.', [
+                'erro' => $e->getMessage(),
+                'id_transacao' => $idTransacao,
+            ]);
+
+            return null;
         } catch (\Exception $excecao) {
             return null;
         }
 
         return null;
+    }
+
+    /**
+     * Cria uma instância configurada do cliente HTTP com autenticação e timeouts.
+     */
+    private function criarClienteHttp(): PendingRequest
+    {
+        $timeout = (int) config('services.abacatepay.timeout', 10);
+        $connectTimeout = (int) config('services.abacatepay.connect_timeout', 5);
+
+        return Http::withToken($this->chaveApi)
+            ->connectTimeout($connectTimeout)
+            ->timeout($timeout);
     }
 
     /**

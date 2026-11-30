@@ -10,6 +10,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use App\Mail\MensagemAnjoNexusMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -39,12 +40,14 @@ class EquipeService
      */
     public function listarMembros(User $actor): array
     {
+        $actor->loadMissing('agencia');
+
         if (!$this->policy->viewAny($actor)) {
             throw new AuthorizationException('Você não possui permissão para visualizar ou gerenciar a equipe.');
         }
 
         $agencia = $actor->agencia?->fresh();
-        $membros = User::where('agencia_id', $actor->agencia_id)
+        $membros = User::with('agencia')->where('agencia_id', $actor->agencia_id)
             ->orderByRaw("CASE WHEN id = ? THEN 0 ELSE 1 END", [$agencia?->owner_id ?? 0])
             ->orderBy('name', 'asc')
             ->get();
@@ -478,26 +481,18 @@ class EquipeService
     {
         $nomeAgencia = $actor->agencia?->nome ?? 'sua consultoria no Anjo Nexus';
 
-        $htmlEmail = "
-        <div style='font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; background-color: #0d0f1a; color: #f8fafc; padding: 32px; border-radius: 12px; border: 1px solid #2e364f;'>
-            <h2 style='color: #818cf8; margin-top: 0;'>Convite para Equipe — Anjo Nexus</h2>
-            <p style='color: #cbd5e1; line-height: 1.6;'>Olá, <strong>{$convidado->name}</strong>!</p>
-            <p style='color: #cbd5e1; line-height: 1.6;'>Você foi convidado por <strong>{$actor->name}</strong> para integrar a equipe da consultoria <strong>{$nomeAgencia}</strong> no <strong>Anjo Nexus</strong>.</p>
-            <p style='color: #cbd5e1; line-height: 1.6;'>Para ativar seu acesso e criar sua senha pessoal, clique no botão abaixo e informe o <strong>código de verificação de 6 dígitos</strong> fornecido pelo administrador da consultoria:</p>
-            <div style='text-align: center; margin: 28px 0;'>
-                <a href='{$linkConvite}' style='background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;'>Ativar Minha Conta</a>
-            </div>
-            <p style='color: #94a3b8; font-size: 13px; line-height: 1.5;'>Este convite é válido por 48 horas. Caso o botão não funcione, copie e cole o link abaixo no seu navegador:</p>
-            <p style='word-break: break-all; color: #818cf8; font-size: 12px;'>{$linkConvite}</p>
-            <hr style='border: none; border-top: 1px solid #1e293b; margin: 24px 0;'>
-            <p style='color: #64748b; font-size: 12px;'>Por segurança, o código PIN de 6 dígitos nunca é enviado neste e-mail. Solicite-o diretamente ao administrador da consultoria.</p>
-        </div>";
-
         try {
-            Mail::html($htmlEmail, function ($mensagem) use ($convidado, $nomeAgencia) {
-                $mensagem->to($convidado->email, $convidado->name)
-                    ->subject("Convite para a consultoria {$nomeAgencia} - Anjo Nexus");
-            });
+            Mail::to($convidado->email, $convidado->name)->send(new MensagemAnjoNexusMail("Convite para a consultoria {$nomeAgencia} - Anjo Nexus", [
+                'titulo' => 'Você foi convidado para a equipe',
+                'nome' => $convidado->name,
+                'paragrafos' => [
+                    "{$actor->name} convidou você para a equipe da consultoria {$nomeAgencia} no Anjo Nexus.",
+                    'Para ativar seu acesso e criar sua senha, clique no botão abaixo e informe o código de 6 dígitos que o administrador da consultoria vai passar para você.',
+                ],
+                'botao' => ['texto' => 'Ativar minha conta', 'url' => $linkConvite],
+                'mostrarLink' => true,
+                'rodape' => 'O convite é válido por 48 horas. Por segurança, o código de 6 dígitos nunca é enviado por e-mail: peça-o ao administrador da consultoria.',
+            ]));
 
             return true;
         } catch (\Throwable $e) {

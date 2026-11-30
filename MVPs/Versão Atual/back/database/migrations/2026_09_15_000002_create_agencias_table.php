@@ -22,6 +22,10 @@ return new class extends Migration
             $table->string('id_transacao')->nullable();
             $table->text('url_checkout')->nullable();
             $table->enum('status_pagamento', ['pendente', 'ativo', 'suspenso', 'cancelado'])->default('pendente');
+            $table->boolean('bloqueio_administrativo')->default(false);
+            $table->string('motivo_bloqueio')->nullable();
+            $table->timestamp('bloqueado_em')->nullable();
+            $table->unsignedBigInteger('bloqueado_por_id')->nullable();
             $table->timestamp('pagamento_expira_em')->nullable();
             $table->timestamp('assinatura_expira_em')->nullable();
             $table->timestamp('alerta_vencimento_proximo_enviado_em')->nullable();

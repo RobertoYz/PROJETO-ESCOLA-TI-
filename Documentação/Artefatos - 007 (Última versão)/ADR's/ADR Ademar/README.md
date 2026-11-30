@@ -1,6 +1,6 @@
-# Matriz Consolidada de Registros de Decisões Arquiteturais (ADRs) - Versão 006
+# Matriz Consolidada de Registros de Decisões Arquiteturais (ADRs) - Versão 007
 
-Este catálogo reúne as 20 Decisões Arquiteturais que norteiam o desenvolvimento e a infraestrutura do ecossistema **Anjo Nexus**, detalhando o contexto, alternativas descartadas e a justificativa acadêmica para a banca avaliadora.
+Este catálogo reúne as 24 Decisões Arquiteturais que norteiam o desenvolvimento e a infraestrutura do ecossistema **Anjo Nexus**, detalhando o contexto, alternativas descartadas e a justificativa acadêmica para a banca avaliadora.
 
 | ADR | Decisão Arquitetural | Problema Resolvido | Justificativa para a Banca |
 | :--- | :--- | :--- | :--- |
@@ -24,6 +24,7 @@ Este catálogo reúne as 20 Decisões Arquiteturais que norteiam o desenvolvimen
 | **018** | Gestão Multi-tenant B2B e Seletor Global de Startups | Isolamento de carteira de clientes | Consultor gerencia N startups sem vazamento de dados, com eventos reativos na UI. |
 | **019** | Resiliência Touch e Ergonomia Mobile no Kanban e Radar | Incompatibilidade de drag-and-drop em telas touch | Botões direcionais touch, modais em viewport estrito e eliminação de saltos de scroll. |
 | **020** | Modelo de Custos, Precificação SaaS e Benchmark Competitivo | Risco de custos imprevisíveis com IA e falta de sustentabilidade de negócio | Garante viabilidade econômica com margem bruta >95%, cotas estritas de IA e vantagem contra consultorias tradicionais. |
+| **020B** | Revisão do modelo de custos, método de precificação e benchmark com concorrentes diretos (`EDTAN-370`) | Margem superestimada (imposto, cartão e preço de IA ausentes) e benchmark com o mercado errado | Margem revisada de 75% a 91%, preço definido por piso de custo, âncora de mercado e teto de valor, e novas cotas de minutas (5/25/70). |
 | **021** | Módulo Radar Mato Grosso (FAPEMAT) — Arquitetura de Raspagem e Ingestão Resiliente (EDTAN-364 / EDTAN-289) | Expansão de inteligência de fomento para a região Centro-Oeste e instabilidade de portais estaduais | Estratégia híbrida com spider ativo + catálogo estruturado de contingência local, idempotência e paridade web/mobile. |
 | **022** | Módulo Radar Goiás (FAPEG) e Distrito Federal (FAPDF) — Expansão Regional de Fomento e Ingestão Resiliente (EDTAN-364 / EDTAN-295) | Expansão de fomento para Goiás e DF e contingência de portais estaduais | Spiders híbridos com raspagem ativa + catálogo estruturado local oficial, comandos artisan dedicados e paridade web/mobile. |
 | **023** | Módulo Back-end do Painel do Administrador Global (ADM) — Gestão de Empresas, Métricas e Healthcheck de Radares (EDTAN-364 / EDTAN-302) | Necessidade de controle operacional centralizado, métricas de negócio, suspensão/ativação/exclusão de empresas e monitoramento da saúde dos robôs de extração | Middleware dedicado `EnsureAdminGlobal`, serviço centralizado `AdminService`, CRUD e controle de status de consultorias, probes HTTP ao vivo de radares e disparo manual de sincronizações. |
@@ -31,7 +32,8 @@ Este catálogo reúne as 20 Decisões Arquiteturais que norteiam o desenvolvimen
 ---
 
 ## Documentos Complementares e Estudos de Suporte
-- **`DOCUMENTO_DE_CUSTOS_PRECIFICACAO_E_BENCHMARK.md`**: Estudo aprofundado de viabilidade financeira, unit economics, detalhamento de OPEX/COGS e benchmark comparativo (suporte direto à **ADR 020**).
+- **`DOCUMENTO_DE_CUSTOS_PRECIFICACAO_E_BENCHMARK.md`**: Estudo original de viabilidade financeira, unit economics, detalhamento de OPEX/COGS e benchmark comparativo (suporte à **ADR 020**; premissas e números revisados pela **ADR 020B**).
+- **`ANALISE_REVISAO_PRECIFICACAO_ADR020B.md`**: Estudo aprofundado de revisão da viabilidade financeira, inclusão de tributação (Simples Nacional), tarifas de cartão, recálculo de tokens do Gemini 2.5 Flash, benchmark com concorrentes diretos e definição de novas cotas de minutas (suporte direto à **ADR 020B**).
 - **`analise_comparativa_scraping.md`**: Análise técnica e comparativa das abordagens de coleta e scraping (suporte à **ADR 005** e **ADR 012**).
 - **`analise_spiders.md`**: Mapeamento estrutural dos spiders desenvolvidos para FINEP, FAPESC e FAPESP.
 - **`plano_spiders.md`**: Planejamento e esteira de automação dos robôs de raspagem.

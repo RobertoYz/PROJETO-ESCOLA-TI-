@@ -63,9 +63,9 @@ class DeepSeekService
         return $result;
     }
 
-    private function getRandomKey(string $envKey): ?string
+    private function getRandomKey(string $configKey): ?string
     {
-        $keys = env($envKey);
+        $keys = config("services.ia.{$configKey}");
         if (!$keys) return null;
         
         $keyArray = array_filter(array_map('trim', explode(',', $keys)));
@@ -76,7 +76,7 @@ class DeepSeekService
 
     private function callGroq(string $systemPrompt, string $prompt): ?array
     {
-        $apiKey = $this->getRandomKey('GROQ_API_KEY');
+        $apiKey = $this->getRandomKey('groq_keys');
         if (!$apiKey) {
             Log::warning('DeepSeekService: GROQ_API_KEY não configurada.');
             return null;
@@ -116,7 +116,7 @@ class DeepSeekService
 
     private function callDeepSeek(string $systemPrompt, string $prompt): ?array
     {
-        $apiKey = $this->getRandomKey('DEEPSEEK_API_KEY');
+        $apiKey = $this->getRandomKey('deepseek_keys');
         if (!$apiKey) {
             Log::warning('DeepSeekService: DEEPSEEK_API_KEY não configurada.');
             return null;
@@ -154,7 +154,7 @@ class DeepSeekService
 
     private function callGemini(string $systemPrompt, string $prompt): ?array
     {
-        $apiKey = $this->getRandomKey('GEMINI_API_KEY');
+        $apiKey = $this->getRandomKey('gemini_keys');
         if (!$apiKey) {
             Log::error('Gemini: GEMINI_API_KEY não configurada.');
             return null;

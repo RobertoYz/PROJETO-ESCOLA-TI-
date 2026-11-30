@@ -44,6 +44,10 @@ return new class extends Migration
             $table->string('regiao')->nullable();
             $table->string('nicho_tema')->nullable();
 
+            $table->index('deadline');
+            $table->index('status');
+            $table->index('fonte');
+
             $table->timestamps();
         });
     }

@@ -13,7 +13,7 @@ class DocumentExportService
      */
     public function exportarDocx(Minuta $minuta): string
     {
-        $tempPath = storage_path('app/minuta_' . $minuta->id . '_' . time() . '.docx');
+        $tempPath = storage_path('app/minuta_' . $minuta->id . '_' . bin2hex(random_bytes(12)) . '.docx');
 
         $zip = new \ZipArchive();
         if ($zip->open($tempPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
@@ -54,7 +54,7 @@ class DocumentExportService
         $startup = $minuta->startup;
         $edital = $minuta->edital;
 
-        $secoes = $minuta->secoes_estruturadas ?: [];
+        $secoes = $minuta->origem === 'manual' ? [] : ($minuta->secoes_estruturadas ?: []);
         $conteudo = $minuta->conteudo_gerado;
 
         $html = '<!DOCTYPE html>
@@ -119,14 +119,14 @@ class DocumentExportService
                 if (!empty($secoes[$chave])) {
                     $html .= '<div class="secao">
                         <h2>' . $rotulo . '</h2>
-                        <p>' . htmlspecialchars($secoes[$chave]) . '</p>
+                        <p>' . nl2br(htmlspecialchars($secoes[$chave])) . '</p>
                     </div>';
                 }
             }
         } else {
             $html .= '<div class="secao">
                 <h2>Conteúdo Integral da Proposta</h2>
-                <p>' . htmlspecialchars($conteudo) . '</p>
+                <p>' . nl2br(htmlspecialchars($conteudo)) . '</p>
             </div>';
         }
 
@@ -158,7 +158,7 @@ class DocumentExportService
         $xml .= '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="300"/></w:pPr>'
             . '<w:r><w:rPr><w:i/><w:color w:val="555555"/><w:sz w:val="20"/></w:rPr><w:t>' . $editalTxt . '</w:t></w:r></w:p>';
 
-        $secoes = $minuta->secoes_estruturadas ?: [];
+        $secoes = $minuta->origem === 'manual' ? [] : ($minuta->secoes_estruturadas ?: []);
         $nomesSecoes = [
             'identificacao' => '1. IDENTIFICAÇÃO DA EMPRESA PROPONENTE',
             'enquadramento_ods' => '2. ENQUADRAMENTO TEMÁTICO E ALINHAMENTO COM ODS',
@@ -187,6 +187,12 @@ class DocumentExportService
                 if (trim($linha) === '') continue;
                 $xml .= '<w:p><w:pPr><w:spacing w:after="80"/></w:pPr>'
                     . '<w:r><w:rPr><w:sz w:val="22"/><w:rFonts w:ascii="Segoe UI" w:hAnsi="Segoe UI"/></w:rPr><w:t>' . htmlspecialchars($linha, ENT_XML1) . '</w:t></w:r></w:p>';
+            }
+        }
+
+        if (!$secoes) {
+            foreach (explode("\n", $minuta->conteudo_gerado) as $linha) {
+                $xml .= '<w:p><w:r><w:t xml:space="preserve">' . htmlspecialchars($linha, ENT_XML1) . '</w:t></w:r></w:p>';
             }
         }
 

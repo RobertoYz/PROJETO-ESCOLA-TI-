@@ -1,7 +1,7 @@
-import { inicializarSeletorGlobal } from '../scripts/componentes/seletorGlobalStartup.js';
-import { inicializarSidebarGlobal } from '../scripts/componentes/sidebarGlobal.js';
-import { obterStartupAtiva, usuarioEstaAutenticado } from '../scripts/servicos/servicoAutenticacao.js';
-import { exibirModalAlerta, exibirModalConfirmacao } from '../scripts/componentes/modalGlobal.js';
+import { inicializarSeletorGlobal } from '../scripts/componentes/seletorGlobalStartup.js?v=20261217';
+import { inicializarSidebarGlobal } from '../scripts/componentes/sidebarGlobal.js?v=20261217';
+import { obterStartupAtiva, usuarioEstaAutenticado } from '../scripts/servicos/servicoAutenticacao.js?v=20261217';
+import { exibirModalAlerta, exibirModalConfirmacao } from '../scripts/componentes/modalGlobal.js?v=20261217';
 import {
     listarEditais,
     alternarFavoritoEdital,
@@ -14,13 +14,12 @@ import {
     obterClasseMatch,
     editalCorrespondeATermo,
     inicializarAlternadorTema,
-    escapeHtml,
     resolverBadgePrazo,
     renderizarDocumentosNoPainel,
     renderizarDiagnosticoNoPainel,
     configurarBotaoUrlOficial,
     exibirToastFeedback
-} from '../scripts/servicos/servicoEditais.js';
+} from '../scripts/servicos/servicoEditais.js?v=20261217';
 
 if (!usuarioEstaAutenticado()) {
     window.location.replace('login.html');
@@ -108,11 +107,10 @@ function initUI() {
             await enviarEditalParaKanban(selectedId, nomeStartup);
             const irParaKanban = await exibirModalConfirmacao({
                 titulo: 'Edital enviado com sucesso',
-                mensagem: `O edital foi vinculado à <strong>${escapeHtml(nomeStartup)}</strong> e adicionado na coluna <strong>Backlog</strong> do Pipeline Kanban. Deseja abrir o quadro agora?`,
+                mensagem: `O edital foi vinculado à ${nomeStartup} e adicionado na coluna Backlog do Pipeline Kanban. Deseja abrir o quadro agora?`,
                 textoConfirmar: 'Abrir Kanban',
                 textoCancelar: 'Continuar no Radar',
-                corConfirmar: '#10b981',
-                icone: '📋'
+                icone: 'ph-clipboard-text'
             });
 
             if (irParaKanban) {
@@ -262,28 +260,52 @@ function renderTable() {
         tr.innerHTML = `
             <td class="cell-main">
                 <div class="card-mobile-top">
-                    <span class="badge ${statusInfo.classe}">${statusInfo.texto}</span>
-                    <span class="match-pill ${obterClasseMatch(matchValue)}">${matchValue}% match</span>
-                    <button type="button" class="btn-icon btn-fav-card ${starActive}" onclick="toggleFavorite(${edital.id})" title="Favoritar" aria-label="Favoritar edital">
-                        <svg width="19" height="19"><use href="${starIcon}"></use></svg>
+                    <span class="badge"></span>
+                    <span class="match-pill"></span>
+                    <button type="button" class="btn-icon btn-fav-card" title="Favoritar" aria-label="Favoritar edital">
+                        <svg width="19" height="19"><use href=""></use></svg>
                     </button>
                 </div>
-                <div class="edital-name">${escapeHtml(name)}</div>
+                <div class="edital-name"></div>
                 <div class="edital-org-row">
-                    <span class="agency-chip ${obterClasseAgencia(org)}">${escapeHtml(org)}</span>
-                    ${edital.nicho ? `<span class="edital-org">${escapeHtml(edital.nicho)}</span>` : ''}
+                    <span class="agency-chip"></span>
+                    <span class="edital-org"></span>
                 </div>
             </td>
-            <td class="budget cell-budget"><span class="meta-label">Orçamento: </span><span class="meta-val">${escapeHtml(budget)}</span></td>
-            <td class="deadline cell-deadline"><span class="meta-label">Prazo: </span><span class="meta-val">${escapeHtml(deadline)}</span></td>
-            <td class="cell-status-desktop"><span class="badge ${statusInfo.classe}">${statusInfo.texto}</span></td>
-            <td class="cell-match-desktop tabular ${obterClasseMatch(matchValue)}">${matchValue}%</td>
+            <td class="budget cell-budget"><span class="meta-label">Orçamento: </span><span class="meta-val"></span></td>
+            <td class="deadline cell-deadline"><span class="meta-label">Prazo: </span><span class="meta-val"></span></td>
+            <td class="cell-status-desktop"><span class="badge"></span></td>
+            <td class="cell-match-desktop tabular"></td>
             <td class="cell-fav-desktop">
-                <button type="button" class="btn-icon ${starActive}" onclick="toggleFavorite(${edital.id})" title="Favoritar" aria-label="Favoritar edital">
-                    <svg width="19" height="19"><use href="${starIcon}"></use></svg>
+                <button type="button" class="btn-icon" title="Favoritar" aria-label="Favoritar edital">
+                    <svg width="19" height="19"><use href=""></use></svg>
                 </button>
             </td>
         `;
+        for (const badge of tr.querySelectorAll('.badge')) {
+            badge.className = 'badge ' + statusInfo.classe;
+            badge.textContent = statusInfo.texto;
+        }
+        const match = tr.querySelector('.match-pill');
+        match.className += ' ' + obterClasseMatch(matchValue);
+        match.textContent = matchValue + '% match';
+        const matchDesktop = tr.querySelector('.cell-match-desktop');
+        matchDesktop.className += ' ' + obterClasseMatch(matchValue);
+        matchDesktop.textContent = matchValue + '%';
+        for (const botao of tr.querySelectorAll('.btn-icon')) {
+            botao.classList.toggle('active', Boolean(starActive));
+            botao.querySelector('use').setAttribute('href', starIcon);
+            botao.addEventListener('click', () => toggleFavorite(edital.id));
+        }
+        tr.querySelector('.edital-name').textContent = name;
+        const agencia = tr.querySelector('.agency-chip');
+        agencia.className += ' ' + obterClasseAgencia(org);
+        agencia.textContent = org;
+        const nicho = tr.querySelector('.edital-org');
+        if (edital.nicho) nicho.textContent = edital.nicho;
+        else nicho.remove();
+        tr.querySelector('.cell-budget .meta-val').textContent = budget;
+        tr.querySelector('.cell-deadline .meta-val').textContent = deadline;
         tbody.appendChild(tr);
     });
 }
@@ -416,7 +438,8 @@ function showEmptyState(termo = '') {
         const msg = termo
             ? 'Nenhum edital corresponde ao termo digitado nesta lente.'
             : 'Nenhum edital encontrado para este filtro.';
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 48px 20px; color: var(--text-muted); cursor: default;">${msg}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 48px 20px; color: var(--text-muted); cursor: default;"></td></tr>`;
+        tbody.querySelector('td').textContent = msg;
     }
     const detailPanel = document.getElementById('detailPanel');
     if (detailPanel) detailPanel.style.display = 'none';

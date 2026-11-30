@@ -22,6 +22,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
+use App\Mail\MensagemAnjoNexusMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
@@ -312,19 +313,13 @@ class AuthController extends Controller
      * Resolve o usuário com pagamento pendente priorizando o e-mail da conta pendente exibida na tela,
      * ou via Bearer token / Sanctum guard.
      */
+    /**
+     * Identifica o dono da conta pendente SOMENTE por token (Sanctum ou token_pendencia
+     * entregue no cadastro/login). O e-mail nunca serve como identificação: qualquer
+     * pessoa que soubesse o e-mail conseguiria agir na conta de outra (auditoria A1).
+     */
     protected function resolverUsuarioPendente(Request $requisicao): ?User
     {
-        $email = $requisicao->input('email')
-            ?: $requisicao->query('email')
-            ?: $requisicao->header('X-Pending-Email');
-
-        if (!empty($email)) {
-            $usuarioPorEmail = User::with('agencia')->where('email', strtolower(trim($email)))->first();
-            if ($usuarioPorEmail) {
-                return $usuarioPorEmail;
-            }
-        }
-
         $tokenBruto = $requisicao->bearerToken()
             ?: $requisicao->header('X-Pending-Token')
             ?: $requisicao->input('token_pendencia')
@@ -514,10 +509,12 @@ class AuthController extends Controller
 
         $agencia = $usuario->agencia;
 
-        if ($agencia && $agencia->isPagamentoAtivo()) {
+        // Só um cadastro que NUNCA pagou pode ser descartado por aqui (mesma regra do
+        // ProcessarCicloAssinaturas). Quem já foi cliente cancela pelo /conta/cancelar, que exige senha.
+        if ($agencia && !$agencia->nuncaPagou()) {
             return response()->json([
-                'message' => 'Não é permitido cancelar uma conta com assinatura ativa.',
-            ], 400);
+                'message' => 'Esta conta já teve uma assinatura paga. Para encerrá-la, entre na sua conta e use a opção "Cancelar conta" no Perfil.',
+            ], 403);
         }
 
         try {
@@ -556,8 +553,10 @@ class AuthController extends Controller
             ], 200);
 
         } catch (Exception $excecao) {
+            \Illuminate\Support\Facades\Log::error('Falha ao cancelar cadastro pendente', ['erro' => $excecao->getMessage()]);
+
             return response()->json([
-                'message' => 'Erro ao cancelar cadastro e excluir dados: ' . $excecao->getMessage(),
+                'message' => 'Não foi possível cancelar o cadastro agora. Tente novamente em alguns minutos.',
             ], 500);
         }
     }
@@ -577,10 +576,11 @@ class AuthController extends Controller
         $email = strtolower(trim($requisicao->email));
         $usuario = User::where('email', $email)->first();
 
+        // Mesma resposta exista ou não a conta, para não revelar quais e-mails estão cadastrados (auditoria A5)
+        $mensagemPadrao = 'Se este e-mail estiver cadastrado, você vai receber um link de recuperação em instantes. Verifique a caixa de entrada e o spam.';
+
         if (!$usuario) {
-            return response()->json([
-                'message' => 'Nenhuma conta foi encontrada com este endereço de e-mail. Verifique o e-mail digitado ou crie uma conta.',
-            ], 404);
+            return response()->json(['message' => $mensagemPadrao], 200);
         }
 
         $tokenPuro = Str::random(64);
@@ -593,43 +593,33 @@ class AuthController extends Controller
             ]
         );
 
-        $urlOrigemFront = $requisicao->header('X-Frontend-Url') ?: $requisicao->header('Referer');
-        if ($urlOrigemFront && str_contains($urlOrigemFront, '/paginas/')) {
-            $urlBasePaginas = substr($urlOrigemFront, 0, strpos($urlOrigemFront, '/paginas/') + 9);
-        } else {
-            $urlBasePaginas = 'http://127.0.0.1:5500/MVPs/Vers%C3%A3o%20Atual/front/paginas/';
-        }
+        // O endereço do link vem SEMPRE da configuração (FRONT_URL no .env), nunca de cabeçalhos
+        // da requisição: quem pede a recuperação poderia apontar o link para um site próprio
+        // e capturar o token da vítima (auditoria A2). Mesma regra do link de convite da equipe.
+        $frontUrl = rtrim((string) config('app.front_url', 'http://localhost:5500'), '/');
+        $urlBasePaginas = str_ends_with($frontUrl, '/paginas') ? $frontUrl . '/' : $frontUrl . '/paginas/';
 
         $linkRedefinicao = $urlBasePaginas . 'redefinir-senha.html?token=' . urlencode($tokenPuro) . '&email=' . urlencode($usuario->email);
 
-        $htmlEmail = "
-        <div style='font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; background-color: #0d0f1a; color: #f8fafc; padding: 32px; border-radius: 12px; border: 1px solid #2e364f;'>
-            <h2 style='color: #818cf8; margin-top: 0;'>Recuperação de Senha — Anjo Nexus</h2>
-            <p style='color: #cbd5e1; line-height: 1.6;'>Olá, <strong>{$usuario->name}</strong>!</p>
-            <p style='color: #cbd5e1; line-height: 1.6;'>Recebemos uma solicitação para redefinir a senha da sua conta no <strong>Anjo Nexus</strong>. Clique no botão abaixo para criar uma nova senha:</p>
-            <div style='text-align: center; margin: 28px 0;'>
-                <a href='{$linkRedefinicao}' style='background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;'>Redefinir Minha Senha</a>
-            </div>
-            <p style='color: #94a3b8; font-size: 13px; line-height: 1.5;'>Este link expira em 60 minutos. Caso o botão não funcione, copie e cole o endereço abaixo no seu navegador:</p>
-            <p style='word-break: break-all; color: #818cf8; font-size: 12px;'>{$linkRedefinicao}</p>
-            <hr style='border: none; border-top: 1px solid #1e293b; margin: 24px 0;'>
-            <p style='color: #64748b; font-size: 12px;'>Se você não solicitou esta alteração, ignore este e-mail com segurança.</p>
-        </div>";
-
         try {
-            Mail::html($htmlEmail, function ($mensagem) use ($usuario) {
-                $mensagem->to($usuario->email, $usuario->name)
-                         ->subject('Recuperação de Senha - Anjo Nexus');
-            });
+            Mail::to($usuario->email, $usuario->name)->send(new MensagemAnjoNexusMail('Recuperação de senha - Anjo Nexus', [
+                'titulo' => 'Redefina sua senha',
+                'nome' => $usuario->name,
+                'paragrafos' => [
+                    'Recebemos um pedido para redefinir a senha da sua conta no Anjo Nexus. Clique no botão abaixo para criar uma nova senha.',
+                ],
+                'botao' => ['texto' => 'Redefinir minha senha', 'url' => $linkRedefinicao],
+                'mostrarLink' => true,
+                'rodape' => 'O link é válido por 60 minutos. Se você não pediu esta alteração, ignore esta mensagem.',
+            ]));
         } catch (\Exception $erro) {
+            \Illuminate\Support\Facades\Log::error('Falha ao enviar e-mail de recuperação de senha', ['erro' => $erro->getMessage()]);
             return response()->json([
-                'message' => 'Falha ao enviar o e-mail de recuperação: ' . $erro->getMessage(),
+                'message' => 'Não foi possível enviar o e-mail agora. Tente novamente em alguns minutos.',
             ], 500);
         }
 
-        return response()->json([
-            'message' => 'Enviamos um link de recuperação para o seu e-mail! Verifique sua caixa de entrada e o spam.',
-        ], 200);
+        return response()->json(['message' => $mensagemPadrao], 200);
     }
 
     /**
@@ -699,6 +689,8 @@ class AuthController extends Controller
         if (!$usuario) {
             return response()->json(['message' => 'Usuário não autenticado.'], 401);
         }
+
+        $usuario->loadMissing('agencia');
 
         return response()->json([
             'status' => 'sucesso',
@@ -851,7 +843,7 @@ class AuthController extends Controller
                     : [];
 
                 // 1. Minutas
-                Minuta::where(function ($query) use ($idsStartups, $idsUsuarios, $idsCards) {
+                Minuta::withTrashed()->where(function ($query) use ($idsStartups, $idsUsuarios, $idsCards) {
                     $query->whereIn('user_id', $idsUsuarios);
                     if (!empty($idsStartups)) {
                         $query->orWhereIn('startup_id', $idsStartups);
@@ -859,7 +851,7 @@ class AuthController extends Controller
                     if (!empty($idsCards)) {
                         $query->orWhereIn('kanban_card_id', $idsCards);
                     }
-                })->delete();
+                })->forceDelete();
 
                 // 2. Alertas e Notificações
                 AlertaPrazo::where(function ($query) use ($idsUsuarios, $idsStartups, $idsCards) {

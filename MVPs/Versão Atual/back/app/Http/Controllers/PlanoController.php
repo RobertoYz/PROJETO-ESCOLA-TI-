@@ -72,7 +72,7 @@ class PlanoController extends Controller
             ], 200);
         } catch (Exception $excecao) {
             return response()->json([
-                'message' => 'Erro ao gerar link de pagamento para o plano selecionado.',
+                'message' => 'Erro ao gerar link de pagamento para o plano selecionado: ' . $excecao->getMessage(),
                 'detalhe' => $excecao->getMessage(),
             ], 500);
         }

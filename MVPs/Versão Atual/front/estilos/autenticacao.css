@@ -1,0 +1,466 @@
+/* ==========================================================================
+   AnjoNexus — Layout de Autenticação (Login, Cadastro, Esqueci e Redefinir Senha)
+   Requer: tokens.css, base.css, componentes.css
+   ========================================================================== */
+
+.autenticacao {
+    display: grid;
+    grid-template-columns: minmax(420px, 46%) 1fr;
+    min-height: 100vh;
+    background: var(--cor-fundo);
+}
+
+/* ==================== PAINEL INSTITUCIONAL (ESQUERDA) ==================== */
+.autenticacao-painel-marca {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--esp-8);
+    padding: var(--esp-10) var(--esp-12);
+    background: var(--cor-superficie-2);
+    border-right: 1px solid var(--cor-borda);
+    overflow: hidden;
+}
+
+/* Detalhe geométrico diagonal sutil inspirado nas camadas do logo */
+.autenticacao-painel-marca::before {
+    content: "";
+    position: absolute;
+    top: -120px;
+    right: -90px;
+    width: 260px;
+    height: 360px;
+    background: var(--cor-primaria-suave);
+    border-left: 6px solid var(--cor-primaria-suave-borda);
+    transform: skewX(var(--diagonal));
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.autenticacao-marca-topo,
+.autenticacao-marca-corpo,
+.autenticacao-marca-rodape {
+    position: relative;
+    z-index: 1;
+}
+
+.autenticacao-marca-corpo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-6);
+    max-width: 52ch;
+}
+
+.autenticacao-marca-titulo {
+    position: relative;
+    padding-left: var(--esp-6);
+    font-size: var(--texto-3xl);
+    font-weight: var(--peso-extra);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    color: var(--cor-texto);
+}
+
+.autenticacao-marca-titulo::before,
+.autenticacao-marca-titulo::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 0.15em;
+    height: 0.9em;
+    width: 6px;
+    transform: skewX(var(--diagonal));
+}
+
+.autenticacao-marca-titulo::before {
+    background: var(--marca-navy);
+    translate: 3px 3px;
+}
+
+.autenticacao-marca-titulo::after {
+    background: var(--marca-azul);
+}
+
+html[data-tema="escuro"] .autenticacao-marca-titulo::before {
+    background: var(--cor-borda-forte);
+}
+
+.autenticacao-marca-texto {
+    font-size: var(--texto-md);
+    line-height: var(--altura-linha-corpo);
+    color: var(--cor-texto-2);
+}
+
+.autenticacao-destaques {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--esp-5);
+    padding-top: var(--esp-4);
+    border-top: 1px solid var(--cor-borda);
+}
+
+.autenticacao-destaque {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-2);
+}
+
+.autenticacao-destaque-titulo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-2);
+    font-size: var(--texto-md);
+    font-weight: var(--peso-forte);
+    color: var(--cor-texto);
+}
+
+.autenticacao-destaque-titulo .ph {
+    color: var(--cor-primaria-texto);
+}
+
+.autenticacao-destaque-texto {
+    font-size: var(--texto-sm);
+    color: var(--cor-texto-2);
+    line-height: 1.5;
+}
+
+.autenticacao-marca-rodape {
+    font-size: var(--texto-sm);
+    color: var(--cor-texto-3);
+}
+
+/* ==================== PAINEL DO FORMULÁRIO (DIREITA) ==================== */
+.autenticacao-painel-form {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    padding: clamp(3.5rem, 8vh, 6rem) var(--esp-10) var(--esp-12);
+    background: var(--cor-superficie);
+}
+
+.autenticacao-topo-acoes {
+    position: fixed;
+    top: var(--esp-4);
+    right: var(--esp-6);
+    z-index: var(--z-cabecalho);
+}
+
+.autenticacao-caixa {
+    width: 100%;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-5);
+}
+
+.autenticacao-cabecalho {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-2);
+}
+
+.autenticacao-titulo {
+    font-size: var(--texto-3xl);
+    font-weight: var(--peso-extra);
+    letter-spacing: -0.02em;
+}
+
+.autenticacao-subtitulo {
+    font-size: var(--texto-md);
+    color: var(--cor-texto-2);
+}
+
+.autenticacao-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-5);
+}
+
+.autenticacao-form[hidden] {
+    display: none;
+}
+
+.campo-rotulo-linha {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--esp-3);
+    flex-wrap: wrap;
+}
+
+.campo-dica-direita {
+    font-size: var(--texto-sm);
+    color: var(--cor-texto-3);
+}
+
+.link-acao {
+    font-size: var(--texto-sm);
+    font-weight: var(--peso-semi);
+    color: var(--cor-primaria-texto);
+}
+
+/* Exibição do e-mail em Redefinir Senha (item 4 do wireframe) */
+.autenticacao-email-alvo {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+    padding: var(--esp-3) var(--esp-4);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-md);
+    background: var(--cor-superficie-2);
+    font-size: var(--texto-lg);
+    font-weight: var(--peso-forte);
+    color: var(--cor-texto);
+    word-break: break-all;
+}
+
+.autenticacao-email-alvo .ph {
+    color: var(--cor-primaria-texto);
+}
+
+/* Caixa de requisitos de senha (item 7 do wireframe de redefinir-senha) */
+.autenticacao-requisitos {
+    padding: var(--esp-4);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-md);
+    background: var(--cor-superficie-2);
+}
+
+/* Aceite de Termos e Privacidade (item 5 do wireframe de cadastro) */
+.aceite-termos {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--esp-3);
+    font-size: var(--texto-sm);
+    color: var(--cor-texto-2);
+    line-height: 1.5;
+}
+
+.aceite-termos input[type="checkbox"] {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.15rem;
+    accent-color: var(--cor-primaria);
+    cursor: pointer;
+}
+
+.aceite-termos .link-documento {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--cor-primaria-texto);
+    font: inherit;
+    font-weight: var(--peso-semi);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.aceite-termos .link-documento:hover {
+    text-decoration-thickness: 2px;
+}
+
+/* Ações da Etapa 2 do cadastro (itens 10 e 12) */
+.autenticacao-acoes-codigo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-4);
+    flex-wrap: wrap;
+}
+
+.entrada-codigo {
+    letter-spacing: 0.35em;
+    font-family: var(--fonte-mono);
+    font-size: var(--texto-xl);
+    font-weight: var(--peso-forte);
+    text-align: center;
+}
+
+/* Links inferiores de navegação (login, cadastro, esqueci-senha) */
+.autenticacao-links {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-2);
+    font-size: var(--texto-md);
+    color: var(--cor-texto-2);
+}
+
+.autenticacao-links a {
+    font-weight: var(--peso-semi);
+}
+
+/* Banner App Mobile Android (item 4 / 6 / 7 dos wireframes) */
+.banner-app-android {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-4);
+    padding: var(--esp-4) var(--esp-5);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-lg);
+    background: var(--cor-superficie-2);
+}
+
+.banner-app-texto {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-1);
+}
+
+.banner-app-titulo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-2);
+    font-size: var(--texto-md);
+    font-weight: var(--peso-forte);
+    color: var(--cor-texto);
+}
+
+.banner-app-titulo .ph {
+    color: var(--cor-primaria-texto);
+}
+
+.banner-app-desc {
+    font-size: var(--texto-sm);
+    color: var(--cor-texto-2);
+}
+
+/* Modal de Termos de Uso e Política de Privacidade (item 5 do cadastro) */
+.modal-documentos {
+    width: min(680px, calc(100vw - 2 * var(--esp-6)));
+    max-height: min(86vh, 760px);
+}
+
+.abas-documentos {
+    display: flex;
+    gap: var(--esp-2);
+    padding: 0 var(--esp-6) var(--esp-4);
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+.aba-documento {
+    min-height: var(--controle-sm);
+    padding: 0 var(--esp-4);
+    border: 1px solid var(--cor-borda-forte);
+    border-radius: var(--raio-md);
+    background: var(--cor-superficie);
+    color: var(--cor-texto-2);
+    font-size: var(--texto-sm);
+    font-weight: var(--peso-semi);
+    cursor: pointer;
+    transition: background-color var(--duracao-rapida) var(--curva-padrao),
+                color var(--duracao-rapida) var(--curva-padrao),
+                border-color var(--duracao-rapida) var(--curva-padrao);
+}
+
+.aba-documento[aria-selected="true"] {
+    background: var(--cor-primaria);
+    border-color: var(--cor-primaria);
+    color: var(--cor-sobre-primaria);
+}
+
+.painel-documento {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-3);
+    padding: var(--esp-5) var(--esp-6);
+    max-height: 48vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: var(--cor-texto-2);
+    font-size: var(--texto-md);
+}
+
+.painel-documento .documento-versao {
+    font-size: var(--texto-sm);
+    color: var(--cor-texto-3);
+}
+
+.painel-documento h3 {
+    margin-top: var(--esp-2);
+    font-size: var(--texto-md);
+    font-weight: var(--peso-forte);
+    color: var(--cor-texto);
+}
+
+.estado-documentos {
+    padding: 0 var(--esp-6);
+    font-size: var(--texto-sm);
+    color: var(--cor-texto-3);
+}
+
+.estado-documentos:empty {
+    display: none;
+}
+
+@media (max-width: 980px) {
+    .autenticacao {
+        grid-template-columns: 1fr;
+    }
+
+    .autenticacao-painel-marca {
+        position: relative;
+        height: auto;
+        padding: var(--esp-8);
+    }
+
+    .autenticacao-painel-form {
+        min-height: auto;
+        padding: var(--esp-8);
+    }
+}
+
+/* Em telas até 768px (celular / Capacitor): logo no topo e formulário logo abaixo */
+@media (max-width: 768px) {
+    .autenticacao {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        background: var(--cor-superficie);
+    }
+
+    .autenticacao-painel-marca {
+        padding: var(--esp-4) var(--esp-5);
+        background: var(--cor-superficie);
+        border-right: 0;
+        border-bottom: 1px solid var(--cor-borda);
+    }
+
+    .autenticacao-painel-marca::before,
+    .autenticacao-marca-corpo,
+    .autenticacao-marca-rodape {
+        display: none;
+    }
+
+    .autenticacao-marca-topo .logo-lg img {
+        height: 36px;
+    }
+
+    .autenticacao-topo-acoes {
+        position: absolute;
+        top: calc(-3.5rem);
+        right: var(--esp-4);
+    }
+
+    .autenticacao-painel-form {
+        flex: 1;
+        padding: var(--esp-6) var(--esp-5) var(--esp-8);
+    }
+
+    .autenticacao-caixa {
+        gap: var(--esp-4);
+    }
+
+    .autenticacao-titulo {
+        font-size: var(--texto-2xl);
+    }
+}

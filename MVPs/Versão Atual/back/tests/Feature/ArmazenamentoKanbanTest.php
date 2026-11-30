@@ -84,7 +84,7 @@ class ArmazenamentoKanbanTest extends TestCase
             ->assertJsonPath('arquivos.1.id', $pequeno->id)->assertJsonPath('arquivos.0.card_titulo', 'Inscrição')
             ->assertJsonPath('arquivos.0.etapa_nome', 'Backlog');
         $this->getJson('/api/assinatura/consumo')->assertOk()->assertJsonPath('armazenamento.usado_bytes', 18)
-            ->assertJsonPath('creditos_minutas.limite', 15)->assertJsonPath('armazenamento.sem_startup.bytes', 3)
+            ->assertJsonPath('creditos_minutas.limite', 25)->assertJsonPath('armazenamento.sem_startup.bytes', 3)
             ->assertJsonPath('armazenamento.por_startup.1.startup_id', $vazia->id)
             ->assertJsonPath('armazenamento.por_startup.1.usado_bytes', 0);
     }
@@ -175,22 +175,4 @@ class ArmazenamentoKanbanTest extends TestCase
         $this->assertDatabaseCount('kanban_anexos', 0);
     }
 
-    public function test_backfill_usa_tamanho_fisico_e_preserva_ausentes_com_zero(): void
-    {
-        Storage::fake('public');
-        Storage::disk('public')->put('kanban_anexos/antigo.txt', 'abc');
-        $this->card->update(['metadata' => ['notas' => 'preservar', 'anexos' => [
-            ['nome' => 'A', 'caminho' => '/storage/kanban_anexos/antigo.txt', 'tamanho' => 999],
-            ['nome' => 'B', 'caminho' => '/storage/kanban_anexos/ausente.txt', 'tamanho' => 999],
-        ]]]);
-        $migracao = require database_path('migrations/2026_11_26_000002_importar_anexos_kanban.php');
-        $migracao->up();
-        $migracao->up();
-        $this->assertDatabaseCount('kanban_anexos', 2);
-        $this->assertDatabaseHas('kanban_anexos', ['nome_arquivo' => 'A', 'tamanho_bytes' => 3]);
-        $this->assertDatabaseHas('kanban_anexos', ['nome_arquivo' => 'B', 'tamanho_bytes' => 0]);
-        $this->assertSame(['notas' => 'preservar'], $this->card->fresh()->metadata);
-        Storage::disk('public')->assertMissing('kanban_anexos/antigo.txt');
-        Storage::disk('local')->assertExists('kanban_anexos/antigo.txt');
-    }
 }

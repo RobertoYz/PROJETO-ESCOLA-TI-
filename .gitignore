@@ -1,4 +1,6 @@
 vendor/
+!/MVPs/Versão Atual/front/vendor/
+!/MVPs/Versão Atual/front/vendor/**
 node_modules/
 .env
 .env.docker

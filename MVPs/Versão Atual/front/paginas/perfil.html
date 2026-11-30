@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#F4F6FB">
+    <link rel="icon" href="../favicon.svg?v=20261217" type="image/svg+xml">
+    <link rel="icon" href="../favicon.ico?v=20261217" sizes="any">
+    <title>Perfil do Usuário — Anjo Nexus</title>
+    <script src="../scripts/componentes/tema-inicial.js?v=20261217"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261217">
+    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/tokens.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/base.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/componentes.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/layout.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/paginas-internas.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/mobile-adaptive.css?v=20261217">
+</head>
+
+<body>
+    <a class="pular-conteudo" href="#conteudo-principal">Pular para o conteúdo</a>
+
+    <div class="app-shell">
+        <aside class="sidebar collapsed" id="sidebar"></aside>
+
+        <div class="main-content">
+            <header class="top-navbar">
+                <div class="header-left-slot">
+                    <button id="btnMobileMenu" class="btn-abrir-menu-mobile" type="button" aria-label="Abrir menu de navegação">
+                        <i class="ph ph-list" aria-hidden="true"></i>
+                    </button>
+                    <div class="page-brand-context">
+                        <span class="brand-symbol-mini" aria-hidden="true">
+                            <i class="ph ph-user-circle" aria-hidden="true"></i>
+                        </span>
+                        <span class="page-brand-title">Perfil</span>
+                    </div>
+                    <button id="btnAlternarTema" class="btn btn-fantasma btn-icone" type="button" data-acao="alternar-tema" aria-label="Alternar tema">
+                        <i class="ph ph-moon" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div id="container-seletor-global"></div>
+            </header>
+
+            <main id="conteudo-principal" class="pagina pagina-estreita">
+                <div class="pagina-cabecalho">
+                    <a class="btn btn-voltar" href="inicio.html" id="btn-voltar-perfil">
+                        <i class="ph ph-arrow-left" aria-hidden="true"></i>
+                        <span>Voltar</span>
+                    </a>
+                    <div class="pagina-titulo-linha">
+                        <h1 class="pagina-titulo">Perfil do Usuário</h1>
+                        <span class="selo selo-primario" id="selo-papel-usuario">Usuário</span>
+                    </div>
+                    <p class="pagina-descricao">
+                        Atualize seu nome, endereço de e-mail e senha pessoal de acesso à plataforma.
+                    </p>
+                </div>
+
+                <div class="pilha">
+                    <section class="cartao" aria-labelledby="titulo-dados-pessoais">
+                        <div class="cartao-cabecalho">
+                            <div>
+                                <h2 class="cartao-titulo" id="titulo-dados-pessoais">Dados de identificação e acesso</h2>
+                                <p class="texto-apoio">Campos marcados com <span class="campo-obrigatorio">*</span> são obrigatórios.</p>
+                            </div>
+                        </div>
+
+                        <form id="formEditarPerfilConsultor" class="formulario" novalidate>
+                            <div id="feedbackPerfilConsultor" class="alerta" role="status" hidden></div>
+
+                            <div class="campo">
+                                <label class="campo-rotulo" for="inputPerfilConsultorNome">
+                                    <span>Nome do usuário</span>
+                                    <span class="campo-obrigatorio" aria-hidden="true">*</span>
+                                </label>
+                                <input
+                                    class="entrada"
+                                    type="text"
+                                    id="inputPerfilConsultorNome"
+                                    name="name"
+                                    autocomplete="name"
+                                    placeholder="Seu nome completo…"
+                                    required
+                                    aria-describedby="erroPerfilNome"
+                                >
+                                <p class="campo-erro" id="erroPerfilNome"></p>
+                            </div>
+
+                            <div class="campo">
+                                <label class="campo-rotulo" for="inputPerfilConsultorEmail">
+                                    <span>E-mail de cadastro</span>
+                                    <span class="campo-obrigatorio" aria-hidden="true">*</span>
+                                </label>
+                                <input
+                                    class="entrada"
+                                    type="email"
+                                    id="inputPerfilConsultorEmail"
+                                    name="email"
+                                    autocomplete="email"
+                                    spellcheck="false"
+                                    placeholder="usuario@empresa.com.br…"
+                                    required
+                                    aria-describedby="erroPerfilEmail"
+                                >
+                                <p class="campo-erro" id="erroPerfilEmail"></p>
+                            </div>
+
+                            <div class="campo">
+                                <label class="campo-rotulo" for="inputPerfilConsultorSenha">
+                                    <span>Nova senha</span>
+                                    <span class="campo-opcional">(opcional)</span>
+                                </label>
+                                <div class="entrada-grupo">
+                                    <input
+                                        class="entrada"
+                                        type="password"
+                                        id="inputPerfilConsultorSenha"
+                                        name="password"
+                                        autocomplete="new-password"
+                                        placeholder="Deixe em branco para manter a senha atual…"
+                                        aria-describedby="ajudaPerfilSenha erroPerfilSenha"
+                                    >
+                                    <button
+                                        class="btn btn-fantasma btn-icone entrada-acao"
+                                        type="button"
+                                        id="btnAlternarVisibilidadeSenhaPerfil"
+                                        aria-label="Mostrar senha"
+                                        aria-pressed="false"
+                                    >
+                                        <i class="ph ph-eye" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                                <p class="campo-ajuda" id="ajudaPerfilSenha">Se preenchida, deve ter no mínimo 8 caracteres.</p>
+                                <p class="campo-erro" id="erroPerfilSenha"></p>
+                            </div>
+
+                            <div class="acoes-formulario-rodape">
+                                <a class="btn btn-fantasma" href="inicio.html" id="btnCancelarPerfilConsultor">Cancelar</a>
+                                <button type="submit" class="btn btn-primario" id="btnSalvarPerfilConsultor">
+                                    <i class="ph ph-floppy-disk" aria-hidden="true"></i>
+                                    <span>Salvar alterações</span>
+                                </button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <!-- Zona de Perigo (exclusiva do Titular) -->
+                    <section class="cartao cartao-zona-perigo" id="secaoZonaPerigoConsultor" aria-labelledby="titulo-zona-perigo" hidden>
+                        <div class="cartao-cabecalho">
+                            <div>
+                                <h2 class="cartao-titulo" id="titulo-zona-perigo">
+                                    <i class="ph-fill ph-warning" aria-hidden="true"></i>
+                                    <span>Zona de Perigo</span>
+                                </h2>
+                                <p class="texto-apoio">
+                                    Encerre imediatamente sua assinatura e exclua permanentemente todos os dados da conta, usuários convidados, startups cadastradas, documentos do Kanban e minutas geradas em conformidade com a LGPD.
+                                </p>
+                            </div>
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-perigo" id="btnAbrirModalCancelarConta">
+                                <i class="ph ph-trash" aria-hidden="true"></i>
+                                <span>Cancelar Conta e Assinatura</span>
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal pequeno de confirmação: Cancelar Conta e Assinatura (LGPD) -->
+    <dialog class="modal" id="dialogoCancelarConta" aria-labelledby="tituloModalCancelarConta">
+        <div class="modal-cabecalho">
+            <div>
+                <h2 class="modal-titulo" id="tituloModalCancelarConta">Cancelar Conta e Assinatura</h2>
+                <p class="texto-apoio">Confirmação de segurança e exclusão definitiva de dados (LGPD)</p>
+            </div>
+            <button type="button" class="btn btn-fantasma btn-icone" id="btnFecharModalCancelarConta" aria-label="Fechar">
+                <i class="ph ph-x" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <form id="formCancelarContaLgpd" class="modal-corpo formulario" novalidate>
+            <div class="alerta alerta-erro">
+                <i class="ph-fill ph-warning-octagon" aria-hidden="true"></i>
+                <div>
+                    Em conformidade com a Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018), todos os dados da conta, membros da equipe, startups cadastradas, documentos do Kanban e minutas geradas serão permanentemente eliminados, sendo <strong>impossível a recuperação</strong> após a confirmação.
+                </div>
+            </div>
+
+            <div class="campo">
+                <label class="campo-rotulo" for="senha-confirmar-cancelamento">
+                    <span>Confirme sua senha atual</span>
+                    <span class="campo-obrigatorio" aria-hidden="true">*</span>
+                </label>
+                <input
+                    class="entrada"
+                    type="password"
+                    id="senha-confirmar-cancelamento"
+                    autocomplete="current-password"
+                    placeholder="Digite sua senha atual para confirmar…"
+                    required
+                    aria-describedby="erroSenhaCancelamento"
+                >
+                <p class="campo-erro" id="erroSenhaCancelamento"></p>
+            </div>
+
+            <div class="campo">
+                <label class="opcao" for="checkbox-ciente-lgpd">
+                    <input type="checkbox" id="checkbox-ciente-lgpd" required aria-describedby="erroCienteLgpd">
+                    <span>Estou ciente de que todos os meus dados serão permanentemente excluídos de acordo com a LGPD e que esta ação é irreversível.</span>
+                </label>
+                <p class="campo-erro" id="erroCienteLgpd"></p>
+            </div>
+
+            <div id="feedbackCancelamentoConta" class="alerta" role="alert" hidden></div>
+
+            <div class="modal-rodape">
+                <button type="button" class="btn btn-fantasma" id="btnVoltarManterConta">Manter conta</button>
+                <button type="submit" class="btn btn-perigo" id="btnConfirmarEncerramentoConta">
+                    <i class="ph ph-trash" aria-hidden="true"></i>
+                    <span>Sim, encerrar minha conta</span>
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <script type="module" src="../scripts/paginas/perfil.js?v=20261217"></script>
+</body>
+
+</html>

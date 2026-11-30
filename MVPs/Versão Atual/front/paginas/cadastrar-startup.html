@@ -4,238 +4,191 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Cadastrar Startup — Anjo Nexus</title>
+    <meta name="theme-color" content="#F4F6FB">
+    <link rel="icon" href="../favicon.svg?v=20261217" type="image/svg+xml">
+    <link rel="icon" href="../favicon.ico?v=20261217" sizes="any">
+    <title>Nova Startup — Anjo Nexus</title>
+    <script src="../scripts/componentes/tema-inicial.js?v=20261217"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="../estilos/cadastrar-startup.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261217">
+    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/tokens.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/base.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/componentes.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/paginas-internas.css?v=20261217">
+    <link rel="stylesheet" href="../estilos/cadastrar-startup.css?v=20261217">
 </head>
 
 <body>
-    <!-- Cabeçalho Institucional -->
-    <header class="topbar-institucional">
-        <div class="topbar-brand">
-            <div class="brand-symbol" aria-hidden="true" style="display: flex; align-items: center; justify-content: center; background: none;">
-                <img src="../imagens/icone-192.png" alt="AnjoNexus" style="width: 28px; height: 28px; border-radius: 6px; object-fit: contain;">
-            </div>
-            <span class="brand-title">Anjo Nexus</span>
-            <span class="brand-divider" aria-hidden="true"></span>
-            <span class="brand-context">Cadastro de Startup</span>
-        </div>
+    <a class="pular-conteudo" href="#conteudo-principal">Pular para o formulário</a>
 
-        <div class="topbar-actions">
-            <span class="consultor-badge" id="consultor-identificacao" hidden>
-                Consultor: <strong id="nome-consultor-topbar"></strong>
+    <!-- Página usada também no primeiro acesso (sem startup ainda), por isso tem cabeçalho próprio -->
+    <header class="topo-simples">
+        <a class="logo" href="inicio.html">
+            <img class="logo-claro" src="../imagens/logo-marca.png" alt="" width="55" height="32">
+            <img class="logo-escuro" src="../imagens/logo-marca-escuro.png" alt="" width="55" height="32">
+            <span>Anjo Nexus</span>
+        </a>
+        <div class="linha">
+            <span class="texto-apoio topo-simples-usuario" id="consultor-identificacao" hidden>
+                <i class="ph ph-user-circle" aria-hidden="true"></i>
+                <span id="nome-consultor-topbar"></span>
             </span>
-
-            <button type="button" id="botao-sair-sessao" class="btn-topbar-sair" title="Encerrar sessão">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                    <polyline points="16 17 21 12 16 7"></polyline>
-                    <line x1="21" y1="12" x2="9" y2="12"></line>
-                </svg>
-                Sair
+            <button id="btnAlternarTema" class="btn btn-fantasma btn-icone" type="button" data-acao="alternar-tema" aria-label="Alternar tema">
+                <i class="ph ph-moon" aria-hidden="true"></i>
             </button>
-
-            <!-- Botão de Alternância de Tema (Sol / Lua) -->
-            <button id="btnAlternarTema" class="theme-toggle-btn" type="button" aria-label="Alternar tema claro e escuro" title="Alternar tema">
-                <svg id="iconeSol" style="display: none;" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="5"></circle>
-                    <line x1="12" y1="1" x2="12" y2="3"></line>
-                    <line x1="12" y1="21" x2="12" y2="23"></line>
-                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                    <line x1="1" y1="12" x2="3" y2="12"></line>
-                    <line x1="21" y1="12" x2="23" y2="12"></line>
-                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                </svg>
-                <svg id="iconeLua" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                </svg>
+            <button type="button" id="botao-sair-sessao" class="btn btn-fantasma btn-sm">
+                <i class="ph ph-sign-out" aria-hidden="true"></i>
+                <span>Sair</span>
             </button>
         </div>
     </header>
 
-    <!-- Área Principal -->
-    <main class="pagina-conteudo">
-        <a href="selecionar-startup.html" class="link-voltar">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
-            </svg>
-            Voltar para Minhas Startups
-        </a>
-
-        <section class="cabecalho-secao">
-            <span class="cabecalho-kicker">Gestão de Carteira</span>
-            <h1>Nova Startup Assessorada</h1>
-            <p>
-                Informe o CNPJ para preencher automaticamente os dados fiscais e cadastrais da empresa
-                e complete o perfil de inovação para qualificar o match com editais.
+    <main id="conteudo-principal" class="pagina pagina-estreita-larga">
+        <div class="pagina-cabecalho">
+            <a href="selecionar-startup.html" class="btn btn-voltar" id="linkVoltarCadastro">
+                <i class="ph ph-arrow-left" aria-hidden="true"></i>
+                <span>Voltar</span>
+            </a>
+            <div class="pagina-titulo-linha">
+                <h1 class="pagina-titulo">Nova startup</h1>
+            </div>
+            <p class="pagina-descricao">
+                Digite o CNPJ: os dados da Receita Federal são preenchidos sozinhos. Depois complete o perfil de inovação para melhorar o match com editais.
             </p>
-        </section>
+        </div>
 
-        <section class="form-surface">
-            <form id="formulario-cadastro-startup" novalidate>
-                <!-- Seção 1 -->
-                <div class="form-section">
-                    <div class="section-header">
-                        <h2 class="section-title">1. Identificação Fiscal e Consulta Automática</h2>
-                        <p class="section-desc">Os campos abaixo são preenchidos via consulta pública pelo CNPJ.</p>
-                    </div>
+        <form id="formulario-cadastro-startup" class="formulario" novalidate>
+            <p class="formulario-legenda">Campos marcados com <span class="campo-obrigatorio" aria-hidden="true">*</span> são obrigatórios.</p>
 
-                    <div class="form-grid">
-                        <div class="form-group col-12">
-                            <label for="campo-cnpj">CNPJ <span class="obrigatorio">*</span></label>
-                            <div class="grupo-cnpj">
-                                <input type="text" id="campo-cnpj" placeholder="00.000.000/0000-00" maxlength="18" required autocomplete="off">
-                                <button type="button" id="botao-buscar-cnpj" class="btn-buscar-cnpj">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <circle cx="11" cy="11" r="8"></circle>
-                                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                                    </svg>
-                                    Puxar Dados
-                                </button>
-                            </div>
-                        </div>
-
-                        <div id="aviso-status-cnpj" class="aviso-status col-12" aria-live="polite"></div>
-
-                        <div class="form-group col-12">
-                            <label for="campo-razao-social">Razão Social <span class="obrigatorio">*</span></label>
-                            <input type="text" id="campo-razao-social" placeholder="Razão social conforme Receita Federal" required>
-                        </div>
-
-                        <div class="form-group col-12">
-                            <label for="campo-nome-fantasia">Nome Fantasia</label>
-                            <input type="text" id="campo-nome-fantasia" placeholder="Nome comercial da startup">
-                        </div>
-
-                        <div class="form-group col-4">
-                            <label for="campo-data-abertura">Data de Abertura</label>
-                            <input type="date" id="campo-data-abertura" title="Data de Abertura">
-                        </div>
-
-                        <div class="form-group col-4">
-                            <label for="campo-porte">Porte</label>
-                            <input type="text" id="campo-porte" placeholder="Ex: ME, EPP">
-                        </div>
-
-                        <div class="form-group col-4">
-                            <label for="campo-regime-tributario">Regime Tributário</label>
-                            <input type="text" id="campo-regime-tributario" placeholder="Ex: Simples Nacional">
-                        </div>
+            <!-- 1. Identificação -->
+            <section class="cartao" aria-labelledby="tituloSecaoFiscal">
+                <div class="cartao-cabecalho">
+                    <div>
+                        <h2 class="cartao-titulo" id="tituloSecaoFiscal">1. Identificação fiscal</h2>
+                        <p class="texto-apoio">Preenchida automaticamente pela consulta do CNPJ.</p>
                     </div>
                 </div>
 
-                <!-- Seção 2 -->
-                <div class="form-section">
-                    <div class="section-header">
-                        <h2 class="section-title">2. Localização da Empresa</h2>
-                        <p class="section-desc">Endereço sede utilizado para elegibilidade regional de editais.</p>
+                <div class="grade-campos cadastro-grade-3">
+                    <div class="campo campo-largo">
+                        <label class="campo-rotulo" for="campo-cnpj">
+                            <span>CNPJ</span>
+                            <span class="campo-obrigatorio" aria-hidden="true">*</span>
+                        </label>
+                        <div class="cadastro-cnpj-linha">
+                            <input type="text" id="campo-cnpj" class="entrada numerico" placeholder="00.000.000/0000-00" maxlength="18" inputmode="numeric" required autocomplete="off" aria-describedby="erro-cnpj aviso-status-cnpj">
+                            <button type="button" id="botao-buscar-cnpj" class="btn">
+                                <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+                                <span>Buscar dados</span>
+                            </button>
+                        </div>
+                        <p class="campo-erro" id="erro-cnpj"></p>
+                        <div id="aviso-status-cnpj" class="alerta" role="status" hidden></div>
                     </div>
 
-                    <div class="form-grid">
-                        <div class="form-group col-3">
-                            <label for="campo-cep">CEP</label>
-                            <input type="text" id="campo-cep" placeholder="00000-000" maxlength="9">
-                        </div>
+                    <div class="campo campo-largo">
+                        <label class="campo-rotulo" for="campo-razao-social">
+                            <span>Razão social</span>
+                            <span class="campo-obrigatorio" aria-hidden="true">*</span>
+                        </label>
+                        <input type="text" id="campo-razao-social" class="entrada" placeholder="Conforme a Receita Federal" required aria-describedby="erro-razao-social">
+                        <p class="campo-erro" id="erro-razao-social"></p>
+                    </div>
 
-                        <div class="form-group col-7">
-                            <label for="campo-cidade">Cidade</label>
-                            <input type="text" id="campo-cidade" placeholder="Município">
-                        </div>
+                    <div class="campo campo-largo">
+                        <label class="campo-rotulo" for="campo-nome-fantasia">Nome fantasia <span class="campo-opcional">(opcional)</span></label>
+                        <input type="text" id="campo-nome-fantasia" class="entrada" placeholder="Nome comercial da startup">
+                    </div>
 
-                        <div class="form-group col-2">
-                            <label for="campo-estado">UF</label>
-                            <input type="text" id="campo-estado" placeholder="UF" maxlength="2" style="text-transform: uppercase;">
-                        </div>
+                    <div class="campo">
+                        <label class="campo-rotulo" for="campo-data-abertura">Data de abertura <span class="campo-opcional">(opcional)</span></label>
+                        <input type="date" id="campo-data-abertura" class="entrada">
+                    </div>
+                    <div class="campo">
+                        <label class="campo-rotulo" for="campo-porte">Porte <span class="campo-opcional">(opcional)</span></label>
+                        <input type="text" id="campo-porte" class="entrada" placeholder="Ex.: ME, EPP">
+                    </div>
+                    <div class="campo">
+                        <label class="campo-rotulo" for="campo-regime-tributario">Regime tributário <span class="campo-opcional">(opcional)</span></label>
+                        <input type="text" id="campo-regime-tributario" class="entrada" placeholder="Ex.: Simples Nacional">
+                    </div>
+                </div>
+            </section>
 
-                        <div class="form-group col-9">
-                            <label for="campo-logradouro">Logradouro</label>
-                            <input type="text" id="campo-logradouro" placeholder="Rua, avenida ou rodovia">
-                        </div>
-
-                        <div class="form-group col-3">
-                            <label for="campo-numero">Número</label>
-                            <input type="text" id="campo-numero" placeholder="Nº">
-                        </div>
-
-                        <div class="form-group col-12">
-                            <label for="campo-bairro">Bairro</label>
-                            <input type="text" id="campo-bairro" placeholder="Bairro ou distrito">
-                        </div>
+            <!-- 2. Localização -->
+            <section class="cartao" aria-labelledby="tituloSecaoLocal">
+                <div class="cartao-cabecalho">
+                    <div>
+                        <h2 class="cartao-titulo" id="tituloSecaoLocal">2. Localização</h2>
+                        <p class="texto-apoio">Usada para saber quais editais regionais a startup pode disputar.</p>
                     </div>
                 </div>
 
-                <!-- Seção 3 -->
-                <div class="form-section">
-                    <div class="section-header">
-                        <h2 class="section-title">3. Perfil de Inovação e Subvenção</h2>
-                        <p class="section-desc">Contexto tecnológico usado pelo Radar de Editais e pela geração de minutas.</p>
+                <div class="grade-campos cadastro-grade-3">
+                    <div class="campo">
+                        <label class="campo-rotulo" for="campo-cep">CEP <span class="campo-opcional">(opcional)</span></label>
+                        <input type="text" id="campo-cep" class="entrada numerico" placeholder="00000-000" maxlength="9" inputmode="numeric" autocomplete="postal-code">
                     </div>
+                    <div class="campo">
+                        <label class="campo-rotulo" for="campo-cidade">Cidade <span class="campo-opcional">(opcional)</span></label>
+                        <input type="text" id="campo-cidade" class="entrada" autocomplete="address-level2">
+                    </div>
+                    <div class="campo">
+                        <label class="campo-rotulo" for="campo-estado">UF <span class="campo-opcional">(opcional)</span></label>
+                        <input type="text" id="campo-estado" class="entrada cadastro-uf" placeholder="SP" maxlength="2" autocomplete="address-level1">
+                    </div>
+                    <div class="campo cadastro-campo-duplo">
+                        <label class="campo-rotulo" for="campo-logradouro">Endereço <span class="campo-opcional">(opcional)</span></label>
+                        <input type="text" id="campo-logradouro" class="entrada" placeholder="Rua, avenida ou rodovia" autocomplete="address-line1">
+                    </div>
+                    <div class="campo">
+                        <label class="campo-rotulo" for="campo-numero">Número <span class="campo-opcional">(opcional)</span></label>
+                        <input type="text" id="campo-numero" class="entrada">
+                    </div>
+                    <div class="campo campo-largo">
+                        <label class="campo-rotulo" for="campo-bairro">Bairro <span class="campo-opcional">(opcional)</span></label>
+                        <input type="text" id="campo-bairro" class="entrada">
+                    </div>
+                </div>
+            </section>
 
-                    <div class="form-grid">
-                        <div class="form-group col-12">
-                            <label for="campo-nicho-atuacao">Nicho de Atuação</label>
-                            <input type="text" id="campo-nicho-atuacao" placeholder="Ex: Inteligência Artificial, Agrotech, Healthtech">
-                        </div>
-
-                        <div class="form-group col-12">
-                            <label for="campo-pitch">Pitch e Resumo Tecnológico</label>
-                            <textarea id="campo-pitch" placeholder="Descreva os projetos de P&D, produtos inovadores e proposta de valor da startup..."></textarea>
-                        </div>
+            <!-- 3. Perfil de inovação -->
+            <section class="cartao" aria-labelledby="tituloSecaoInovacao">
+                <div class="cartao-cabecalho">
+                    <div>
+                        <h2 class="cartao-titulo" id="tituloSecaoInovacao">3. Perfil de inovação</h2>
+                        <p class="texto-apoio">Alimenta o Radar de Editais e a IA das minutas. Quanto mais completo, melhor o match.</p>
                     </div>
                 </div>
 
-                <div id="mensagem-erro" class="alert-box" role="alert" aria-live="polite" hidden></div>
-
-                <div class="form-actions">
-                    <a href="selecionar-startup.html" class="btn-secundario">Cancelar</a>
-                    <button type="submit" id="botao-confirmar" class="btn-submit">Concluir Cadastro da Startup</button>
+                <div class="formulario">
+                    <div class="campo">
+                        <label class="campo-rotulo" for="campo-nicho-atuacao">Nicho de atuação <span class="campo-opcional">(opcional)</span></label>
+                        <input type="text" id="campo-nicho-atuacao" class="entrada" placeholder="Ex.: Inteligência artificial, Agritech, Healthtech">
+                    </div>
+                    <div class="campo">
+                        <label class="campo-rotulo" for="campo-pitch">Pitch e resumo tecnológico <span class="campo-opcional">(opcional)</span></label>
+                        <textarea id="campo-pitch" class="area-texto cadastro-pitch" placeholder="Projetos de P&amp;D, produtos inovadores e proposta de valor da startup…"></textarea>
+                    </div>
                 </div>
-            </form>
-        </section>
+            </section>
+
+            <div id="mensagem-erro" class="alerta alerta-erro" role="alert" hidden></div>
+
+            <div class="acoes-formulario-rodape cadastro-acoes">
+                <a href="selecionar-startup.html" class="btn btn-fantasma" id="linkCancelarCadastro">Cancelar</a>
+                <button type="submit" id="botao-confirmar" class="btn btn-primario">
+                    <i class="ph ph-check" aria-hidden="true"></i>
+                    <span>Cadastrar startup</span>
+                </button>
+            </div>
+        </form>
     </main>
 
-    <footer class="rodape-institucional">
-        Anjo Nexus &copy; 2026. Plataforma técnica para captação de recursos e subvenção.
-    </footer>
-
-    <!-- Script de Alternância de Tema -->
-    <script>
-        const btnTema = document.getElementById('btnAlternarTema');
-        const iconeSol = document.getElementById('iconeSol');
-        const iconeLua = document.getElementById('iconeLua');
-
-        function aplicarTema(escuro) {
-            if (escuro) {
-                document.body.classList.add('dark-mode');
-                iconeSol.style.display = 'block';
-                iconeLua.style.display = 'none';
-                localStorage.setItem('tema_preferido', 'dark');
-            } else {
-                document.body.classList.remove('dark-mode');
-                iconeSol.style.display = 'none';
-                iconeLua.style.display = 'block';
-                localStorage.setItem('tema_preferido', 'light');
-            }
-        }
-
-        const temaSalvo = localStorage.getItem('tema_preferido');
-        if (temaSalvo === 'dark' || (!temaSalvo && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            aplicarTema(true);
-        } else {
-            aplicarTema(false);
-        }
-
-        btnTema.addEventListener('click', () => {
-            const estaEscuro = document.body.classList.contains('dark-mode');
-            aplicarTema(!estaEscuro);
-        });
-    </script>
-
-    <script type="module" src="../scripts/paginas/cadastrarStartup.js"></script>
+    <script type="module" src="../scripts/paginas/cadastrarStartup.js?v=20261217"></script>
 </body>
 
 </html>

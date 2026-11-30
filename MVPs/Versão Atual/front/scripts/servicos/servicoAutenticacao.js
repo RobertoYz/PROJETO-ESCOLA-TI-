@@ -1,4 +1,4 @@
-import { requisicaoApi } from './api.js';
+import { requisicaoApi } from './api.js?v=20261217';
 
 const CHAVE_TOKEN = 'token_autenticacao';
 const CHAVE_TOKEN_PENDENCIA = 'token_pendencia';
@@ -9,34 +9,38 @@ const CHAVE_STARTUP_NOME = 'startup_ativa_nome';
 const CHAVE_USUARIO = 'usuario_logado';
 const CHAVE_USUARIO_NOME = 'usuario_nome';
 const CHAVE_USUARIO_EMAIL = 'usuario_email';
+const CHAVE_PERFIL_ATUALIZADO_EM = 'perfil_atualizado_em';
+const INTERVALO_CACHE_PERFIL_MS = 10 * 60 * 1000; // 10 minutos
 
 export function salvarUsuarioLogado(usuario) {
     if (!usuario) return;
-    const atual = obterUsuarioLogado() || {};
-    const perfilAcesso = usuario.perfil_acesso || atual.perfil_acesso || 'consultor_admin';
-    const isOwner = typeof usuario.is_owner === 'boolean'
-        ? usuario.is_owner
-        : (typeof atual.is_owner === 'boolean' ? atual.is_owner : perfilAcesso === 'consultor_admin');
-    const permissoes = Array.isArray(usuario.permissoes)
-        ? usuario.permissoes
-        : (Array.isArray(atual.permissoes) ? atual.permissoes : null);
+    try {
+        const atual = obterUsuarioLogado() || {};
+        const perfilAcesso = usuario.perfil_acesso || atual.perfil_acesso || 'consultor_admin';
+        const isOwner = typeof usuario.is_owner === 'boolean'
+            ? usuario.is_owner
+            : (typeof atual.is_owner === 'boolean' ? atual.is_owner : perfilAcesso === 'consultor_admin');
+        const permissoes = Array.isArray(usuario.permissoes)
+            ? usuario.permissoes
+            : (Array.isArray(atual.permissoes) ? atual.permissoes : null);
 
-    const dadosConsolidados = {
-        id: usuario.id ?? atual.id ?? null,
-        name: usuario.name || usuario.nome || atual.name || '',
-        email: usuario.email || atual.email || '',
-        perfil_acesso: perfilAcesso,
-        status: usuario.status || atual.status || 'ativo',
-        is_owner: isOwner,
-        permissoes: permissoes
-    };
-    localStorage.setItem(CHAVE_USUARIO, JSON.stringify(dadosConsolidados));
-    if (dadosConsolidados.name) {
-        localStorage.setItem(CHAVE_USUARIO_NOME, dadosConsolidados.name);
-    }
-    if (dadosConsolidados.email) {
-        localStorage.setItem(CHAVE_USUARIO_EMAIL, dadosConsolidados.email);
-    }
+        const dadosConsolidados = {
+            id: usuario.id ?? atual.id ?? null,
+            name: usuario.name || usuario.nome || atual.name || '',
+            email: usuario.email || atual.email || '',
+            perfil_acesso: perfilAcesso,
+            status: usuario.status || atual.status || 'ativo',
+            is_owner: isOwner,
+            permissoes: permissoes
+        };
+        localStorage.setItem(CHAVE_USUARIO, JSON.stringify(dadosConsolidados));
+        if (dadosConsolidados.name) {
+            localStorage.setItem(CHAVE_USUARIO_NOME, dadosConsolidados.name);
+        }
+        if (dadosConsolidados.email) {
+            localStorage.setItem(CHAVE_USUARIO_EMAIL, dadosConsolidados.email);
+        }
+    } catch (_) { }
 }
 
 export function usuarioEhTitular(usuario = null) {
@@ -73,7 +77,7 @@ export function obterUsuarioLogado() {
                 return parsed;
             }
         }
-    } catch (_) {}
+    } catch (_) { }
 
     const nomeSalvo = localStorage.getItem(CHAVE_USUARIO_NOME);
     const emailSalvo = localStorage.getItem(CHAVE_USUARIO_EMAIL);
@@ -89,18 +93,36 @@ export function obterUsuarioLogado() {
                 return { name: parsedPre.name || '', email: parsedPre.email || '' };
             }
         }
-    } catch (_) {}
+    } catch (_) { }
 
     return null;
 }
 
 export function limparUsuarioLogado() {
-    localStorage.removeItem(CHAVE_USUARIO);
-    localStorage.removeItem(CHAVE_USUARIO_NOME);
-    localStorage.removeItem(CHAVE_USUARIO_EMAIL);
+    try {
+        localStorage.removeItem(CHAVE_USUARIO);
+        localStorage.removeItem(CHAVE_USUARIO_NOME);
+        localStorage.removeItem(CHAVE_USUARIO_EMAIL);
+        sessionStorage.removeItem(CHAVE_PERFIL_ATUALIZADO_EM);
+        sessionStorage.removeItem('assinatura_atual_cache');
+        sessionStorage.removeItem('assinatura_atualizada_em');
+    } catch (_) { }
 }
 
-export async function obterPerfilUsuario() {
+export async function obterPerfilUsuario(forcarAtualizacao = false) {
+    if (!forcarAtualizacao) {
+        try {
+            const usuarioSalvo = obterUsuarioLogado();
+            const ultimoFetch = sessionStorage.getItem(CHAVE_PERFIL_ATUALIZADO_EM);
+            if (usuarioSalvo && ultimoFetch) {
+                const diff = Date.now() - Number(ultimoFetch);
+                if (!Number.isNaN(diff) && diff < INTERVALO_CACHE_PERFIL_MS) {
+                    return usuarioSalvo;
+                }
+            }
+        } catch (_) { }
+    }
+
     try {
         const resposta = await requisicaoApi('/auth/perfil', {
             method: 'GET'
@@ -108,6 +130,9 @@ export async function obterPerfilUsuario() {
         const usuario = resposta.usuario || resposta.dados?.usuario || resposta;
         if (usuario && (usuario.name || usuario.email)) {
             salvarUsuarioLogado(usuario);
+            try {
+                sessionStorage.setItem(CHAVE_PERFIL_ATUALIZADO_EM, String(Date.now()));
+            } catch (_) { }
             return usuario;
         }
     } catch (_) {
@@ -194,6 +219,7 @@ export async function cadastrarUsuario(dadosCadastro) {
 }
 
 export async function realizarLogin(credenciais) {
+    limparUsuarioLogado();
     const resposta = await requisicaoApi('/auth/login', {
         method: 'POST',
         body: JSON.stringify(credenciais)
@@ -205,33 +231,18 @@ export async function realizarLogin(credenciais) {
     return resposta;
 }
 
+// O token de pendência vai no cabeçalho X-Pending-Token (requisicaoApi cuida disso).
+// Nada de e-mail ou token na URL: a API não aceita mais e-mail como identificação (auditoria A1)
+// e URL fica registrada em logs e no histórico do navegador.
 export async function consultarPagamentoAnterior() {
-    const email = obterEmailPendencia();
-    const tokenPend = obterTokenPendencia();
-    const params = new URLSearchParams();
-    if (email) params.set('email', email);
-    if (tokenPend) params.set('token_pendencia', tokenPend);
-    const query = params.toString() ? `?${params.toString()}` : '';
-
-    return await requisicaoApi(`/pagamentos/consultar-anterior${query}`, {
+    return await requisicaoApi('/pagamentos/consultar-anterior', {
         method: 'GET'
     });
 }
 
 export async function cancelarCadastroPendente() {
-    const email = obterEmailPendencia();
-    const tokenPend = obterTokenPendencia();
-    const params = new URLSearchParams();
-    if (email) params.set('email', email);
-    if (tokenPend) params.set('token_pendencia', tokenPend);
-    const query = params.toString() ? `?${params.toString()}` : '';
-
-    return await requisicaoApi(`/auth/cancelar-cadastro-pendente${query}`, {
-        method: 'DELETE',
-        body: JSON.stringify({
-            email: email || undefined,
-            token_pendencia: tokenPend || undefined
-        })
+    return await requisicaoApi('/auth/cancelar-cadastro-pendente', {
+        method: 'DELETE'
     });
 }
 
@@ -246,6 +257,11 @@ export async function cancelarContaDefinitivamente({ password, ciente_lgpd = tru
 }
 
 export function salvarToken(token) {
+    try {
+        sessionStorage.removeItem('assinatura_atual_cache');
+        sessionStorage.removeItem('assinatura_atualizada_em');
+        sessionStorage.removeItem(CHAVE_PERFIL_ATUALIZADO_EM);
+    } catch (_) { }
     localStorage.setItem(CHAVE_TOKEN, token);
 }
 
@@ -290,7 +306,7 @@ export function salvarAgenciaPendencia(agencia) {
         const serializado = JSON.stringify(agencia);
         sessionStorage.setItem(CHAVE_AGENCIA_PENDENCIA, serializado);
         localStorage.setItem(CHAVE_AGENCIA_PENDENCIA, serializado);
-    } catch (_) {}
+    } catch (_) { }
 }
 
 export function obterAgenciaPendencia() {
@@ -316,24 +332,64 @@ export function usuarioEstaAutenticado() {
 }
 
 export function salvarStartupAtiva(id, nome) {
-    localStorage.setItem(CHAVE_STARTUP_ID, String(id));
-    localStorage.setItem(CHAVE_STARTUP_NOME, nome);
+    try {
+        localStorage.setItem(CHAVE_STARTUP_ID, String(id));
+        localStorage.setItem(CHAVE_STARTUP_NOME, nome);
+    } catch (_) { }
 }
 
 export function obterStartupAtiva() {
-    const id = localStorage.getItem(CHAVE_STARTUP_ID);
-    const nome = localStorage.getItem(CHAVE_STARTUP_NOME);
-    if (!id) return null;
-    return { id, nome };
+    try {
+        const id = localStorage.getItem(CHAVE_STARTUP_ID);
+        const nome = localStorage.getItem(CHAVE_STARTUP_NOME);
+        if (!id) return null;
+        return { id, nome };
+    } catch (_) {
+        return null;
+    }
 }
 
 export function limparStartupAtiva() {
-    localStorage.removeItem(CHAVE_STARTUP_ID);
-    localStorage.removeItem(CHAVE_STARTUP_NOME);
+    try {
+        localStorage.removeItem(CHAVE_STARTUP_ID);
+        localStorage.removeItem(CHAVE_STARTUP_NOME);
+    } catch (_) { }
 }
 
 export function possuiStartupSelecionada() {
-    return Boolean(localStorage.getItem(CHAVE_STARTUP_ID));
+    try {
+        return Boolean(localStorage.getItem(CHAVE_STARTUP_ID));
+    } catch (_) {
+        return false;
+    }
+}
+
+/**
+ * Guarda das páginas que dependem de startup (Início, Radar, detalhe do edital,
+ * Kanban, Minutas, perfil de visualização da startup).
+ * Uso no topo do módulo da página: `await exigirStartupAtiva();`
+ * Sem login vai para login.html; sem startup ativa vai para
+ * selecionar-startup.html?motivo=sem-startup. Nesses casos a promessa nunca
+ * resolve, então o restante do módulo não roda e nenhum dado é carregado.
+ *
+ * `permitirAdminGlobal: true` libera o Administrador Global, que nunca tem startup:
+ * usado só no catálogo (Radar e detalhe do edital), que ele consulta sem startup.
+ * Nesse caso a promessa resolve com null.
+ */
+export function exigirStartupAtiva({ permitirAdminGlobal = false } = {}) {
+    const interromper = () => new Promise(() => { });
+    if (!usuarioEstaAutenticado()) {
+        window.location.replace('login.html');
+        return interromper();
+    }
+    if (permitirAdminGlobal && obterUsuarioLogado()?.perfil_acesso === 'admin_global') {
+        return Promise.resolve(null);
+    }
+    if (!possuiStartupSelecionada()) {
+        window.location.replace('selecionar-startup.html?motivo=sem-startup');
+        return interromper();
+    }
+    return Promise.resolve(obterStartupAtiva());
 }
 
 export async function solicitarRecuperacaoSenha(email) {
