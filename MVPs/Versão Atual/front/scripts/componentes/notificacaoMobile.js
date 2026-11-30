@@ -43,7 +43,7 @@ class NotificacaoMobileManager {
         if (permissao === 'granted') {
             this.atualizarStatusVisual(true);
             this.dispararNotificacaoLocal(
-                '🔔 Notificações Ativadas!',
+                'Notificações Ativadas!',
                 'Você receberá alertas de prazos críticos (24h e 72h) direto na barra do seu celular.',
                 '/paginas/kanban.html'
             );
@@ -75,11 +75,11 @@ class NotificacaoMobileManager {
         const btnAtivar = document.getElementById('btnAtivarNotificacoesMobile');
         if (btnAtivar) {
             if (ativo) {
-                btnAtivar.innerHTML = '✅ Notificações Mobile Ativas';
+                btnAtivar.textContent = 'Notificações Mobile Ativas';
                 btnAtivar.style.background = '#10b981';
                 btnAtivar.style.borderColor = '#10b981';
             } else {
-                btnAtivar.innerHTML = '📲 Ativar Notificações no Celular';
+                btnAtivar.textContent = 'Ativar Notificações no Celular';
             }
         }
     }

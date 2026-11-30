@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#F4F6FB">
+    <link rel="icon" href="../favicon.svg?v=20261205" type="image/svg+xml">
+    <link rel="icon" href="../favicon.ico?v=20261205" sizes="any">
+    <title>Convidar Usuário — Anjo Nexus</title>
+    <script src="../scripts/componentes/tema-inicial.js?v=20261205"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261205">
+    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/tokens.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/base.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/componentes.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/layout.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/paginas-internas.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/mobile-adaptive.css?v=20261205">
+</head>
+
+<body>
+    <a class="pular-conteudo" href="#conteudo-principal">Pular para o conteúdo</a>
+
+    <div class="app-shell">
+        <aside class="sidebar collapsed" id="sidebar"></aside>
+
+        <div class="main-content">
+            <header class="top-navbar">
+                <div class="header-left-slot">
+                    <button id="btnMobileMenu" class="btn-abrir-menu-mobile" type="button" aria-label="Abrir menu de navegação">
+                        <i class="ph ph-list" aria-hidden="true"></i>
+                    </button>
+                    <div class="page-brand-context">
+                        <span class="brand-symbol-mini" aria-hidden="true">
+                            <i class="ph ph-user-plus" aria-hidden="true"></i>
+                        </span>
+                        <span class="page-brand-title">Convidar Usuário</span>
+                    </div>
+                    <button id="btnAlternarTema" class="btn btn-fantasma btn-icone" type="button" data-acao="alternar-tema" aria-label="Alternar tema">
+                        <i class="ph ph-moon" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div id="container-seletor-global"></div>
+            </header>
+
+            <main id="conteudo-principal" class="pagina">
+                <div class="pagina-cabecalho">
+                    <a class="btn btn-voltar" href="equipe.html" id="btnVoltarEquipe">
+                        <i class="ph ph-arrow-left" aria-hidden="true"></i>
+                        <span>Voltar para Equipe</span>
+                    </a>
+                    <div class="pagina-titulo-linha">
+                        <h1 class="pagina-titulo">Convidar Novo Usuário</h1>
+                        <span class="selo selo-primario" id="seloCotaConvite">Verificando cota…</span>
+                    </div>
+                    <p class="pagina-descricao">
+                        Cadastre o novo usuário da equipe, selecione as permissões operacionais e gere o convite seguro verificado em 2 canais (Link por e-mail + Código PIN de 6 dígitos).
+                    </p>
+                </div>
+
+                <div id="feedbackConviteUsuario" class="alerta" role="status" hidden></div>
+
+                <!-- ETAPA 1: FORMULÁRIO DE CONVITE -->
+                <section id="secaoFormularioConvite" class="cartao" aria-labelledby="titulo-form-convite">
+                    <div class="cartao-cabecalho">
+                        <div>
+                            <h2 class="cartao-titulo" id="titulo-form-convite">Dados e permissões do usuário</h2>
+                            <p class="texto-apoio">Campos marcados com <span class="campo-obrigatorio">*</span> são obrigatórios.</p>
+                        </div>
+                    </div>
+
+                    <form id="formConvidarUsuario" class="formulario" novalidate>
+                        <div class="grade-campos">
+                            <div class="campo">
+                                <label class="campo-rotulo" for="inputNomeMembro">
+                                    <span>Nome completo do usuário</span>
+                                    <span class="campo-obrigatorio" aria-hidden="true">*</span>
+                                </label>
+                                <input
+                                    class="entrada"
+                                    type="text"
+                                    id="inputNomeMembro"
+                                    name="name"
+                                    autocomplete="name"
+                                    placeholder="Ex.: Ana Paula Ribeiro…"
+                                    required
+                                    aria-describedby="erroNomeMembro"
+                                >
+                                <p class="campo-erro" id="erroNomeMembro"></p>
+                            </div>
+
+                            <div class="campo">
+                                <label class="campo-rotulo" for="inputEmailMembro">
+                                    <span>E-mail corporativo</span>
+                                    <span class="campo-obrigatorio" aria-hidden="true">*</span>
+                                </label>
+                                <input
+                                    class="entrada"
+                                    type="email"
+                                    id="inputEmailMembro"
+                                    name="email"
+                                    autocomplete="email"
+                                    spellcheck="false"
+                                    placeholder="usuario@suaempresa.com.br…"
+                                    required
+                                    aria-describedby="erroEmailMembro"
+                                >
+                                <p class="campo-erro" id="erroEmailMembro"></p>
+                            </div>
+                        </div>
+
+                        <div class="campo">
+                            <span class="campo-rotulo">Perfis rápidos de permissão</span>
+                            <p class="campo-ajuda">Escolha um perfil pré-configurado ou personalize abaixo cada permissão.</p>
+                            <div class="presets-permissoes-barra" id="containerPresetsPermissao" role="group" aria-label="Perfis rápidos de permissão"></div>
+                        </div>
+
+                        <div class="campo">
+                            <span class="campo-rotulo">Permissões operacionais por módulo</span>
+                            <div class="grade-permissoes" id="containerCheckboxesPermissoes"></div>
+                        </div>
+
+                        <div class="alerta">
+                            <i class="ph-fill ph-lock-key" aria-hidden="true"></i>
+                            <div>
+                                <strong>Isolamento financeiro:</strong> A gestão de faturamento, troca de plano e cancelamento da assinatura é exclusiva do <strong>Titular da Conta</strong> e nunca é delegável.
+                            </div>
+                        </div>
+
+                        <div class="acoes-formulario-rodape">
+                            <a href="equipe.html" class="btn btn-fantasma">Cancelar</a>
+                            <button type="submit" class="btn btn-primario" id="btnSalvarFormularioMembro">
+                                <i class="ph ph-paper-plane-tilt" aria-hidden="true"></i>
+                                <span>Gerar convite seguro</span>
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- ETAPA 2: CREDENCIAIS DO CONVITE GERADO EM 2 CANAIS -->
+                <section id="secaoCredenciaisGeradas" class="cartao" aria-labelledby="titulo-credenciais-geradas" hidden>
+                    <div class="cartao-cabecalho">
+                        <div>
+                            <h2 class="cartao-titulo" id="titulo-credenciais-geradas">Convite gerado em 2 canais</h2>
+                            <p class="texto-apoio">
+                                O link de ativação foi enviado ao e-mail de <strong id="nomeConvidadoCredenciais">Usuário</strong>. Envie o código PIN de 6 dígitos por um segundo canal (ex.: WhatsApp).
+                            </p>
+                        </div>
+                        <span class="selo selo-sucesso">
+                            <i class="ph-fill ph-check-circle" aria-hidden="true"></i>
+                            <span>Validade de 48h</span>
+                        </span>
+                    </div>
+
+                    <div class="pilha">
+                        <div class="pin-destaque-caixa">
+                            <span class="selo selo-sucesso">Canal 2 · Código de ativação (6 dígitos)</span>
+                            <div class="pin-destaque-codigo" id="valorCodigoPinConvite">000000</div>
+                            <button type="button" class="btn btn-primario" id="btnCopiarCodigoPin">
+                                <i class="ph ph-copy" aria-hidden="true"></i>
+                                <span>Copiar código de 6 dígitos</span>
+                            </button>
+                        </div>
+
+                        <div class="campo">
+                            <label class="campo-rotulo" for="inputLinkConviteGerado">
+                                <span>Canal 1 · Link direto de ativação</span>
+                            </label>
+                            <div class="linha" style="flex-wrap: wrap;">
+                                <input type="text" id="inputLinkConviteGerado" class="entrada" style="flex: 1; min-width: 240px;" readonly>
+                                <button type="button" class="btn" id="btnCopiarLinkConvite">
+                                    <i class="ph ph-link" aria-hidden="true"></i>
+                                    <span>Copiar link de convite</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="acoes-formulario-rodape">
+                            <button type="button" class="btn" id="btnConvidarOutroUsuario">
+                                <i class="ph ph-user-plus" aria-hidden="true"></i>
+                                <span>Convidar outro usuário</span>
+                            </button>
+                            <a href="equipe.html" class="btn btn-primario" id="btnConcluirConvite">
+                                <i class="ph ph-check" aria-hidden="true"></i>
+                                <span>Voltar para Equipe</span>
+                            </a>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script type="module" src="../scripts/paginas/convidarUsuario.js?v=20261205"></script>
+</body>
+
+</html>

@@ -1,0 +1,386 @@
+/* ==========================================================================
+   AnjoNexus — Radar de Editais (busca com filtros no topo)
+   Requer: tokens.css, base.css, componentes.css, layout.css
+   ========================================================================== */
+
+/* ----------------------------- Busca e filtros ---------------------------- */
+.radar-filtros {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-5);
+    margin-bottom: var(--esp-5);
+    padding: var(--esp-5);
+}
+
+.radar-busca-linha {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+}
+
+.radar-busca {
+    flex: 1;
+    min-width: 0;
+}
+
+.radar-busca .entrada-acao[hidden] {
+    display: none;
+}
+
+/* Usa só o botão "limpar" próprio, sem o "x" nativo do navegador */
+.radar-busca .entrada::-webkit-search-cancel-button {
+    appearance: none;
+}
+
+.radar-busca .entrada {
+    width: 100%;
+    min-height: var(--controle-lg);
+    font-size: var(--texto-md);
+}
+
+.radar-ordenar {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-2);
+    flex-shrink: 0;
+}
+
+.radar-ordenar .selecao {
+    min-height: var(--controle-lg);
+}
+
+.radar-rotulo-inline {
+    color: var(--cor-texto-2);
+    font-size: var(--texto-sm);
+    font-weight: var(--peso-semi);
+    white-space: nowrap;
+}
+
+/* Botão "Filtros" só aparece em telas pequenas */
+.radar-btn-filtros {
+    display: none;
+    min-height: var(--controle-lg);
+}
+
+.radar-btn-filtros .chip-contador[hidden] {
+    display: none;
+}
+
+.radar-filtros-painel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-5);
+}
+
+.radar-grupo-agencias {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.radar-rotulo {
+    margin-bottom: var(--esp-3);
+    padding: 0;
+    color: var(--cor-texto);
+    font-size: var(--texto-sm);
+    font-weight: var(--peso-semi);
+}
+
+.radar-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+}
+
+/* Chip com checkbox embutido: a caixa fica invisível, mas continua focável */
+.radar-chip {
+    position: relative;
+    user-select: none;
+}
+
+.radar-chip input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.radar-chip:has(input:checked) {
+    background: var(--cor-primaria-suave);
+    border-color: var(--cor-primaria);
+    color: var(--cor-primaria-texto);
+}
+
+.radar-chip:has(input:focus-visible) {
+    outline: 2px solid var(--cor-foco);
+    outline-offset: 2px;
+}
+
+.radar-chip-qtd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.5rem;
+    height: 1.375rem;
+    padding: 0 var(--esp-2);
+    border-radius: var(--raio-pilula);
+    background: var(--cor-superficie-2);
+    color: var(--cor-texto-3);
+    font-size: 0.8125rem;
+    font-weight: var(--peso-semi);
+    font-variant-numeric: tabular-nums;
+}
+
+.radar-chip:has(input:checked) .radar-chip-qtd {
+    background: var(--cor-primaria);
+    color: var(--cor-sobre-primaria);
+}
+
+.radar-selecoes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--esp-4);
+}
+
+.radar-selecoes .selecao {
+    width: 100%;
+}
+
+.radar-filtros-rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-3);
+    flex-wrap: wrap;
+    padding-top: var(--esp-4);
+    border-top: 1px solid var(--cor-borda);
+}
+
+/* ------------------------------ Resumo ---------------------------------- */
+.radar-resumo {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+    flex-wrap: wrap;
+    min-height: var(--controle-sm);
+    margin-bottom: var(--esp-4);
+}
+
+.radar-contador {
+    color: var(--cor-texto-2);
+    font-size: var(--texto-sm);
+    font-weight: var(--peso-semi);
+    font-variant-numeric: tabular-nums;
+}
+
+.radar-chips-ativos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+}
+
+.radar-chip-ativo {
+    min-height: 2rem;
+    padding: 0 var(--esp-3);
+    background: var(--cor-primaria-suave);
+    border-color: var(--cor-primaria-suave-borda);
+    color: var(--cor-primaria-texto);
+}
+
+/* ------------------------------ Cards ----------------------------------- */
+.radar-lista {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-4);
+}
+
+.radar-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-3);
+    padding: var(--esp-5) var(--esp-6);
+    transition: border-color var(--duracao-rapida) var(--curva-padrao),
+                box-shadow var(--duracao-media) var(--curva-padrao);
+}
+
+.radar-card:hover,
+.radar-card:focus-within {
+    border-color: var(--cor-primaria-suave-borda);
+    box-shadow: var(--sombra-camada);
+}
+
+.radar-card-topo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--esp-3);
+}
+
+.radar-card-selos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+}
+
+.radar-card-favorito {
+    flex-shrink: 0;
+    margin: calc(-1 * var(--esp-2)) calc(-1 * var(--esp-2)) 0 0;
+    font-size: 1.25rem;
+}
+
+.radar-card-favorito[aria-pressed="true"] {
+    color: var(--cor-aviso);
+}
+
+.radar-card-titulo {
+    font-size: var(--texto-lg);
+    font-weight: var(--peso-forte);
+    line-height: var(--altura-linha-titulo);
+}
+
+.radar-card-link {
+    color: var(--cor-texto);
+    text-decoration: none;
+}
+
+.radar-card-link:hover {
+    color: var(--cor-primaria-texto);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.radar-card-resumo {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    max-width: var(--largura-leitura);
+    color: var(--cor-texto-2);
+    font-size: var(--texto-sm);
+}
+
+.radar-card-dados {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--esp-3) var(--esp-5);
+    margin: 0;
+    padding-top: var(--esp-3);
+    border-top: 1px solid var(--cor-borda);
+}
+
+.radar-card-dado {
+    min-width: 0;
+}
+
+.radar-card-dado dt {
+    color: var(--cor-texto-3);
+    font-size: 0.8125rem;
+    font-weight: var(--peso-semi);
+}
+
+.radar-card-dado dd {
+    margin: 0;
+    overflow: hidden;
+    color: var(--cor-texto);
+    font-size: var(--texto-sm);
+    font-weight: var(--peso-semi);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.radar-card-acoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--esp-2);
+    flex-wrap: wrap;
+}
+
+/* Esqueleto de carregamento */
+.radar-esqueleto-selos {
+    width: 40%;
+}
+
+.radar-esqueleto-curta {
+    width: 60%;
+}
+
+/* ---------------------------- Responsivo -------------------------------- */
+@media (max-width: 1100px) {
+    .radar-selecoes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .radar-card-dados {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .radar-filtros {
+        padding: var(--esp-4);
+        gap: var(--esp-4);
+    }
+
+    .radar-busca-linha {
+        flex-wrap: wrap;
+    }
+
+    .radar-busca {
+        flex-basis: 100%;
+    }
+
+    .radar-ordenar {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .radar-ordenar .selecao {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .radar-rotulo-inline {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .radar-btn-filtros {
+        display: inline-flex;
+        flex: 0 0 auto;
+        justify-content: center;
+    }
+
+    /* No celular, os filtros ficam recolhidos atrás do botão "Filtros" */
+    .radar-filtros-painel {
+        display: none;
+    }
+
+    .radar-filtros-painel.aberto {
+        display: flex;
+    }
+
+    .radar-selecoes {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .radar-card {
+        padding: var(--esp-4);
+    }
+
+    .radar-card-acoes {
+        justify-content: stretch;
+    }
+
+    .radar-card-acoes .btn {
+        flex: 1;
+        justify-content: center;
+    }
+}

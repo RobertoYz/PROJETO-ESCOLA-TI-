@@ -1,4 +1,4 @@
-import { requisicaoApi } from './api.js';
+import { requisicaoApi } from './api.js?v=20261205';
 
 const CHAVE_TOKEN = 'token_autenticacao';
 const CHAVE_TOKEN_PENDENCIA = 'token_pendencia';
@@ -334,6 +334,27 @@ export function limparStartupAtiva() {
 
 export function possuiStartupSelecionada() {
     return Boolean(localStorage.getItem(CHAVE_STARTUP_ID));
+}
+
+/**
+ * Guarda das páginas que dependem de startup (Início, Radar, detalhe do edital,
+ * Kanban, Minutas, perfil de visualização da startup).
+ * Uso no topo do módulo da página: `await exigirStartupAtiva();`
+ * Sem login vai para login.html; sem startup ativa vai para
+ * selecionar-startup.html?motivo=sem-startup. Nesses casos a promessa nunca
+ * resolve, então o restante do módulo não roda e nenhum dado é carregado.
+ */
+export function exigirStartupAtiva() {
+    const interromper = () => new Promise(() => {});
+    if (!usuarioEstaAutenticado()) {
+        window.location.replace('login.html');
+        return interromper();
+    }
+    if (!possuiStartupSelecionada()) {
+        window.location.replace('selecionar-startup.html?motivo=sem-startup');
+        return interromper();
+    }
+    return Promise.resolve(obterStartupAtiva());
 }
 
 export async function solicitarRecuperacaoSenha(email) {

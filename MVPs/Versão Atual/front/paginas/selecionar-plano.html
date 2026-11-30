@@ -4,122 +4,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Selecione o seu Plano — Anjo Nexus</title>
+    <meta name="theme-color" content="#F4F6FB">
+    <link rel="icon" href="../favicon.svg?v=20261205" type="image/svg+xml">
+    <link rel="icon" href="../favicon.ico?v=20261205" sizes="any">
+    <title>Escolher plano — Anjo Nexus</title>
+    <script src="../scripts/componentes/tema-inicial.js?v=20261205"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="../estilos/selecionar-plano.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261205">
+    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/tokens.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/base.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/componentes.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/paginas-internas.css?v=20261205">
 </head>
-
 <body>
-    <div class="auth-container">
-        <!-- Botão de Alternância de Tema (Sol / Lua) -->
-        <button id="btnAlternarTema" class="theme-toggle-btn" type="button" aria-label="Alternar tema claro e escuro" title="Alternar tema">
-            <svg id="iconeSol" style="display: none;" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="5"></circle>
-                <line x1="12" y1="1" x2="12" y2="3"></line>
-                <line x1="12" y1="21" x2="12" y2="23"></line>
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                <line x1="1" y1="12" x2="3" y2="12"></line>
-                <line x1="21" y1="12" x2="23" y2="12"></line>
-                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-            </svg>
-            <svg id="iconeLua" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-            </svg>
-        </button>
-
-        <!-- Painel Institucional (Esquerda) -->
-        <aside class="auth-brand-panel">
-            <div class="brand-logo-panel">
-                <div class="brand-symbol" aria-hidden="true" style="display: flex; align-items: center; justify-content: center; background: none;">
-                    <img src="../imagens/icone-192.png" alt="AnjoNexus" style="width: 32px; height: 32px; border-radius: 8px; object-fit: contain;">
-                </div>
-                <div class="brand-title">Anjo Nexus</div>
-            </div>
-
-            <div class="brand-statement">
-                <h1 class="brand-headline">Escolha a capacidade ideal para sua consultoria</h1>
-                <p class="brand-paragraph">
-                    Escale o gerenciamento de startups, acompanhe editais de fomento em tempo real e gere minutas técnicas com IA conforme o porte da sua operação.
-                </p>
-
-                <div class="brand-metrics">
-                    <div class="metric-item">
-                        <span class="metric-title">Ativação Imediata via PIX</span>
-                        <span class="metric-detail">Conciliação automática pelo AbacatePay e acesso liberado após confirmação.</span>
-                    </div>
-                    <div class="metric-item">
-                        <span class="metric-title">Sem Fidelidade</span>
-                        <span class="metric-detail">Ciclo mensal de 30 dias com controle transparente de consumo e limites.</span>
-                    </div>
-                </div>
-            </div>
-
-            <footer class="brand-footer">
-                Anjo Nexus &copy; 2026. Todos os direitos reservados.
-            </footer>
-        </aside>
-
-        <!-- Painel de Seleção de Planos (Direita) -->
-        <main class="auth-form-panel">
-            <div class="planos-wrapper">
-                <div class="planos-header">
-                    <a href="cadastro.html" id="link-voltar" class="planos-back-link">← Voltar ao cadastro</a>
-                    <h2 id="titulo-pagina" class="form-title">Selecione o seu Plano</h2>
-                    <p id="subtitulo-pagina" class="form-subtitle">Escolha o plano ideal para a sua consultoria e acesse editais de fomento</p>
-                    <div id="resumo-pre-cadastro" class="planos-contexto" hidden></div>
-                </div>
-
-                <div id="mensagem-erro" class="alert-box" role="alert" aria-live="polite" hidden></div>
-
-                <div id="lista-planos" class="planos-grid">
-                    <!-- Os cards de planos serão renderizados aqui dinamicamente -->
-                </div>
-
-                <div class="planos-nota-rodape">
-                    <span>Pagamento processado com segurança via PIX ou cartão (AbacatePay).</span>
-                    <span>Validade da assinatura: 30 dias por ciclo.</span>
-                </div>
-            </div>
-        </main>
-    </div>
-
-    <!-- Script de Alternância de Tema -->
-    <script>
-        const btnTema = document.getElementById('btnAlternarTema');
-        const iconeSol = document.getElementById('iconeSol');
-        const iconeLua = document.getElementById('iconeLua');
-
-        function aplicarTema(escuro) {
-            if (escuro) {
-                document.body.classList.add('dark-mode');
-                iconeSol.style.display = 'block';
-                iconeLua.style.display = 'none';
-                localStorage.setItem('tema_preferido', 'dark');
-            } else {
-                document.body.classList.remove('dark-mode');
-                iconeSol.style.display = 'none';
-                iconeLua.style.display = 'block';
-                localStorage.setItem('tema_preferido', 'light');
-            }
-        }
-
-        const temaSalvo = localStorage.getItem('tema_preferido');
-        if (temaSalvo === 'dark' || (!temaSalvo && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            aplicarTema(true);
-        } else {
-            aplicarTema(false);
-        }
-
-        btnTema.addEventListener('click', () => {
-            const estaEscuro = document.body.classList.contains('dark-mode');
-            aplicarTema(!estaEscuro);
-        });
-    </script>
-
-    <script type="module" src="../scripts/paginas/selecionarPlano.js"></script>
+    <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+    <header class="topo-simples">
+        <a class="logo" href="../index.html">
+            <img class="logo-claro" src="../imagens/logo-marca.png" alt="" width="55" height="32">
+            <img class="logo-escuro" src="../imagens/logo-marca-escuro.png" alt="" width="55" height="32">
+            <span>Anjo Nexus</span>
+        </a>
+        <div class="linha">
+            <button id="btnAlternarTema" class="btn btn-fantasma btn-icone" type="button" data-acao="alternar-tema" aria-label="Alternar tema">
+                <i id="iconeLua" class="ph ph-moon" aria-hidden="true"></i>
+                <i id="iconeSol" class="ph ph-sun" aria-hidden="true" hidden></i>
+            </button>
+        </div>
+    </header>
+    <main id="conteudo" class="pagina pilha">
+        <div><a id="link-voltar" class="btn btn-fantasma" href="cadastro.html">Voltar ao cadastro</a></div>
+        <header class="pagina-cabecalho">
+            <h1 id="titulo-pagina" class="pagina-titulo">Escolha seu plano</h1>
+            <p id="subtitulo-pagina" class="pagina-descricao">Compare os limites de cada plano para a sua consultoria.</p>
+        </header>
+        <div id="resumo-pre-cadastro" class="linha" hidden></div>
+        <div id="mensagem-erro" class="alerta alerta-erro" role="alert" hidden></div>
+        <div id="lista-planos" class="grade-planos" aria-live="polite"></div>
+    </main>
+    <script type="module" src="../scripts/paginas/selecionarPlano.js?v=20261205"></script>
 </body>
-
 </html>

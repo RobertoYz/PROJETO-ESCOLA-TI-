@@ -17,6 +17,7 @@ use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use App\Mail\MensagemAnjoNexusMail;
 use Illuminate\Support\Facades\Mail;
 
 class ProcessarCicloAssinaturas extends Command
@@ -159,31 +160,26 @@ class ProcessarCicloAssinaturas extends Command
             : 5;
         $vencimentoFmt = $expiraEm ? $expiraEm->format('d/m/Y') : now()->addDays(5)->format('d/m/Y');
 
-        $htmlEmail = "
-        <div style='font-family: Arial, sans-serif; max-width: 580px; margin: 0 auto; background-color: #0d0f1a; color: #f8fafc; padding: 32px; border-radius: 14px; border: 1px solid #2e364f;'>
-            <h2 style='color: #38bdf8; margin-top: 0;'>📅 Aviso de Vencimento Próximo da Assinatura — Anjo Nexus</h2>
-            <p style='color: #cbd5e1; line-height: 1.6;'>Olá, <strong>{$admin->name}</strong>!</p>
-            <p style='color: #cbd5e1; line-height: 1.6;'>
-                A assinatura da consultoria <strong>{$agencia->nome}</strong> está próxima do vencimento. Confira o resumo do seu ciclo atual:
-            </p>
-            <div style='background: #141927; border: 1px solid #283042; border-left: 4px solid #38bdf8; padding: 14px 16px; border-radius: 8px; margin: 20px 0; color: #e2e8f0; font-size: 14px; line-height: 1.6;'>
-                <div><strong>Plano Atual:</strong> {$nomePlano}</div>
-                <div><strong>Forma de Pagamento Cadastrada:</strong> {$formaPagamentoLabel}</div>
-                <div><strong>Vencimento do Ciclo:</strong> {$vencimentoFmt} (faltam <strong>{$diasRestantes} dia(s)</strong>)</div>
-            </div>
-            <p style='color: #cbd5e1; line-height: 1.6;'>
-                Acesse o painel do <strong>Anjo Nexus</strong> e clique em <strong>&quot;Minha Assinatura&quot;</strong> para realizar a renovação antecipada ou atualizar sua forma de pagamento.
-            </p>
-            <p style='color: #94a3b8; font-size: 13px; line-height: 1.5;'>
-                Ao renovar antecipadamente, <strong>os dias restantes atuais são integralmente preservados</strong> e somados aos +30 dias do novo ciclo.
-            </p>
-        </div>";
-
         try {
-            Mail::html($htmlEmail, function ($mensagem) use ($admin, $agencia, $diasRestantes, $vencimentoFmt) {
-                $mensagem->to($admin->email, $admin->name)
-                         ->subject("Sua assinatura Anjo Nexus vence em {$diasRestantes} dia(s) ({$vencimentoFmt}) - {$agencia->nome}");
-            });
+            Mail::to($admin->email, $admin->name)->send(new MensagemAnjoNexusMail("Sua assinatura Anjo Nexus vence em {$diasRestantes} dia(s) ({$vencimentoFmt}) - {$agencia->nome}", [
+                'titulo' => 'Sua assinatura vence em breve',
+                'nome' => $admin->name,
+                'paragrafos' => [
+                    "A assinatura da consultoria {$agencia->nome} está perto do vencimento. Confira o resumo do ciclo atual:",
+                ],
+                'destaque' => [
+                    'tom' => 'info',
+                    'linhas' => [
+                        "Plano: {$nomePlano}",
+                        "Forma de pagamento: {$formaPagamentoLabel}",
+                        "Vencimento: {$vencimentoFmt} (faltam {$diasRestantes} dia(s))",
+                    ],
+                ],
+                'depois' => [
+                    'Para renovar antes do vencimento ou trocar a forma de pagamento, entre no Anjo Nexus e abra Minha Assinatura.',
+                ],
+                'rodape' => 'Ao renovar antes do vencimento, os dias que ainda restam são mantidos e somados aos 30 dias do novo ciclo.',
+            ]));
 
             return true;
         } catch (\Exception $excecao) {
@@ -211,29 +207,23 @@ class ProcessarCicloAssinaturas extends Command
             ? $agencia->assinatura_expira_em->copy()->addDays(2)->format('d/m/Y')
             : now()->addDays(2)->format('d/m/Y');
 
-        $htmlEmail = "
-        <div style='font-family: Arial, sans-serif; max-width: 580px; margin: 0 auto; background-color: #0d0f1a; color: #f8fafc; padding: 32px; border-radius: 14px; border: 1px solid #2e364f;'>
-            <h2 style='color: #f59e0b; margin-top: 0;'>⚠️ Aviso de Pendência na Assinatura — Período de Carência (2 Dias)</h2>
-            <p style='color: #cbd5e1; line-height: 1.6;'>Olá, <strong>{$admin->name}</strong>!</p>
-            <p style='color: #cbd5e1; line-height: 1.6;'>
-                Identificamos uma falha ou pendência no pagamento da assinatura da consultoria <strong>{$agencia->nome}</strong> (vencimento em <strong>{$vencimentoFmt}</strong>).
-            </p>
-            <p style='color: #cbd5e1; line-height: 1.6;'>
-                Para evitar qualquer interrupção nas suas operações, concedemos um <strong>período de carência de 2 dias</strong> (até <strong>{$limiteCarenciaFmt}</strong>) com acesso total liberado.
-            </p>
-            <div style='background: #141927; border-left: 4px solid #f59e0b; padding: 14px 16px; border-radius: 8px; margin: 20px 0; color: #e2e8f0; font-size: 14px; line-height: 1.5;'>
-                Acesse o painel do <strong>Anjo Nexus</strong> e clique em <strong>&quot;Minha Assinatura&quot; ➔ &quot;Atualizar Forma de Pagamento&quot;</strong> para cadastrar um novo cartão de crédito ou alternar para PIX.
-            </div>
-            <p style='color: #94a3b8; font-size: 13px; line-height: 1.5;'>
-                Caso a regularização não seja concluída até o fim dos 2 dias de carência, sua conta será temporariamente pausada.
-            </p>
-        </div>";
-
         try {
-            Mail::html($htmlEmail, function ($mensagem) use ($admin, $agencia) {
-                $mensagem->to($admin->email, $admin->name)
-                         ->subject("Aviso de Carência (2 Dias) - Regularize sua Assinatura ({$agencia->nome}) - Anjo Nexus");
-            });
+            Mail::to($admin->email, $admin->name)->send(new MensagemAnjoNexusMail("Aviso de carência (2 dias) - regularize sua assinatura ({$agencia->nome}) - Anjo Nexus", [
+                'titulo' => 'Pagamento pendente na sua assinatura',
+                'nome' => $admin->name,
+                'paragrafos' => [
+                    "Identificamos uma falha ou pendência no pagamento da assinatura da consultoria {$agencia->nome}, com vencimento em {$vencimentoFmt}.",
+                    "Para não interromper o seu trabalho, o acesso continua liberado por mais 2 dias, até {$limiteCarenciaFmt}.",
+                ],
+                'destaque' => [
+                    'titulo' => 'Como regularizar',
+                    'tom' => 'aviso',
+                    'linhas' => [
+                        'Entre no Anjo Nexus, abra Minha Assinatura e use Atualizar forma de pagamento para cadastrar um novo cartão ou trocar para PIX.',
+                    ],
+                ],
+                'rodape' => 'Se o pagamento não for regularizado até o fim desses 2 dias, a conta será pausada temporariamente.',
+            ]));
         } catch (\Exception $excecao) {
             Log::error("Falha ao enviar e-mail de carência para agência {$agencia->id}: " . $excecao->getMessage());
         }

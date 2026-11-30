@@ -6,12 +6,16 @@ import {
     removerToken,
     usuarioEhTitular,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js';
-import { listarStartupsComCota } from '../servicos/servicoStartups.js';
+} from '../servicos/servicoAutenticacao.js?v=20261205';
+import { listarStartupsComCota } from '../servicos/servicoStartups.js?v=20261205';
+import { CHAVE_AVISO_STARTUP_INDISPONIVEL } from '../servicos/api.js?v=20261205';
 import {
     abrirModalMinhaAssinatura,
     exibirModalLimiteStartups
-} from '../componentes/seletorGlobalStartup.js';
+} from '../componentes/seletorGlobalStartup.js?v=20261205';
+import { inicializarTema } from '../componentes/tema.js?v=20261205';
+
+inicializarTema();
 
 const campoBusca = document.getElementById('campo-busca-startup');
 const botaoNovaStartup = document.getElementById('botao-nova-startup');
@@ -124,10 +128,10 @@ function atualizarContadorECota(quantidadeLista, cota = null) {
         if (limite !== null && limite > 0) {
             contadorStartups.textContent = `${atual} / ${limite} EMPRESAS`;
             const atingiu = atual >= limite;
-            contadorStartups.className = `contador-cota-badge ${atingiu ? 'limite-atingido' : ''}`;
+            contadorStartups.className = `selo ${atingiu ? 'selo-aviso' : ''}`;
         } else {
             contadorStartups.textContent = atual === 1 ? '1 EMPRESA' : `${atual} EMPRESAS`;
-            contadorStartups.className = 'contador-cota-badge';
+            contadorStartups.className = 'selo';
         }
     }
 
@@ -147,7 +151,7 @@ function obterIniciais(nome) {
 function renderizarCarregando() {
     containerLista.innerHTML = '';
     const loading = document.createElement('div');
-    loading.className = 'estado-carregando';
+    loading.className = 'estado';
     loading.textContent = 'Carregando carteira de startups...';
     containerLista.appendChild(loading);
 }
@@ -160,16 +164,16 @@ function renderizarLista(startups, termo = '', cota = null) {
 
     if (lista.length === 0) {
         const caixaVazia = document.createElement('div');
-        caixaVazia.className = 'estado-lista-vazia';
+        caixaVazia.className = 'estado';
 
         const tituloVazio = document.createElement('div');
-        tituloVazio.className = 'estado-lista-vazia-titulo';
+        tituloVazio.className = 'cartao-titulo';
         tituloVazio.textContent = termo
             ? 'Nenhuma empresa encontrada para este filtro'
             : 'Nenhuma startup cadastrada';
 
         const textoVazio = document.createElement('p');
-        textoVazio.className = 'texto-sem-startup';
+        textoVazio.className = 'texto-apoio';
         textoVazio.textContent = termo
             ? 'Verifique o nome fantasia, razão social ou CNPJ informado e tente novamente.'
             : 'Cadastre a primeira startup da sua consultoria para iniciar a busca por editais e submissões.';
@@ -184,27 +188,27 @@ function renderizarLista(startups, termo = '', cota = null) {
         const nomeExibicao = startup.nome_fantasia || startup.razao_social || 'Startup';
 
         const cardStartup = document.createElement('div');
-        cardStartup.className = 'botao-item-startup';
-        cardStartup.setAttribute('role', 'button');
-        cardStartup.setAttribute('tabindex', '0');
+        cardStartup.className = 'cartao startups-card';
 
         const esquerda = document.createElement('div');
-        esquerda.className = 'startup-item-esquerda';
+        esquerda.className = 'startups-card-principal';
 
         const monograma = document.createElement('div');
-        monograma.className = 'startup-monograma';
+        monograma.className = 'avatar avatar-lg';
         monograma.setAttribute('aria-hidden', 'true');
         monograma.textContent = obterIniciais(nomeExibicao);
 
         const dados = document.createElement('div');
-        dados.className = 'startup-dados';
+        dados.className = 'startups-card-textos';
 
-        const nomeEl = document.createElement('div');
-        nomeEl.className = 'startup-nome';
+        const nomeEl = document.createElement('a');
+        nomeEl.href = 'inicio.html';
+        nomeEl.addEventListener('click', () => salvarStartupAtiva(startup.id, nomeExibicao));
+        nomeEl.className = 'startups-card-link startups-card-titulo';
         nomeEl.textContent = nomeExibicao;
 
         const subtitulo = document.createElement('div');
-        subtitulo.className = 'startup-subtitulo';
+        subtitulo.className = 'startups-card-detalhes';
 
         const metadados = [];
         if (startup.nome_fantasia && startup.razao_social && startup.nome_fantasia !== startup.razao_social) {
@@ -246,23 +250,14 @@ function renderizarLista(startups, termo = '', cota = null) {
         esquerda.appendChild(dados);
 
         const direita = document.createElement('div');
-        direita.className = 'startup-item-direita';
-
-        const hoverHint = document.createElement('span');
-        hoverHint.className = 'startup-hover-hint';
-        hoverHint.textContent = 'Selecionar Empresa';
+        direita.className = 'startups-card-rodape';
 
         const btnConfig = document.createElement('button');
         btnConfig.type = 'button';
-        btnConfig.className = 'btn-config-startup-card';
+        btnConfig.className = 'btn btn-fantasma';
         btnConfig.title = 'Configurações da Startup';
         btnConfig.setAttribute('aria-label', `Configurações da Startup ${nomeExibicao}`);
-        btnConfig.innerHTML = `
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="3"></circle>
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-            </svg>
-        `;
+        btnConfig.textContent = 'Configurações';
 
         btnConfig.addEventListener('click', (evento) => {
             evento.stopPropagation();
@@ -270,25 +265,10 @@ function renderizarLista(startups, termo = '', cota = null) {
             window.location.href = `minhas-startups.html?id=${encodeURIComponent(startup.id)}`;
         });
 
-        direita.appendChild(hoverHint);
         direita.appendChild(btnConfig);
 
         cardStartup.appendChild(esquerda);
         cardStartup.appendChild(direita);
-
-        const selecionarCard = () => {
-            salvarStartupAtiva(startup.id, nomeExibicao);
-            window.location.href = 'busca-editais.html';
-        };
-
-        cardStartup.addEventListener('click', selecionarCard);
-        cardStartup.addEventListener('keydown', (evento) => {
-            if (evento.key === 'Enter' || evento.key === ' ') {
-                if (document.activeElement === btnConfig) return;
-                evento.preventDefault();
-                selecionarCard();
-            }
-        });
 
         containerLista.appendChild(cardStartup);
     });
@@ -371,5 +351,32 @@ botaoNovaStartup?.addEventListener('click', () => {
     window.location.href = 'cadastrar-startup.html';
 });
 
+// Aviso quando o usuário chega aqui vindo de uma página que exige startup
+function exibirAvisoSemStartup() {
+    const divMensagemInfo = document.getElementById('mensagem-info');
+    if (!divMensagemInfo) return;
+
+    let aviso = '';
+    try {
+        aviso = sessionStorage.getItem(CHAVE_AVISO_STARTUP_INDISPONIVEL) || '';
+        sessionStorage.removeItem(CHAVE_AVISO_STARTUP_INDISPONIVEL);
+    } catch (_) {}
+
+    const params = new URLSearchParams(window.location.search);
+    if (!aviso && params.get('motivo') === 'sem-startup') {
+        aviso = 'Escolha ou cadastre uma startup para continuar.';
+    }
+    if (!aviso) return;
+
+    const icone = document.createElement('i');
+    icone.className = 'ph-fill ph-info';
+    icone.setAttribute('aria-hidden', 'true');
+    const texto = document.createElement('span');
+    texto.textContent = aviso;
+    divMensagemInfo.replaceChildren(icone, texto);
+    divMensagemInfo.hidden = false;
+}
+
+exibirAvisoSemStartup();
 verificarFeedbackPosExclusao();
 carregarStartups();

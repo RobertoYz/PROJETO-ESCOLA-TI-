@@ -1,9 +1,12 @@
 import {
     obterTokenPendencia,
     obterEmailPendencia
-} from '../servicos/servicoAutenticacao.js';
-import { requisicaoApi } from '../servicos/api.js';
-import { buscarPlanos } from '../servicos/servicoPlanos.js';
+} from '../servicos/servicoAutenticacao.js?v=20261205';
+import { requisicaoApi } from '../servicos/api.js?v=20261205';
+import { buscarPlanos } from '../servicos/servicoPlanos.js?v=20261205';
+import { inicializarTema } from '../componentes/tema.js?v=20261205';
+
+inicializarTema();
 
 const containerListaPlanos = document.getElementById('lista-planos');
 const divMensagemErro = document.getElementById('mensagem-erro');
@@ -93,9 +96,9 @@ function formatarTextoMembros(limite) {
     }
     const limiteNumerico = Number(limite);
     if (limiteNumerico === 1) {
-        return '<strong>1</strong> membro (somente titular)';
+        return '1 membro (somente titular)';
     }
-    return `Até <strong>${limiteNumerico}</strong> membros de equipe`;
+    return `Até ${limiteNumerico} membros de equipe`;
 }
 
 function obterDescricaoPadrao(nomePlano) {
@@ -106,7 +109,7 @@ function obterDescricaoPadrao(nomePlano) {
     if (nome.includes('pro')) {
         return 'Para consultorias em expansão gerenciarem múltiplas startups.';
     }
-    return 'Ideal para consultores individuais iniciando no ecossistema.';
+    return 'Ideal para usuários individuais iniciando no ecossistema.';
 }
 
 function obterLimiteMinutasPadrao(nomePlano) {
@@ -141,7 +144,7 @@ async function carregarPlanosNaTela() {
                 limite_startups: 2,
                 limite_membros_equipe: 1,
                 limite_minutas_ia: 3,
-                descricao: 'Ideal para consultores individuais iniciando no ecossistema.'
+                descricao: 'Ideal para usuários individuais iniciando no ecossistema.'
             },
             {
                 id: 2,
@@ -169,32 +172,29 @@ async function carregarPlanosNaTela() {
             const ehPro = (plano.nome || '').toLowerCase().includes('pro');
 
             const cartao = document.createElement('article');
-            cartao.className = ehPro ? 'plano-card plano-card--destaque' : 'plano-card';
+            cartao.className = 'cartao pilha plano-card';
 
             const cabecalho = document.createElement('div');
-            cabecalho.className = 'plano-card-topo';
+            cabecalho.className = 'pilha-sm';
 
             if (ehPro) {
                 const distintivo = document.createElement('span');
-                distintivo.className = 'plano-badge';
-                distintivo.textContent = 'Mais Popular';
+                distintivo.className = 'selo selo-primario';
+                distintivo.textContent = 'Recomendado';
                 cabecalho.appendChild(distintivo);
             }
 
             const titulo = document.createElement('h3');
-            titulo.className = 'plano-nome';
+            titulo.className = 'cartao-titulo';
             titulo.textContent = plano.nome;
 
             const descricao = document.createElement('p');
-            descricao.className = 'plano-descricao';
-            descricao.textContent = plano.descricao || obterDescricaoPadrao(plano.nome);
+            descricao.className = 'texto-apoio';
+            descricao.textContent = (plano.descricao || obterDescricaoPadrao(plano.nome)).replace(/consultores/gi, 'usuários').replace(/\bconsultor\b/gi, 'usuário');
 
             const elementoPreco = document.createElement('div');
-            elementoPreco.className = 'plano-preco';
-            elementoPreco.innerHTML = `
-                <span class="plano-preco-valor">${formatarPreco(plano.preco ?? plano.preco_mensal)}</span>
-                <span class="plano-preco-periodo">/mês</span>
-            `;
+            elementoPreco.className = 'assinatura-plano-valor numerico';
+            elementoPreco.textContent = `${formatarPreco(plano.preco ?? plano.preco_mensal)}/mês`;
 
             cabecalho.appendChild(titulo);
             cabecalho.appendChild(descricao);
@@ -206,32 +206,21 @@ async function carregarPlanosNaTela() {
 
             const detalhes = document.createElement('ul');
             detalhes.className = 'plano-beneficios';
-            detalhes.innerHTML = `
-                <li class="plano-beneficio">
-                    <span class="plano-beneficio-icone" aria-hidden="true">✔</span>
-                    <span>Até <strong>${limiteStartups}</strong> ${limiteStartups === 1 ? 'startup' : 'startups'} gerenciadas</span>
-                </li>
-                <li class="plano-beneficio">
-                    <span class="plano-beneficio-icone" aria-hidden="true">✔</span>
-                    <span>${formatarTextoMembros(limiteMembros)}</span>
-                </li>
-                <li class="plano-beneficio">
-                    <span class="plano-beneficio-icone" aria-hidden="true">✔</span>
-                    <span>Até <strong>${limiteMinutas}</strong> minutas técnicas IA/mês</span>
-                </li>
-                <li class="plano-beneficio">
-                    <span class="plano-beneficio-icone" aria-hidden="true">✔</span>
-                    <span>Pipeline Kanban &amp; Match IA</span>
-                </li>
-                <li class="plano-beneficio">
-                    <span class="plano-beneficio-icone" aria-hidden="true">✔</span>
-                    <span>Pagamento via PIX ou Cartão (AbacatePay)</span>
-                </li>
-            `;
+            for (const beneficio of [
+                `Até ${limiteStartups} ${Number(limiteStartups) === 1 ? 'startup' : 'startups'}`,
+                formatarTextoMembros(limiteMembros),
+                `Até ${limiteMinutas} minutas técnicas por mês`,
+                'Pipeline Kanban e Match IA',
+                'PIX ou cartão via AbacatePay'
+            ]) {
+                const item = document.createElement('li');
+                item.textContent = beneficio;
+                detalhes.append(item);
+            }
 
             const botao = document.createElement('button');
             botao.type = 'button';
-            botao.className = 'btn-selecionar-plano';
+            botao.className = ehPro ? 'btn btn-primario' : 'btn btn-fantasma';
             botao.textContent = 'Selecionar Plano';
 
             botao.addEventListener('click', async () => {
@@ -253,12 +242,16 @@ async function carregarPlanosNaTela() {
                 let usarTroca = modoTroca;
                 if (modoRenovacao && (tokenPendencia || localStorage.getItem('token_autenticacao'))) {
                     try {
+                        botao.disabled = true;
+                        botao.setAttribute('aria-busy', 'true');
                         const atual = await requisicaoApi('/assinatura/atual');
                         if (atual.status_pagamento_real !== 'pendente' || atual.upgrade_pendente) {
                             sessionStorage.setItem('renovacao_autenticada', '1');
                         }
                         usarTroca = Number(atual.plano.id) !== Number(plano.id);
                     } catch (erro) {
+                        botao.disabled = false;
+                        botao.removeAttribute('aria-busy');
                         exibirErro(erro.message);
                         return;
                     }

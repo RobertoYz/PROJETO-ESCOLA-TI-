@@ -1,6 +1,7 @@
-import { rodapePortal } from '../componentes/acessoPortal.js';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js';
-import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js';
+import { rodapePortal } from '../componentes/acessoPortal.js?v=20261205';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261205';
+import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261205';
+import { inicializarTema } from '../componentes/tema.js?v=20261205';
 import {
     usuarioEstaAutenticado,
     obterStartupAtiva,
@@ -8,14 +9,16 @@ import {
     limparStartupAtiva,
     obterUsuarioLogado,
     usuarioTemPermissao
-} from '../servicos/servicoAutenticacao.js';
+} from '../servicos/servicoAutenticacao.js?v=20261205';
 import {
     listarStartupsDaConsultoria,
     obterStartupPorId,
     atualizarStartup,
     excluirStartupPorId,
     consultarDadosCnpj
-} from '../servicos/servicoStartups.js';
+} from '../servicos/servicoStartups.js?v=20261205';
+
+inicializarTema();
 
 if (!usuarioEstaAutenticado()) {
     window.location.href = 'login.html';
@@ -26,33 +29,86 @@ if (usuarioLogado?.perfil_acesso === 'admin_global') {
     window.location.replace('admin-dashboard.html');
 }
 
-const secaoLista = document.getElementById('secaoListaStartups');
-const secaoDetalhes = document.getElementById('secaoDetalhesStartup');
-const containerLista = document.getElementById('containerListaStartups');
-const campoBusca = document.getElementById('campoBuscaMinhasStartups');
-const alertaLista = document.getElementById('alertaListaStartups');
-const alertaEdicao = document.getElementById('alertaFeedbackEdicao');
+const el = (id) => document.getElementById(id);
 
-const btnVoltarLista = document.getElementById('btnVoltarListaStartups');
-const formEdicao = document.getElementById('formEditarStartupMesmaPagina');
-const btnSalvar = document.getElementById('btnSalvarEdicaoMesmaPagina');
-const btnCancelar = document.getElementById('btnCancelarEdicaoMesmaPagina');
-const btnSyncReceita = document.getElementById('btnSincronizarReceita');
-const tituloStartupSelecionada = document.getElementById('tituloStartupSelecionada');
-const badgeStatusStartupAberta = document.getElementById('badgeStatusStartupAberta');
-const secaoZonaPerigoStartup = document.getElementById('secaoZonaPerigoStartup');
-const btnAbrirModalExcluir = document.getElementById('btnAbrirModalExcluirStartup');
-const modalExcluirOverlay = document.getElementById('modalExcluirStartupOverlay');
-const btnFecharModalExcluir = document.getElementById('btnFecharModalExcluirStartup');
-const btnCancelarModalExcluir = document.getElementById('btnCancelarModalExcluirStartup');
-const btnConfirmarExclusao = document.getElementById('btnConfirmarExclusaoStartup');
-const nomeStartupModalExcluir = document.getElementById('nomeStartupModalExcluir');
-const feedbackModalExcluir = document.getElementById('feedbackModalExcluirStartup');
+const secaoLista = el('secaoListaStartups');
+const secaoDetalhes = el('secaoDetalhesStartup');
+const containerLista = el('containerListaStartups');
+const campoBusca = el('campoBuscaMinhasStartups');
+const alertaLista = el('alertaListaStartups');
+const alertaEdicao = el('alertaFeedbackEdicao');
+
+const formEdicao = el('formEditarStartupMesmaPagina');
+const btnSalvar = el('btnSalvarEdicaoMesmaPagina');
+const btnCancelar = el('btnCancelarEdicaoMesmaPagina');
+const btnSyncReceita = el('btnSincronizarReceita');
+const tituloStartupSelecionada = el('tituloStartupSelecionada');
+const badgeStatusStartupAberta = el('badgeStatusStartupAberta');
+const secaoZonaPerigoStartup = el('secaoZonaPerigoStartup');
+const modalExcluir = el('modalExcluirStartup');
+const btnConfirmarExclusao = el('btnConfirmarExclusaoStartup');
+const feedbackModalExcluir = el('feedbackModalExcluirStartup');
+
+const CAMPOS = {
+    campoCnpj: 'cnpj',
+    campoRazaoSocial: 'razao_social',
+    campoNomeFantasia: 'nome_fantasia',
+    campoDataAbertura: 'data_abertura',
+    campoPorte: 'porte',
+    campoRegimeTributario: 'regime_tributario',
+    campoCep: 'cep',
+    campoLogradouro: 'logradouro',
+    campoNumero: 'numero',
+    campoBairro: 'bairro',
+    campoCidade: 'cidade',
+    campoEstado: 'estado',
+    campoEmail: 'email',
+    campoTelefone: 'telefone',
+    campoNichoAtuacao: 'nicho_atuacao',
+    campoPitch: 'pitch'
+};
 
 let listaStartupsCache = [];
 let startupAbertaId = null;
 let dadosOriginaisStartupAberta = null;
-let podeExcluirPermissao = true;
+let temporizadorBusca = null;
+
+/* ------------------------------------------------------------------ */
+/* Utilitários                                                         */
+/* ------------------------------------------------------------------ */
+
+function criarElemento(tag, classe, texto) {
+    const no = document.createElement(tag);
+    if (classe) no.className = classe;
+    if (texto !== undefined && texto !== null) no.textContent = texto;
+    return no;
+}
+
+function criarIcone(classe) {
+    const i = document.createElement('i');
+    i.className = classe;
+    i.setAttribute('aria-hidden', 'true');
+    return i;
+}
+
+function preencherAlerta(alvo, mensagem, tipo) {
+    if (!alvo) return;
+    alvo.className = `alerta ${tipo === 'erro' ? 'alerta-erro' : (tipo === 'aviso' ? 'alerta-aviso' : 'alerta-sucesso')}`;
+    alvo.replaceChildren(
+        criarIcone(tipo === 'erro' ? 'ph-fill ph-warning-circle' : (tipo === 'aviso' ? 'ph-fill ph-warning' : 'ph-fill ph-check-circle')),
+        criarElemento('span', null, mensagem)
+    );
+    alvo.hidden = false;
+}
+
+function exibirAlertaEdicao(msg, tipo = 'sucesso') {
+    preencherAlerta(alertaEdicao, msg, tipo);
+    alertaEdicao?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function ocultarAlertaEdicao() {
+    if (alertaEdicao) alertaEdicao.hidden = true;
+}
 
 function usuarioPodeExcluirStartup(startup = null) {
     if (startup && typeof startup.pode_excluir_startup === 'boolean') {
@@ -68,86 +124,90 @@ function usuarioPodeEditarStartup(startup = null) {
     return usuarioTemPermissao('startups.criar_editar');
 }
 
-function exibirAlertaEdicao(msg, tipo = 'sucesso') {
-    if (!alertaEdicao) return;
-    alertaEdicao.textContent = msg;
-    alertaEdicao.className = `alerta-feedback ${tipo}`;
-    alertaEdicao.style.display = 'block';
-    alertaEdicao.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+function nomeDaStartup(startup) {
+    return startup?.nome_fantasia || startup?.razao_social || 'Startup';
 }
 
-function ocultarAlertaEdicao() {
-    if (!alertaEdicao) return;
-    alertaEdicao.style.display = 'none';
-    alertaEdicao.textContent = '';
+function siglaDaStartup(nome) {
+    return String(nome || 'ST').replace(/[^A-Za-zÀ-ÿ0-9 ]/g, '').trim().slice(0, 2).toUpperCase() || 'ST';
 }
+
+function limparErrosCampos() {
+    formEdicao?.querySelectorAll('[aria-invalid="true"]').forEach((campo) => campo.removeAttribute('aria-invalid'));
+    formEdicao?.querySelectorAll('.campo-erro').forEach((erro) => { erro.hidden = true; });
+}
+
+function marcarErroCampo(idCampo, idErro, mensagem) {
+    const campo = el(idCampo);
+    const erro = el(idErro);
+    campo?.setAttribute('aria-invalid', 'true');
+    if (erro) {
+        erro.textContent = mensagem;
+        erro.hidden = false;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Detalhes / edição                                                   */
+/* ------------------------------------------------------------------ */
 
 function preencherFormularioStartup(startup) {
     if (!startup) return;
-    document.getElementById('campoCnpj').value = startup.cnpj || '';
-    document.getElementById('campoRazaoSocial').value = startup.razao_social || '';
-    document.getElementById('campoNomeFantasia').value = startup.nome_fantasia || '';
-    document.getElementById('campoDataAbertura').value = startup.data_abertura ? startup.data_abertura.substring(0, 10) : '';
-    document.getElementById('campoPorte').value = startup.porte || '';
-    document.getElementById('campoRegimeTributario').value = startup.regime_tributario || '';
+    limparErrosCampos();
+    Object.entries(CAMPOS).forEach(([idCampo, chave]) => {
+        const campo = el(idCampo);
+        if (!campo) return;
+        let valor = startup[chave] || '';
+        if (chave === 'data_abertura' && valor) valor = String(valor).substring(0, 10);
+        campo.value = valor;
+    });
 
-    document.getElementById('campoCep').value = startup.cep || '';
-    document.getElementById('campoLogradouro').value = startup.logradouro || '';
-    document.getElementById('campoNumero').value = startup.numero || '';
-    document.getElementById('campoBairro').value = startup.bairro || '';
-    document.getElementById('campoCidade').value = startup.cidade || '';
-    document.getElementById('campoEstado').value = startup.estado || '';
-    document.getElementById('campoEmail').value = startup.email || '';
-    document.getElementById('campoTelefone').value = startup.telefone || '';
-
-    document.getElementById('campoNichoAtuacao').value = startup.nicho_atuacao || '';
-    document.getElementById('campoPitch').value = startup.pitch || '';
-
-    const nomeExibicao = startup.nome_fantasia || startup.razao_social || 'Startup';
-    if (tituloStartupSelecionada) {
-        tituloStartupSelecionada.textContent = `Informações de ${nomeExibicao}`;
-    }
+    const nomeExibicao = nomeDaStartup(startup);
+    if (tituloStartupSelecionada) tituloStartupSelecionada.textContent = nomeExibicao;
+    document.title = `${nomeExibicao} — Minhas Startups — Anjo Nexus`;
 
     const ativa = obterStartupAtiva();
     const ehAtiva = ativa && String(ativa.id) === String(startup.id);
-    if (badgeStatusStartupAberta) {
-        badgeStatusStartupAberta.innerHTML = ehAtiva
-            ? `<span style="background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #10b981; padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;">● Esta startup está sendo utilizada no momento</span>`
-            : '';
+    badgeStatusStartupAberta?.replaceChildren();
+    if (ehAtiva) {
+        const selo = criarElemento('span', 'selo selo-sucesso');
+        selo.append(criarIcone('ph-fill ph-check-circle'), criarElemento('span', null, 'Startup em uso no momento'));
+        badgeStatusStartupAberta?.append(selo);
     }
+    if (startup.cnpj) badgeStatusStartupAberta?.append(criarElemento('span', 'selo numerico', `CNPJ ${startup.cnpj}`));
 
-    podeExcluirPermissao = usuarioPodeExcluirStartup(startup);
-    if (secaoZonaPerigoStartup) {
-        secaoZonaPerigoStartup.style.display = podeExcluirPermissao ? 'flex' : 'none';
-    }
+    if (secaoZonaPerigoStartup) secaoZonaPerigoStartup.hidden = !usuarioPodeExcluirStartup(startup);
 
     const podeEditar = usuarioPodeEditarStartup(startup);
-    if (btnSalvar) {
-        btnSalvar.style.display = podeEditar ? 'inline-flex' : 'none';
-    }
-    if (btnSyncReceita) {
-        btnSyncReceita.style.display = podeEditar ? 'inline-flex' : 'none';
-    }
-    if (formEdicao) {
-        formEdicao.querySelectorAll('input:not(#campoCnpj), textarea').forEach((campo) => {
-            campo.disabled = !podeEditar;
-        });
+    if (btnSalvar) btnSalvar.hidden = !podeEditar;
+    if (btnCancelar) btnCancelar.hidden = !podeEditar;
+    if (btnSyncReceita) btnSyncReceita.hidden = !podeEditar;
+    formEdicao?.querySelectorAll('input:not(#campoCnpj), textarea').forEach((campo) => {
+        campo.disabled = !podeEditar;
+    });
+    if (!podeEditar) {
+        exibirAlertaEdicao('Você pode consultar estes dados, mas não tem permissão para editá-los.', 'aviso');
     }
 }
 
-async function abrirDetalhesStartup(id) {
+async function abrirDetalhesStartup(id, { registrarHistorico = true } = {}) {
     startupAbertaId = id;
     ocultarAlertaEdicao();
 
-    secaoLista.style.display = 'none';
-    secaoDetalhes.style.display = 'flex';
+    secaoLista.hidden = true;
+    secaoDetalhes.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+
+    if (registrarHistorico) {
+        history.pushState({ startupId: String(id) }, '', `minhas-startups.html?id=${encodeURIComponent(id)}`);
+    }
 
     try {
         const startup = await obterStartupPorId(id);
         dadosOriginaisStartupAberta = { ...startup };
         preencherFormularioStartup(startup);
     } catch (erro) {
-        const emCache = listaStartupsCache.find(s => String(s.id) === String(id));
+        const emCache = listaStartupsCache.find((s) => String(s.id) === String(id));
         if (emCache) {
             dadosOriginaisStartupAberta = { ...emCache };
             preencherFormularioStartup(emCache);
@@ -155,220 +215,313 @@ async function abrirDetalhesStartup(id) {
             exibirAlertaEdicao(`Não foi possível carregar os dados da startup: ${erro.message}`, 'erro');
         }
     }
+    el('btnVoltarListaStartups')?.focus({ preventScroll: true });
 }
 
-function voltarParaLista() {
-    secaoDetalhes.style.display = 'none';
-    secaoLista.style.display = 'flex';
+function voltarParaLista({ registrarHistorico = true } = {}) {
+    const idAnterior = startupAbertaId;
+    secaoDetalhes.hidden = true;
+    secaoLista.hidden = false;
     startupAbertaId = null;
+    document.title = 'Minhas Startups — Anjo Nexus';
     ocultarAlertaEdicao();
-    carregarListaStartups(campoBusca?.value.trim() || '');
+    if (registrarHistorico) history.pushState({}, '', 'minhas-startups.html');
+    carregarListaStartups(campoBusca?.value.trim() || '').then(() => {
+        if (idAnterior) document.querySelector(`[data-startup-id="${CSS.escape(String(idAnterior))}"] .startups-card-link`)?.focus();
+    });
+}
+
+/* ------------------------------------------------------------------ */
+/* Lista                                                               */
+/* ------------------------------------------------------------------ */
+
+function criarCardStartup(st, ativa) {
+    const nomeExibicao = nomeDaStartup(st);
+    const ehEmUso = ativa && String(st.id) === String(ativa.id);
+
+    const card = criarElemento('article', `cartao startups-card${ehEmUso ? ' startups-card-em-uso' : ''}`);
+    card.dataset.startupId = String(st.id);
+
+    const principal = criarElemento('div', 'startups-card-principal');
+    const avatar = criarElemento('span', 'avatar avatar-lg', siglaDaStartup(nomeExibicao));
+    avatar.setAttribute('aria-hidden', 'true');
+
+    const textos = criarElemento('div', 'startups-card-textos');
+    const titulo = criarElemento('h2', 'startups-card-titulo');
+    const link = criarElemento('a', 'startups-card-link', nomeExibicao);
+    link.href = `minhas-startups.html?id=${encodeURIComponent(st.id)}`;
+    link.addEventListener('click', (evento) => {
+        if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.button === 1) return;
+        evento.preventDefault();
+        abrirDetalhesStartup(st.id);
+    });
+    titulo.append(link);
+
+    const detalhes = criarElemento('p', 'startups-card-detalhes');
+    const partes = [
+        st.cnpj ? `CNPJ ${st.cnpj}` : 'CNPJ não informado',
+        st.nicho_atuacao || null,
+        (st.cidade || st.estado) ? [st.cidade, st.estado].filter(Boolean).join('/') : null
+    ].filter(Boolean);
+    partes.forEach((parte, indice) => {
+        if (indice > 0) detalhes.append(criarElemento('span', 'startups-separador', '·'));
+        detalhes.append(criarElemento('span', null, parte));
+    });
+
+    textos.append(titulo, detalhes);
+    if (ehEmUso) {
+        const selo = criarElemento('span', 'selo selo-sucesso startups-selo-uso');
+        selo.append(criarIcone('ph-fill ph-check-circle'), criarElemento('span', null, 'Em uso agora'));
+        textos.append(selo);
+    }
+
+    principal.append(avatar, textos);
+    card.append(principal, rodapePortal(st, usuarioPodeEditarStartup(st), () => abrirDetalhesStartup(st.id)));
+    return card;
 }
 
 function renderizarListaStartups(startups) {
     if (!containerLista) return;
-    containerLista.innerHTML = '';
+    containerLista.removeAttribute('aria-busy');
 
     if (!Array.isArray(startups) || startups.length === 0) {
-        containerLista.innerHTML = `
-            <div style="background: #14171c; border: 1px solid #282c34; border-radius: 12px; padding: 2rem; text-align: center; color: #94a3b8;">
-                Nenhuma startup encontrada.
-            </div>
-        `;
+        const termo = campoBusca?.value.trim();
+        const vazio = criarElemento('div', 'estado');
+        const icone = criarElemento('div', 'estado-icone');
+        icone.append(criarIcone(termo ? 'ph ph-magnifying-glass' : 'ph ph-buildings'));
+        vazio.append(
+            icone,
+            criarElemento('p', 'estado-titulo', termo ? 'Nenhuma startup encontrada' : 'Nenhuma startup cadastrada'),
+            criarElemento('p', 'estado-texto', termo ? `Nada corresponde a "${termo}". Confira a grafia ou busque pelo CNPJ.` : 'Cadastre a primeira startup da sua carteira para começar a buscar editais.')
+        );
+        containerLista.replaceChildren(vazio);
         return;
     }
 
     const ativa = obterStartupAtiva();
-
-    // Ordena para que a startup em uso apareça no topo ou mantém destacada
-    const startupsOrdenadas = [...startups].sort((a, b) => {
+    const ordenadas = [...startups].sort((a, b) => {
         const aAtiva = ativa && String(a.id) === String(ativa.id) ? -1 : 0;
         const bAtiva = ativa && String(b.id) === String(ativa.id) ? -1 : 0;
         return aAtiva - bAtiva;
     });
-
-    startupsOrdenadas.forEach((st) => {
-        const nomeExibicao = st.nome_fantasia || st.razao_social || 'Startup';
-        const sigla = nomeExibicao.slice(0, 2).toUpperCase();
-        const ehEmUso = ativa && String(st.id) === String(ativa.id);
-
-        const card = document.createElement('div');
-        card.className = `card-item-startup ${ehEmUso ? 'startup-em-uso' : ''}`;
-
-        const cnpjTexto = st.cnpj ? `CNPJ: ${st.cnpj}` : 'CNPJ não informado';
-        const nichoTexto = st.nicho_atuacao ? `• ${st.nicho_atuacao}` : '';
-        const localTexto = (st.cidade || st.estado) ? `• ${[st.cidade, st.estado].filter(Boolean).join('/')}` : '';
-
-        card.innerHTML = `
-            <div class="card-startup-esquerda">
-                <div class="card-startup-sigla"></div>
-                <div class="card-startup-dados">
-                    <div class="card-startup-nome"></div>
-                    <div class="card-startup-subinfo">
-                    </div>
-                    ${ehEmUso ? `<div class="texto-startup-em-uso">● Sendo utilizada no momento</div>` : ''}
-                </div>
-            </div>
-        `;
-
-        card.querySelector('.card-startup-sigla').textContent = sigla;
-        card.querySelector('.card-startup-nome').textContent = nomeExibicao;
-        const subinfo = card.querySelector('.card-startup-subinfo');
-        subinfo.replaceChildren(...[cnpjTexto, nichoTexto, localTexto].map(texto => {
-            const campo = document.createElement('span');
-            campo.textContent = texto;
-            return campo;
-        }));
-
-        card.addEventListener('click', () => {
-            abrirDetalhesStartup(st.id);
-        });
-
-        card.append(rodapePortal(st, usuarioPodeEditarStartup(st), () => abrirDetalhesStartup(st.id)));
-        containerLista.appendChild(card);
-    });
+    containerLista.replaceChildren(...ordenadas.map((st) => criarCardStartup(st, ativa)));
 }
 
 document.addEventListener('portal-atualizado', () => renderizarListaStartups(listaStartupsCache));
 
 async function carregarListaStartups(termo = '') {
-    if (alertaLista) alertaLista.style.display = 'none';
+    if (alertaLista) alertaLista.hidden = true;
+    if (containerLista && !containerLista.children.length) {
+        containerLista.setAttribute('aria-busy', 'true');
+        containerLista.replaceChildren(...Array.from({ length: 2 }, () => {
+            const card = criarElemento('div', 'cartao startups-card');
+            card.setAttribute('aria-hidden', 'true');
+            card.append(criarElemento('div', 'esqueleto esqueleto-titulo'), criarElemento('div', 'esqueleto esqueleto-linha'));
+            return card;
+        }));
+    }
 
     try {
         const startups = await listarStartupsDaConsultoria(termo);
         listaStartupsCache = Array.isArray(startups) ? startups : [];
         renderizarListaStartups(listaStartupsCache);
     } catch (erro) {
-        if (alertaLista) {
-            alertaLista.textContent = erro.message || 'Erro ao carregar lista de startups.';
-            alertaLista.className = 'alerta-feedback erro';
-            alertaLista.style.display = 'block';
-        }
+        containerLista?.replaceChildren();
+        preencherAlerta(alertaLista, erro.message || 'Erro ao carregar a lista de startups.', 'erro');
     }
 }
 
-// Botão superior para voltar à lista
-btnVoltarLista?.addEventListener('click', () => {
-    voltarParaLista();
+/* ------------------------------------------------------------------ */
+/* Eventos                                                             */
+/* ------------------------------------------------------------------ */
+
+el('btnVoltarListaStartups')?.addEventListener('click', () => voltarParaLista());
+
+window.addEventListener('popstate', () => {
+    const id = new URLSearchParams(window.location.search).get('id');
+    if (id) abrirDetalhesStartup(id, { registrarHistorico: false });
+    else voltarParaLista({ registrarHistorico: false });
 });
 
-// Busca na lista
 campoBusca?.addEventListener('input', (e) => {
-    carregarListaStartups(e.target.value.trim());
+    clearTimeout(temporizadorBusca);
+    const termo = e.target.value.trim();
+    temporizadorBusca = setTimeout(() => carregarListaStartups(termo), 250);
 });
 
-// Sincronizar Receita Federal na mesma página
 btnSyncReceita?.addEventListener('click', async () => {
-    const cnpj = document.getElementById('campoCnpj').value;
+    const cnpj = el('campoCnpj').value;
     if (!cnpj) {
-        exibirAlertaEdicao('CNPJ inválido para consulta.', 'erro');
+        exibirAlertaEdicao('Esta startup não tem CNPJ para consultar na Receita Federal.', 'erro');
         return;
     }
 
-    const textoOriginal = btnSyncReceita.textContent;
+    const rotulo = btnSyncReceita.querySelector('span');
+    const textoOriginal = rotulo.textContent;
     btnSyncReceita.disabled = true;
-    btnSyncReceita.textContent = '⏳ Consultando Receita...';
+    btnSyncReceita.setAttribute('aria-busy', 'true');
+    rotulo.textContent = 'Consultando a Receita…';
 
     try {
         const resposta = await consultarDadosCnpj(cnpj);
         const dados = resposta.dados || resposta;
 
-        if (dados.razao_social) document.getElementById('campoRazaoSocial').value = dados.razao_social;
-        if (dados.nome_fantasia) document.getElementById('campoNomeFantasia').value = dados.nome_fantasia;
-        if (dados.data_abertura) document.getElementById('campoDataAbertura').value = dados.data_abertura;
-        if (dados.porte) document.getElementById('campoPorte').value = dados.porte;
-        if (dados.regime_tributario) document.getElementById('campoRegimeTributario').value = dados.regime_tributario;
+        if (dados.razao_social) el('campoRazaoSocial').value = dados.razao_social;
+        if (dados.nome_fantasia) el('campoNomeFantasia').value = dados.nome_fantasia;
+        if (dados.data_abertura) el('campoDataAbertura').value = dados.data_abertura;
+        if (dados.porte) el('campoPorte').value = dados.porte;
+        if (dados.regime_tributario) el('campoRegimeTributario').value = dados.regime_tributario;
 
         const end = dados.endereco || {};
-        if (end.cep) document.getElementById('campoCep').value = end.cep;
-        if (end.logradouro) document.getElementById('campoLogradouro').value = end.logradouro;
-        if (end.numero) document.getElementById('campoNumero').value = end.numero;
-        if (end.bairro) document.getElementById('campoBairro').value = end.bairro;
-        if (end.cidade) document.getElementById('campoCidade').value = end.cidade;
-        if (end.estado) document.getElementById('campoEstado').value = end.estado;
+        if (end.cep) el('campoCep').value = end.cep;
+        if (end.logradouro) el('campoLogradouro').value = end.logradouro;
+        if (end.numero) el('campoNumero').value = end.numero;
+        if (end.bairro) el('campoBairro').value = end.bairro;
+        if (end.cidade) el('campoCidade').value = end.cidade;
+        if (end.estado) el('campoEstado').value = end.estado;
 
-        exibirAlertaEdicao('✅ Dados sincronizados com a Receita Federal! Clique em Salvar para confirmar.', 'sucesso');
+        exibirAlertaEdicao('Dados atualizados com a Receita Federal. Confira e clique em Salvar alterações.', 'sucesso');
     } catch (err) {
-        exibirAlertaEdicao(`Falha ao sincronizar com a Receita Federal: ${err.message}`, 'erro');
+        exibirAlertaEdicao(`Falha ao consultar a Receita Federal: ${err.message}`, 'erro');
     } finally {
         btnSyncReceita.disabled = false;
-        btnSyncReceita.textContent = textoOriginal;
+        btnSyncReceita.removeAttribute('aria-busy');
+        rotulo.textContent = textoOriginal;
     }
 });
 
-// Botão Cancelar (mantém na mesma página de edição, restaurando os valores originais)
 btnCancelar?.addEventListener('click', () => {
-    if (dadosOriginaisStartupAberta) {
-        preencherFormularioStartup(dadosOriginaisStartupAberta);
-    }
-    exibirAlertaEdicao('Alterações descartadas. As informações originais foram restauradas.', 'sucesso');
+    if (dadosOriginaisStartupAberta) preencherFormularioStartup(dadosOriginaisStartupAberta);
+    exibirAlertaEdicao('Alterações descartadas. Os dados salvos foram restaurados.', 'aviso');
 });
 
-// Botão Salvar (mantém na mesma página de edição)
 formEdicao?.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!startupAbertaId) return;
+    limparErrosCampos();
+    ocultarAlertaEdicao();
 
+    const razaoSocial = el('campoRazaoSocial').value.trim();
+    const email = el('campoEmail').value.trim();
+    let primeiroErro = null;
+    if (!razaoSocial) {
+        marcarErroCampo('campoRazaoSocial', 'erroRazaoSocial', 'Informe a razão social.');
+        primeiroErro = primeiroErro || el('campoRazaoSocial');
+    }
+    if (email && !el('campoEmail').checkValidity()) {
+        marcarErroCampo('campoEmail', 'erroEmail', 'Informe um e-mail válido, como contato@empresa.com.br.');
+        primeiroErro = primeiroErro || el('campoEmail');
+    }
+    if (primeiroErro) {
+        primeiroErro.focus();
+        return;
+    }
+
+    const valor = (id) => el(id).value.trim() || null;
     const payload = {
-        razao_social: document.getElementById('campoRazaoSocial').value.trim(),
-        nome_fantasia: document.getElementById('campoNomeFantasia').value.trim() || null,
-        data_abertura: document.getElementById('campoDataAbertura').value || null,
-        porte: document.getElementById('campoPorte').value.trim() || null,
-        regime_tributario: document.getElementById('campoRegimeTributario').value.trim() || null,
-        cep: document.getElementById('campoCep').value.trim() || null,
-        logradouro: document.getElementById('campoLogradouro').value.trim() || null,
-        numero: document.getElementById('campoNumero').value.trim() || null,
-        bairro: document.getElementById('campoBairro').value.trim() || null,
-        cidade: document.getElementById('campoCidade').value.trim() || null,
-        estado: document.getElementById('campoEstado').value.trim().toUpperCase() || null,
-        email: document.getElementById('campoEmail').value.trim() || null,
-        telefone: document.getElementById('campoTelefone').value.trim() || null,
-        nicho_atuacao: document.getElementById('campoNichoAtuacao').value.trim() || null,
-        pitch: document.getElementById('campoPitch').value.trim() || null
+        razao_social: razaoSocial,
+        nome_fantasia: valor('campoNomeFantasia'),
+        data_abertura: el('campoDataAbertura').value || null,
+        porte: valor('campoPorte'),
+        regime_tributario: valor('campoRegimeTributario'),
+        cep: valor('campoCep'),
+        logradouro: valor('campoLogradouro'),
+        numero: valor('campoNumero'),
+        bairro: valor('campoBairro'),
+        cidade: valor('campoCidade'),
+        estado: el('campoEstado').value.trim().toUpperCase() || null,
+        email: email || null,
+        telefone: valor('campoTelefone'),
+        nicho_atuacao: valor('campoNichoAtuacao'),
+        pitch: valor('campoPitch')
     };
 
+    const rotulo = btnSalvar.querySelector('span');
     btnSalvar.disabled = true;
-    btnSalvar.textContent = 'Salvando alterações...';
+    btnSalvar.setAttribute('aria-busy', 'true');
+    rotulo.textContent = 'Salvando…';
 
     try {
         await atualizarStartup(startupAbertaId, payload);
-
-        dadosOriginaisStartupAberta = {
-            ...(dadosOriginaisStartupAberta || {}),
-            ...payload,
-            id: startupAbertaId
-        };
+        dadosOriginaisStartupAberta = { ...(dadosOriginaisStartupAberta || {}), ...payload, id: startupAbertaId };
 
         const novoNome = payload.nome_fantasia || payload.razao_social;
-        if (tituloStartupSelecionada && novoNome) {
-            tituloStartupSelecionada.textContent = `Informações de ${novoNome}`;
-        }
+        if (tituloStartupSelecionada && novoNome) tituloStartupSelecionada.textContent = novoNome;
 
-        // Se for a startup ativa, atualiza também o header e a sessão local
+        // Se for a startup ativa, atualiza também o cabeçalho e a sessão local
         const ativa = obterStartupAtiva();
         if (ativa && String(ativa.id) === String(startupAbertaId)) {
             salvarStartupAtiva(startupAbertaId, novoNome);
-            const triggerNome = document.getElementById('startupTriggerNome');
-            const avatarSigla = document.getElementById('avatar-startup-sigla');
+            const triggerNome = el('startupTriggerNome');
+            const avatarSigla = el('avatar-startup-sigla');
             if (triggerNome) triggerNome.textContent = novoNome;
-            if (avatarSigla) avatarSigla.textContent = (novoNome || 'AN').slice(0, 2).toUpperCase();
+            if (avatarSigla) avatarSigla.textContent = siglaDaStartup(novoNome);
         }
 
-        exibirAlertaEdicao('✅ Informações da startup salvas com sucesso!', 'sucesso');
+        exibirAlertaEdicao('Dados da startup salvos.', 'sucesso');
     } catch (err) {
-        exibirAlertaEdicao(`Erro ao salvar alterações: ${err.message}`, 'erro');
+        exibirAlertaEdicao(`Não foi possível salvar: ${err.message}`, 'erro');
     } finally {
         btnSalvar.disabled = false;
-        btnSalvar.textContent = '💾 Salvar Alterações da Startup';
+        btnSalvar.removeAttribute('aria-busy');
+        rotulo.textContent = 'Salvar alterações';
     }
 });
 
-document.addEventListener('DOMContentLoaded', async () => {
-    inicializarSidebarGlobal('startups');
+/* ------------------------------------------------------------------ */
+/* Exclusão                                                            */
+/* ------------------------------------------------------------------ */
 
+function fecharModalExcluirStartup() {
+    modalExcluir?.close();
+    if (feedbackModalExcluir) feedbackModalExcluir.hidden = true;
+}
+
+el('btnAbrirModalExcluirStartup')?.addEventListener('click', () => {
+    if (!startupAbertaId) return;
+    el('nomeStartupModalExcluir').textContent = nomeDaStartup(dadosOriginaisStartupAberta);
+    if (feedbackModalExcluir) feedbackModalExcluir.hidden = true;
+    modalExcluir?.showModal();
+    el('btnCancelarModalExcluirStartup')?.focus();
+});
+
+el('btnFecharModalExcluirStartup')?.addEventListener('click', fecharModalExcluirStartup);
+el('btnCancelarModalExcluirStartup')?.addEventListener('click', fecharModalExcluirStartup);
+
+btnConfirmarExclusao?.addEventListener('click', async () => {
+    if (!startupAbertaId || btnConfirmarExclusao.disabled) return;
+
+    const rotulo = btnConfirmarExclusao.querySelector('span');
+    const textoOriginal = rotulo.textContent;
+    btnConfirmarExclusao.disabled = true;
+    btnConfirmarExclusao.setAttribute('aria-busy', 'true');
+    rotulo.textContent = 'Excluindo…';
+
+    try {
+        const resposta = await excluirStartupPorId(startupAbertaId);
+        limparStartupAtiva();
+        sessionStorage.setItem(
+            'startup_excluida_feedback',
+            resposta?.message || 'Startup excluída. Uma vaga foi liberada no seu plano.'
+        );
+        window.location.href = 'selecionar-startup.html?excluida=1';
+    } catch (erro) {
+        preencherAlerta(feedbackModalExcluir, erro.message || 'Não foi possível excluir a startup.', 'erro');
+        btnConfirmarExclusao.disabled = false;
+        btnConfirmarExclusao.removeAttribute('aria-busy');
+        rotulo.textContent = textoOriginal;
+    }
+});
+
+/* ------------------------------------------------------------------ */
+/* Início                                                              */
+/* ------------------------------------------------------------------ */
+
+async function iniciar() {
+    inicializarSidebarGlobal('startups');
     inicializarSeletorGlobal('container-seletor-global', {
         onTrocarStartup: () => {
-            if (secaoDetalhes.style.display === 'flex' && startupAbertaId) {
+            if (!secaoDetalhes.hidden && startupAbertaId) {
                 preencherFormularioStartup(dadosOriginaisStartupAberta);
             } else {
                 carregarListaStartups(campoBusca?.value.trim() || '');
@@ -376,71 +529,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    await carregarListaStartups();
+    const btnNova = el('btnNovaStartup');
+    if (btnNova) btnNova.hidden = !usuarioTemPermissao('startups.criar_editar');
 
-    const params = new URLSearchParams(window.location.search);
-    const idQuery = params.get('id');
+    const idQuery = new URLSearchParams(window.location.search).get('id');
     if (idQuery) {
-        abrirDetalhesStartup(idQuery);
-    }
-});
-
-function fecharModalExcluirStartup() {
-    if (modalExcluirOverlay) {
-        modalExcluirOverlay.classList.remove('active');
-    }
-    if (feedbackModalExcluir) {
-        feedbackModalExcluir.style.display = 'none';
-        feedbackModalExcluir.textContent = '';
+        history.replaceState({ startupId: idQuery }, '', window.location.href);
+        abrirDetalhesStartup(idQuery, { registrarHistorico: false });
+        carregarListaStartups();
+    } else {
+        await carregarListaStartups();
     }
 }
 
-btnAbrirModalExcluir?.addEventListener('click', () => {
-    if (!startupAbertaId) return;
-    const nome = dadosOriginaisStartupAberta?.nome_fantasia
-        || dadosOriginaisStartupAberta?.razao_social
-        || 'esta startup';
-    if (nomeStartupModalExcluir) {
-        nomeStartupModalExcluir.textContent = nome;
-    }
-    if (feedbackModalExcluir) {
-        feedbackModalExcluir.style.display = 'none';
-        feedbackModalExcluir.textContent = '';
-    }
-    if (modalExcluirOverlay) {
-        modalExcluirOverlay.classList.add('active');
-    }
-});
-
-btnFecharModalExcluir?.addEventListener('click', fecharModalExcluirStartup);
-btnCancelarModalExcluir?.addEventListener('click', fecharModalExcluirStartup);
-modalExcluirOverlay?.addEventListener('click', (e) => {
-    if (e.target === modalExcluirOverlay) fecharModalExcluirStartup();
-});
-
-btnConfirmarExclusao?.addEventListener('click', async () => {
-    if (!startupAbertaId || btnConfirmarExclusao.disabled) return;
-
-    const textoOriginal = btnConfirmarExclusao.textContent;
-    btnConfirmarExclusao.disabled = true;
-    btnConfirmarExclusao.textContent = 'Excluindo...';
-
-    try {
-        const resposta = await excluirStartupPorId(startupAbertaId);
-        limparStartupAtiva();
-        sessionStorage.setItem(
-            'startup_excluida_feedback',
-            resposta?.message || 'Startup excluída com sucesso. Uma vaga foi liberada no seu plano.'
-        );
-        window.location.href = 'selecionar-startup.html?excluida=1';
-    } catch (erro) {
-        if (feedbackModalExcluir) {
-            feedbackModalExcluir.textContent = erro.message || 'Não foi possível excluir a startup.';
-            feedbackModalExcluir.className = 'alerta-feedback erro';
-            feedbackModalExcluir.style.display = 'block';
-        }
-        btnConfirmarExclusao.disabled = false;
-        btnConfirmarExclusao.textContent = textoOriginal;
-    }
-});
-
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', iniciar);
+} else {
+    iniciar();
+}

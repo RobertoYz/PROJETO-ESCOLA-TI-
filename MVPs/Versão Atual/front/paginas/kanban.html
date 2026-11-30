@@ -4,7 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Anjo Nexus - Pipeline Kanban</title>
+    <meta name="theme-color" content="#F4F6FB">
+    <link rel="icon" href="../favicon.svg?v=20261205" type="image/svg+xml">
+    <link rel="icon" href="../favicon.ico?v=20261205" sizes="any">
+    <title>Kanban — Anjo Nexus</title>
+    <script src="../scripts/componentes/tema-inicial.js?v=20261205"></script>
     <script>
         if (!localStorage.getItem('token_autenticacao')) {
             window.location.replace('login.html');
@@ -18,8 +22,15 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="../estilos/kanban.css">
-    <link rel="stylesheet" href="../estilos/mobile-adaptive.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261205">
+    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/tokens.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/base.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/componentes.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/layout.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/kanban.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/mobile-adaptive.css?v=20261205">
 </head>
 
 <body>
@@ -57,108 +68,61 @@
         </symbol>
     </svg>
 
-    <aside class="sidebar" id="sidebar">
-        <div class="sidebar-header">
-            <button class="toggle-btn" id="toggleSidebar">
-                <svg viewBox="0 0 24 24">
-                    <use href="#icon-menu"></use>
-                </svg>
-            </button>
-            <div class="logo">Anjo<span>Nexus</span></div>
-        </div>
-        <nav class="nav-menu">
-            <a href="busca-editais.html" class="nav-item">
-                <svg class="nav-icon">
-                    <use href="#icon-search"></use>
-                </svg>
-                <span class="nav-text">Busca</span>
-            </a>
-            <a href="#" class="nav-item">
-                <svg class="nav-icon">
-                    <use href="#icon-star"></use>
-                </svg>
-                <span class="nav-text">Favoritos</span>
-            </a>
-            <a href="#" class="nav-item">
-                <svg class="nav-icon">
-                    <use href="#icon-history"></use>
-                </svg>
-                <span class="nav-text">Histórico</span>
-            </a>
-            <a href="kanban.html" class="nav-item active">
-                <svg class="nav-icon">
-                    <use href="#icon-kanban"></use>
-                </svg>
-                <span class="nav-text">Kanban</span>
-            </a>
-        </nav>
-        <div class="sidebar-footer">
-            <a href="inicio.html" class="nav-item"><svg class="nav-icon">
-                    <use href="#icon-back"></use>
-                </svg><span class="nav-text">Menu Inicial</span></a>
-        </div>
-    </aside>
+    <div class="app-shell">
+    <aside class="sidebar collapsed" id="sidebar"></aside>
 
     <main class="main-content">
         <header class="top-navbar">
             <div class="header-left-slot">
-                <button id="btnMobileMenu" class="mobile-menu-trigger" aria-label="Abrir Menu">☰</button>
+                <button id="btnMobileMenu" class="btn-abrir-menu-mobile" type="button" aria-label="Abrir menu de navegação">
+                    <i class="ph ph-list" aria-hidden="true"></i>
+                </button>
                 <div class="page-brand-context">
-                    <div class="brand-symbol-mini" aria-hidden="true" style="width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: transparent;">
-                        <img src="../imagens/icone-192.png" alt="AnjoNexus" style="width: 32px; height: 32px; border-radius: 8px; object-fit: contain; display: block;">
-                    </div>
-                    <span class="page-brand-title">Pipeline Kanban</span>
-                    <span class="page-brand-badge">Editais</span>
+                    <span class="brand-symbol-mini" aria-hidden="true">
+                        <i class="ph ph-kanban" aria-hidden="true"></i>
+                    </span>
+                    <span class="page-brand-title">Kanban</span>
                 </div>
-                <button id="btnAlternarTema" class="theme-toggle-btn" type="button" aria-label="Alternar tema claro e escuro" title="Alternar tema">
-                    <svg id="iconeSol" style="display: none;" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                    <svg id="iconeLua" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
+                <button id="btnAlternarTema" class="btn btn-fantasma btn-icone" type="button" data-acao="alternar-tema" aria-label="Alternar tema">
+                    <i class="ph ph-moon" aria-hidden="true"></i>
                 </button>
             </div>
             <div id="container-seletor-global-kanban"></div>
         </header>
 
-        <!-- FUNÇÕES DO KANBAN NO TOPO DOS QUADROS (CAIXA SEPARADA À ESQUERDA) -->
+        <!-- Cabeçalho da página e ações do quadro -->
         <div class="kanban-top-bar">
+            <div class="kanban-cabecalho">
+                <h1 class="pagina-titulo" id="boardTitle">Kanban</h1>
+                <p class="texto-apoio">Arraste os cards entre as etapas. Clique em um card para ver o edital, anexos e a minuta.</p>
+            </div>
             <div class="kanban-actions-box">
-                <button class="btn-ai-sparkle" id="btnOpenAiModule">
-                    <svg width="18" height="18" viewBox="0 0 24 24">
-                        <path fill="currentColor"
-                            d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
-                    </svg>
-                    Elaboração de Propostas & Fit
+                <a class="btn" href="minutas.html" id="btnIrMinutas">
+                    <i class="ph ph-file-text" aria-hidden="true"></i>
+                    <span>Minutas</span>
+                </a>
+                <button type="button" class="btn" id="btnOpenAiModule">
+                    <i class="ph ph-chart-bar" aria-hidden="true"></i>
+                    <span>Aderência e anexos</span>
                 </button>
-                <button class="btn-add-card" id="btnOpenModal">
-                    <svg width="18" height="18">
-                        <use href="#icon-plus"></use>
-                    </svg>
-                    Novo Ticket
+                <button type="button" class="btn btn-primario" id="btnOpenModal">
+                    <i class="ph ph-plus" aria-hidden="true"></i>
+                    <span>Novo card</span>
                 </button>
             </div>
         </div>
 
         <!-- KANBAN BOARD CONTAINER -->
         <div class="kanban-container" id="kanbanBoard">
-            <div style="color: #888; padding: 2rem;">Carregando quadro Kanban...</div>
+            <p class="texto-apoio kanban-carregando">Carregando o quadro…</p>
         </div>
     </main>
+    </div>
 
     <!-- MODAL DE NOVO CARD -->
     <div class="modal-overlay" id="modalOverlay">
         <div class="modal-card">
-            <h2 class="modal-title">Novo Ticket Kanban</h2>
+            <h2 class="modal-title">Novo card</h2>
             <div class="form-group">
                 <label class="form-label">Título da Proposta / Edital</label>
                 <input type="text" id="inputCardTitle" class="form-input" placeholder="Ex: Proposta FINEP - Tecnova">
@@ -178,8 +142,8 @@
                     placeholder="Anotações preliminares..."></textarea>
             </div>
             <div class="modal-actions">
-                <button class="btn-cancel" id="btnCancelModal">Cancelar</button>
-                <button class="btn-save" id="btnSaveCard">Criar Card</button>
+                <button type="button" class="btn btn-fantasma" id="btnCancelModal">Cancelar</button>
+                <button type="button" class="btn btn-primario" id="btnSaveCard">Criar card</button>
             </div>
         </div>
     </div>
@@ -189,17 +153,10 @@
         <div class="modal-minuta-card">
             <div class="modal-minuta-header">
                 <div>
-                    <h2 style="font-size: 1.15rem; font-weight: 600; display: flex; align-items: center; gap: 8px;">
-                        <svg width="20" height="20" viewBox="0 0 24 24">
-                            <path fill="#3b82f6"
-                                d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
-                        </svg>
-                        Elaboração de Propostas e Análise de Elegibilidade
-                    </h2>
-                    <span class="modal-minuta-subtitle">Geração estruturada de minutas técnicas, índice de
-                        aderência e exportação oficial</span>
+                    <h2 class="modal-titulo">Propostas, aderência e anexos</h2>
+                    <span class="modal-minuta-subtitle">Para elaborar a minuta passo a passo, use a página <a href="minutas.html">Minutas</a>.</span>
                 </div>
-                <button class="btn-cancel" id="btnCloseMinutaModal" style="padding: 4px 10px;">&times;</button>
+                <button type="button" class="btn btn-fantasma btn-icone" id="btnCloseMinutaModal" aria-label="Fechar"><i class="ph ph-x" aria-hidden="true"></i></button>
             </div>
 
             <!-- BARRA DE ABAS FIXA (SEM CORTE DE SCROLL) -->
@@ -211,7 +168,7 @@
                         Aderência</button>
                     <button class="minuta-tab-btn" id="tabHistoricoBtn" onclick="switchMinutaTab('historico')">Histórico
                         e Versões</button>
-                    <button class="minuta-tab-btn" id="tabAnexosBtn" onclick="switchMinutaTab('anexos')">📁 Arquivos & Dados do Card</button>
+                    <button class="minuta-tab-btn" id="tabAnexosBtn" onclick="switchMinutaTab('anexos')">Arquivos e dados do card</button>
                 </div>
             </div>
 
@@ -239,13 +196,10 @@
 
                     <div
                         style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px;">
-                        <button type="button" class="btn-ai-sparkle" id="btnGerarMinutaAction"
+                        <button type="button" class="btn btn-primario" id="btnGerarMinutaAction"
                             onclick="handleGerarMinuta(event)">
-                            <svg width="16" height="16" viewBox="0 0 24 24">
-                                <path fill="currentColor"
-                                    d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0-4H7V7h10v2z" />
-                            </svg>
-                            Estruturar Minuta Técnica
+                            <i class="ph ph-sparkle" aria-hidden="true"></i>
+                            Gerar minuta com IA
                         </button>
                         <div id="cotaMinutasContainer" class="cota-minutas-pill">
                             <span>Cota do Plano:</span>
@@ -257,28 +211,28 @@
                     <!-- EDITOR DE MINUTA -->
                     <div id="minutaEditorContainer" style="display: none; flex-direction: column; gap: 10px;">
                         <div
-                            style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 8px;">
+                            style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--cor-borda); padding-bottom: 8px;">
                             <div class="audit-info" id="minutaAuditHeader">
                                 <span>Versão: <strong id="lblMinutaVersao">v1</strong></span>
                                 <span>Responsável: <strong id="lblMinutaAutor">--</strong></span>
                                 <span>Motor de Análise: <strong id="lblMinutaModelo">--</strong></span>
                             </div>
                             <div style="display: flex; gap: 8px;">
-                                <button class="btn-ai-secondary" onclick="handleCopiarTextoMinuta()"
+                                <button class="btn btn-sm" onclick="handleCopiarTextoMinuta()"
                                     title="Copiar texto integral">
-                                    📋 Copiar Texto
+                                    <i class="ph ph-copy" aria-hidden="true"></i> Copiar texto
                                 </button>
-                                <button class="btn-ai-secondary" onclick="handleExportarWord()"
+                                <button class="btn btn-sm" onclick="handleExportarWord()"
                                     title="Exportar no formato .docx">
-                                    📄 Word (.docx)
+                                    <i class="ph ph-file-doc" aria-hidden="true"></i> Word
                                 </button>
-                                <button class="btn-ai-secondary" onclick="handleExportarPdf()"
+                                <button class="btn btn-sm" onclick="handleExportarPdf()"
                                     title="Exportar no formato .pdf">
-                                    📑 Imprimir / PDF
+                                    <i class="ph ph-file-pdf" aria-hidden="true"></i> PDF
                                 </button>
-                                <button class="btn-save" onclick="handleSalvarEdicaoMinuta()"
+                                <button class="btn btn-primario btn-sm" onclick="handleSalvarEdicaoMinuta()"
                                     style="padding: 6px 14px; font-size: 0.85rem;">
-                                    💾 Salvar Versão
+                                    <i class="ph ph-floppy-disk" aria-hidden="true"></i> Salvar versão
                                 </button>
                             </div>
                         </div>
@@ -295,10 +249,10 @@
                             <label class="form-label" style="margin: 0; white-space: nowrap;">Empresa Proponente:</label>
                             <select id="selectFitStartup" class="form-select" style="flex: 1; min-width: 0; width: 100%;" onchange="handleCarregarRankingFit()"></select>
                         </div>
-                        <button class="btn-ai-secondary" onclick="handleCarregarRankingFit()" style="white-space: nowrap;">Atualizar Diagnóstico</button>
+                        <button class="btn btn-sm" onclick="handleCarregarRankingFit()" style="white-space: nowrap;">Atualizar Diagnóstico</button>
                     </div>
                     <div id="fitListContainer" style="display: flex; flex-direction: column; gap: 10px;">
-                        <div style="color: #888;">Selecione uma startup para calcular o ranking de compatibilidade com
+                        <div style="color: var(--cor-texto-3);">Selecione uma startup para calcular o ranking de compatibilidade com
                             os editais ativos.</div>
                     </div>
                 </div>
@@ -315,10 +269,10 @@
                                 <option value="todos">Todos os Editais</option>
                             </select>
                         </div>
-                        <button class="btn-ai-secondary" onclick="fetchHistoricoMinutas()">Atualizar Histórico</button>
+                        <button class="btn btn-sm" onclick="fetchHistoricoMinutas()">Atualizar Histórico</button>
                     </div>
                     <div id="historicoMinutasList" style="display: flex; flex-direction: column; gap: 10px;">
-                        <div style="color: #888;">Carregando histórico...</div>
+                        <div style="color: var(--cor-texto-3);">Carregando histórico...</div>
                     </div>
                 </div>
 
@@ -334,8 +288,8 @@
                     <div class="anexos-grid">
                         <!-- Anotações e Dados Customizados -->
                         <div class="anexos-panel">
-                            <h4 class="anexos-panel-title" style="color: #60a5fa;">
-                                📝 Anotações Internas & Valores
+                            <h4 class="anexos-panel-title" style="color: var(--cor-primaria-texto);">
+                                <i class="ph ph-note-pencil" aria-hidden="true"></i> Anotações e valores
                             </h4>
                             
                             <div class="form-group" style="margin-bottom: 14px;">
@@ -353,15 +307,15 @@
                                 <textarea id="txtNotasInternasCard" class="form-textarea" placeholder="Ex: CND federal regularizada. Aguardando carta de anuência da ICT parceira e validação do orçamento com o proponente..." style="width: 100%; min-height: 120px; resize: vertical;"></textarea>
                             </div>
 
-                            <button type="button" class="btn-save" id="btnSalvarDadosCard" onclick="handleSalvarDadosCard()" style="padding: 10px 16px; font-size: 0.9rem; width: 100%; justify-content: center; display: inline-flex; align-items: center; gap: 8px;">
-                                💾 Salvar Informações do Card
+                            <button type="button" class="btn btn-primario btn-bloco" id="btnSalvarDadosCard" onclick="handleSalvarDadosCard()" style="padding: 10px 16px; font-size: 0.9rem; width: 100%; justify-content: center; display: inline-flex; align-items: center; gap: 8px;">
+                                <i class="ph ph-floppy-disk" aria-hidden="true"></i> Salvar dados do card
                             </button>
                         </div>
 
                         <!-- Upload e Lista de Arquivos Anexos -->
                         <div class="anexos-panel">
-                            <h4 class="anexos-panel-title" style="color: #c084fc;">
-                                📁 Anexos & Documentos do Projeto
+                            <h4 class="anexos-panel-title" style="color: var(--cor-primaria-texto);">
+                                <i class="ph ph-paperclip" aria-hidden="true"></i> Anexos do projeto
                             </h4>
 
                             <div class="upload-limit-box" id="barraLimiteAnexosCard">
@@ -377,14 +331,14 @@
                             <div class="upload-dropzone">
                                 <input type="file" id="inputUploadArquivoCard" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.png,.jpg,.jpeg" style="display: none;" onchange="handleUploadArquivoCard(event)">
                                 <label for="inputUploadArquivoCard" style="cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px;">
-                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="var(--accent-action)"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+                                    <i class="ph ph-cloud-arrow-up kanban-upload-icone" aria-hidden="true"></i>
                                     <span class="upload-dropzone-title">Clique para anexar arquivo</span>
                                     <span class="upload-dropzone-hint">PDF, DOC/DOCX, XLS/XLSX, CSV, TXT, PNG/JPG (Até 50 MB/arquivo)</span>
                                 </label>
                             </div>
 
                             <div id="listaAnexosCard" style="display: flex; flex-direction: column; gap: 8px; overflow-y: auto; max-height: 240px; flex: 1; padding-right: 4px;">
-                                <div style="color: #64748b; font-size: 0.85rem; text-align: center; padding: 1.5rem;">Nenhum arquivo anexado a este card ainda.</div>
+                                <div style="color: var(--cor-texto-3); font-size: 0.85rem; text-align: center; padding: 1.5rem;">Nenhum arquivo anexado a este card ainda.</div>
                             </div>
                         </div>
                     </div>
@@ -403,18 +357,18 @@
                         style="font-size: 1.15rem; font-weight: 600; margin-top: 6px; line-height: 1.3;">Nome do Edital
                     </h2>
                 </div>
-                <button class="btn-cancel" id="btnCloseEditalDetalhesModal" style="padding: 4px 10px;">&times;</button>
+                <button type="button" class="btn btn-fantasma btn-icone" id="btnCloseEditalDetalhesModal" aria-label="Fechar"><i class="ph ph-x" aria-hidden="true"></i></button>
             </div>
             <div class="modal-detalhes-body">
                 <!-- GRID DE DADOS CHAVE -->
                 <div class="detalhes-grid">
                     <div class="detalhes-box">
                         <div class="detalhes-box-label">Orçamento Máximo</div>
-                        <div class="detalhes-box-val" id="detModalBudget" style="color: #10b981;">--</div>
+                        <div class="detalhes-box-val" id="detModalBudget" style="color: var(--cor-sucesso);">--</div>
                     </div>
                     <div class="detalhes-box">
                         <div class="detalhes-box-label">Prazo de Submissão</div>
-                        <div class="detalhes-box-val" id="detModalDeadline" style="color: #ef4444;">--</div>
+                        <div class="detalhes-box-val" id="detModalDeadline" style="color: var(--cor-erro);">--</div>
                     </div>
                     <div class="detalhes-box">
                         <div class="detalhes-box-label">Público-Alvo / Porte</div>
@@ -442,20 +396,17 @@
 
                 <!-- BOTÕES DE AÇÃO -->
                 <div class="detalhes-footer-actions">
-                    <a href="#" id="detModalLinkOficial" target="_blank" class="btn-ai-secondary"
+                    <a href="#" id="detModalLinkOficial" target="_blank" class="btn btn-sm"
                         style="text-decoration: none;">
-                        Abrir Edital Oficial ↗
+                        <i class="ph ph-arrow-square-out" aria-hidden="true"></i> Página oficial
                     </a>
                     <div style="display: flex; gap: 8px;">
-                        <button class="btn-ai-secondary" id="detModalBtnAnexos" style="display: inline-flex; align-items: center; gap: 6px;">
-                            📁 Anexos & Dados do Card
+                        <button class="btn btn-sm" id="detModalBtnAnexos" style="display: inline-flex; align-items: center; gap: 6px;">
+                            <i class="ph ph-paperclip" aria-hidden="true"></i> Anexos e dados do card
                         </button>
-                        <button class="btn-ai-sparkle" id="detModalBtnGerarMinuta">
-                            <svg width="16" height="16" viewBox="0 0 24 24">
-                                <path fill="currentColor"
-                                    d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
-                            </svg>
-                            Elaborar Proposta para Este Edital
+                        <button type="button" class="btn btn-primario" id="detModalBtnGerarMinuta">
+                            <i class="ph ph-sparkle" aria-hidden="true"></i>
+                            Elaborar minuta deste edital
                         </button>
                     </div>
                 </div>
@@ -465,11 +416,20 @@
 
 
     <script type="module">
-        import { inicializarSeletorGlobal } from '../scripts/componentes/seletorGlobalStartup.js';
-        import { inicializarSidebarGlobal } from '../scripts/componentes/sidebarGlobal.js';
-        import { exibirModalAlerta, exibirModalConfirmacao } from '../scripts/componentes/modalGlobal.js';
-        import { baixarAnexo, excluirAnexo } from '../scripts/servicos/arquivosKanban.js';
-        import { usuarioTemPermissao } from '../scripts/servicos/servicoAutenticacao.js';
+        import { inicializarSeletorGlobal } from '../scripts/componentes/seletorGlobalStartup.js?v=20261205';
+        import { inicializarSidebarGlobal } from '../scripts/componentes/sidebarGlobal.js?v=20261205';
+        import { exibirModalAlerta, exibirModalConfirmacao } from '../scripts/componentes/modalGlobal.js?v=20261205';
+        import { baixarAnexo, excluirAnexo } from '../scripts/servicos/arquivosKanban.js?v=20261205';
+        import { usuarioTemPermissao, exigirStartupAtiva } from '../scripts/servicos/servicoAutenticacao.js?v=20261205';
+        import { respostaIndicaStartupInexistente, tratarStartupIndisponivel } from '../scripts/servicos/api.js?v=20261205';
+        import { inicializarTema } from '../scripts/componentes/tema.js?v=20261205';
+
+        inicializarTema();
+        await exigirStartupAtiva();
+
+        function escaparHtml(valor) {
+            return String(valor ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
 
         // Substitui os alert e confirm nativos pelo modal institucional
         window.alert = (msg) => exibirModalAlerta({ titulo: 'Aviso', mensagem: msg, tipo: 'info' });
@@ -494,7 +454,7 @@
         let currentBoard = null;
         let todosCardsKanban = [];
 
-        document.addEventListener('DOMContentLoaded', () => {
+        function iniciarKanban() {
             inicializarSidebarGlobal('kanban');
             initModal();
             aplicarPermissoesKanbanMinutas();
@@ -504,7 +464,14 @@
                 }
             });
             fetchBoard();
-        });
+        }
+
+        // O módulo usa await no topo; por isso o DOM pode já estar pronto aqui
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', iniciarKanban);
+        } else {
+            iniciarKanban();
+        }
 
         function aplicarPermissoesKanbanMinutas() {
             const podeKanban = usuarioTemPermissao('kanban.gerenciar');
@@ -552,14 +519,21 @@
                         'Authorization': `Bearer ${localStorage.getItem('token_autenticacao') || ''}`
                     }
                 });
-                if (!res.ok) throw new Error(`HTTP ${res.status}: Erro ao carregar Kanban`);
+                if (!res.ok) {
+                    const corpoErro = await res.json().catch(() => ({}));
+                    if (respostaIndicaStartupInexistente(res.status, corpoErro)) {
+                        tratarStartupIndisponivel();
+                        return;
+                    }
+                    throw new Error(`HTTP ${res.status}: Erro ao carregar Kanban`);
+                }
                 const result = await res.json();
                 currentBoard = result.data;
                 renderBoard(currentBoard);
                 populateModalColumns(currentBoard.columns);
             } catch (err) {
                 console.error('Erro detalhado Kanban:', err);
-                document.getElementById('kanbanBoard').innerHTML = `<div style="color: #ef4444; padding: 2rem;">Falha ao comunicar com a API do Kanban (${err.message}). Certifique-se de que o backend está ativo na porta 8000.</div>`;
+                document.getElementById('kanbanBoard').innerHTML = `<div style="color: var(--cor-erro); padding: 2rem;">Falha ao comunicar com a API do Kanban (${err.message}). Certifique-se de que o backend está ativo na porta 8000.</div>`;
             }
         }
 
@@ -616,7 +590,7 @@
             const tagClass = getTagClass(org);
 
             const budgetVal = edital.max_budget || meta.max_budget;
-            const budgetFormatted = budgetVal ? 'R$ ' + Number(budgetVal).toLocaleString('pt-BR') : '--';
+            const budgetFormatted = budgetVal ? 'R$ ' + Number(budgetVal).toLocaleString('pt-BR') : 'Valor a definir';
             const matchVal = edital.ai_match || meta.ai_match || 0;
             const matchColorClass = getMatchColorClass(matchVal);
 
@@ -627,30 +601,41 @@
             const canMoveLeft = currentColumnIndex > 0;
             const canMoveRight = currentBoard && Array.isArray(currentBoard.columns) && currentColumnIndex !== -1 && currentColumnIndex < currentBoard.columns.length - 1;
 
+            // Título e descrição vêm do usuário/edital: sempre escapados antes de virar HTML
+            const idCard = Number(card.id);
+            cardEl.tabIndex = 0;
+            cardEl.setAttribute('role', 'button');
+            cardEl.setAttribute('aria-label', `Abrir detalhes de ${card.title || 'card'}`);
             cardEl.innerHTML = `
                 <div class="card-top">
                     <div class="card-tags">
-                        <span class="tag ${tagClass}">${org}</span>
+                        <span class="tag ${tagClass}">${escaparHtml(org)}</span>
                     </div>
-                    <button class="btn-card-del" title="Excluir card" onclick="handleDeleteCard(event, ${card.id})">
-                        <svg width="15" height="15"><use href="#icon-trash"></use></svg>
+                    <button type="button" class="btn btn-fantasma btn-icone btn-card-del" aria-label="Excluir card" title="Excluir card" onclick="handleDeleteCard(event, ${idCard})">
+                        <i class="ph ph-trash" aria-hidden="true"></i>
                     </button>
                 </div>
-                <h3 class="card-title">${card.title}</h3>
-                ${card.description ? `<p class="card-desc">${card.description}</p>` : ''}
+                <h3 class="card-title">${escaparHtml(card.title)}</h3>
+                ${card.description ? `<p class="card-desc">${escaparHtml(card.description)}</p>` : ''}
                 <div class="card-footer">
-                    <span class="card-budget">${budgetFormatted}</span>
-                    ${matchVal ? `<span class="match-score ${matchColorClass}">${matchVal}% Match</span>` : ''}
+                    <span class="card-budget">${escaparHtml(budgetFormatted)}</span>
+                    ${matchVal ? `<span class="match-score ${matchColorClass}">${Number(matchVal)}% compatível</span>` : ''}
                 </div>
                 <div class="card-mobile-actions">
-                    <button class="btn-card-move" ${canMoveLeft ? '' : 'disabled'} onclick="handleMoverCardMobile(event, ${card.id}, -1)">
-                        ◀ Anterior
+                    <button type="button" class="btn btn-sm btn-card-move" ${canMoveLeft ? '' : 'disabled'} onclick="handleMoverCardMobile(event, ${idCard}, -1)">
+                        <i class="ph ph-caret-left" aria-hidden="true"></i> Voltar etapa
                     </button>
-                    <button class="btn-card-move" ${canMoveRight ? '' : 'disabled'} onclick="handleMoverCardMobile(event, ${card.id}, 1)">
-                        Avançar ▶
+                    <button type="button" class="btn btn-sm btn-card-move" ${canMoveRight ? '' : 'disabled'} onclick="handleMoverCardMobile(event, ${idCard}, 1)">
+                        Avançar <i class="ph ph-caret-right" aria-hidden="true"></i>
                     </button>
                 </div>
             `;
+            cardEl.addEventListener('keydown', (evento) => {
+                if ((evento.key === 'Enter' || evento.key === ' ') && evento.target === cardEl) {
+                    evento.preventDefault();
+                    abrirModalDetalhesEdital(card);
+                }
+            });
 
             initCardDragEvents(cardEl, card);
 
@@ -1046,10 +1031,10 @@
 
                             docItem.innerHTML = `
                                 <div style="display: flex; align-items: center; gap: 10px;">
-                                    <span style="color: #10b981; font-weight: bold; font-size: 1rem;">✔</span>
-                                    <span style="color: var(--text-main);">${tituloDoc}</span>
+                                    <i class="ph-fill ph-check-circle" style="color: var(--cor-sucesso);" aria-hidden="true"></i>
+                                    <span style="color: var(--text-main);">${escaparHtml(tituloDoc)}</span>
                                 </div>
-                                ${linkDoc ? `<a href="${linkDoc}" target="_blank" style="color: var(--accent-action); font-weight: 600; text-decoration: none; font-size: 0.82rem;">Baixar / Ver ↗</a>` : ''}
+                                ${linkDoc ? `<a href="${/^https?:\/\//i.test(linkDoc) ? escaparHtml(linkDoc) : '#'}" target="_blank" rel="noopener noreferrer" style="color: var(--accent-action); font-weight: 600; text-decoration: none; font-size: 0.82rem;">Abrir</a>` : ''}
                             `;
                             docsList.appendChild(docItem);
                         });
@@ -1063,6 +1048,11 @@
                 if (btnGerar) {
                     btnGerar.onclick = () => {
                         const editalIdAlvo = edital.id || card.edital_id || meta.edital_id;
+                        // A minuta agora tem página própria com o fluxo em etapas
+                        if (editalIdAlvo) {
+                            window.location.href = `minutas.html?edital=${encodeURIComponent(editalIdAlvo)}`;
+                            return;
+                        }
                         modalEditalDetalhesOverlay.classList.remove('active');
                         modalMinutaOverlay.classList.add('active');
                         switchMinutaTab('gerador');
@@ -1282,7 +1272,7 @@
                         currentMinutaData = null;
                         editorContainer.style.display = 'none';
                         document.getElementById('txtMinutaConteudo').value = '';
-                        status.textContent = 'Nenhuma proposta elaborada para este edital. Clique em "Estruturar Minuta Técnica".';
+                        status.textContent = 'Nenhuma proposta elaborada para este edital. Clique em "Gerar minuta com IA".';
                     }
                 }
             } catch (err) {
@@ -1312,7 +1302,7 @@
             const btn = document.getElementById('btnGerarMinutaAction');
             const status = document.getElementById('aiGenerationStatus');
             btn.disabled = true;
-            btn.innerHTML = '⏳ Elaborando Minuta Técnica...';
+            btn.textContent = 'Elaborando minuta…';
             status.textContent = 'Processando diretrizes do edital e perfil da empresa...';
 
             try {
@@ -1339,8 +1329,8 @@
                         atualizarBadgeCotaMinutas(data.consumo);
                     }
                 } else if (res.status === 403 && data.codigo === 'LIMITE_MINUTAS_ATINGIDO') {
-                    alert('⚠️ ' + data.message);
-                    status.innerHTML = `<span style="color: #ef4444; font-weight: 600;">Limite do plano atingido (${data.consumo?.usadas}/${data.consumo?.limite}). Faça upgrade para gerar mais.</span>`;
+                    alert(data.message);
+                    status.innerHTML = `<span style="color: var(--cor-erro); font-weight: 600;">Limite do plano atingido (${data.consumo?.usadas}/${data.consumo?.limite}). Faça upgrade para gerar mais.</span>`;
                     if (data.consumo) {
                         atualizarBadgeCotaMinutas(data.consumo);
                     }
@@ -1354,7 +1344,7 @@
                 status.textContent = 'Falha de comunicação.';
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0-4H7V7h10v2z"/></svg> Estruturar Minuta Técnica`;
+                btn.innerHTML = `<i class="ph ph-sparkle" aria-hidden="true"></i> Gerar minuta com IA`;
             }
         }
 
@@ -1388,13 +1378,13 @@
 
             badge.textContent = `${dados.usadas}/${dados.limite} minutas`;
             if (dados.atingiu_limite) {
-                badge.style.color = '#ef4444';
+                badge.style.color = 'var(--cor-erro)';
                 badge.textContent += ' (Esgotada)';
                 if (btn) {
                     btn.title = `Limite de minutas atingido para o plano ${dados.plano_nome}.`;
                 }
             } else {
-                badge.style.color = '#10b981';
+                badge.style.color = 'var(--cor-sucesso)';
             }
         }
 
@@ -1404,7 +1394,7 @@
             container.style.display = 'flex';
 
             document.getElementById('lblMinutaVersao').textContent = `v${minuta.versao}`;
-            document.getElementById('lblMinutaAutor').textContent = minuta.autor_nome || 'Consultor';
+            document.getElementById('lblMinutaAutor').textContent = minuta.autor_nome || 'Usuário';
             document.getElementById('lblMinutaModelo').textContent = minuta.modelo_ia_usado || 'Sistema';
 
             document.getElementById('txtMinutaConteudo').value = minuta.conteudo_gerado;
@@ -1512,11 +1502,11 @@
             if (!container) return;
 
             if (!startupId) {
-                container.innerHTML = '<div style="color: #888; padding: 1rem; text-align: center;">Selecione uma startup para calcular a aderência.</div>';
+                container.innerHTML = '<div style="color: var(--cor-texto-3); padding: 1rem; text-align: center;">Selecione uma startup para calcular a aderência.</div>';
                 return;
             }
 
-            container.innerHTML = '<div style="color: #888;">Calculando aderência e pontuação semântica de fit...</div>';
+            container.innerHTML = '<div style="color: var(--cor-texto-3);">Calculando aderência e pontuação semântica de fit...</div>';
 
             try {
                 const res = await fetch(`${API_BASE}/ia/match-editais`, {
@@ -1529,11 +1519,11 @@
                 if (res.ok && data.sucesso) {
                     renderizarRankingFit(data.ranking);
                 } else {
-                    container.innerHTML = '<div style="color: #ef4444;">Falha ao calcular fit.</div>';
+                    container.innerHTML = '<div style="color: var(--cor-erro);">Falha ao calcular fit.</div>';
                 }
             } catch (err) {
                 console.error(err);
-                container.innerHTML = '<div style="color: #ef4444;">Erro de comunicação ao calcular fit.</div>';
+                container.innerHTML = '<div style="color: var(--cor-erro);">Erro de comunicação ao calcular fit.</div>';
             }
         }
 
@@ -1542,7 +1532,7 @@
             container.innerHTML = '';
 
             if (!ranking || ranking.length === 0) {
-                container.innerHTML = '<div style="color: #888;">Nenhum edital encontrado para comparação.</div>';
+                container.innerHTML = '<div style="color: var(--cor-texto-3);">Nenhum edital encontrado para comparação.</div>';
                 return;
             }
 
@@ -1550,22 +1540,22 @@
                 const card = document.createElement('div');
                 card.className = 'fit-card';
 
-                const scoreColor = item.match_percentual >= 80 ? '#10b981' : (item.match_percentual >= 60 ? '#8b5cf6' : '#f59e0b');
+                const scoreColor = item.match_percentual >= 80 ? 'var(--cor-sucesso)' : (item.match_percentual >= 60 ? 'var(--cor-primaria-texto)' : 'var(--cor-aviso)');
 
                 card.innerHTML = `
                     <div class="fit-header">
                         <div>
-                            <span class="tag ${getTagClass(item.fonte)}">${item.fonte}</span>
-                            <strong style="margin-left: 8px; font-size: 0.95rem;">${item.titulo}</strong>
+                            <span class="tag ${getTagClass(item.fonte)}">${escaparHtml(item.fonte)}</span>
+                            <strong style="margin-left: 8px; font-size: 0.95rem;">${escaparHtml(item.titulo)}</strong>
                         </div>
                         <span class="fit-score" style="color: ${scoreColor};">${item.match_percentual}% Fit</span>
                     </div>
                     <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">
-                        ${item.justificativa_fit}
+                        ${escaparHtml(item.justificativa_fit)}
                     </div>
                     <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 6px; font-size: 0.8rem; color: var(--text-subtle);">
                         <span>Prazo: ${item.prazo} | Teto: R$ ${Number(item.orcamento_maximo || 0).toLocaleString('pt-BR')}</span>
-                        <button class="btn-ai-secondary" style="padding: 3px 8px; font-size: 0.75rem;" onclick="selecionarEditalParaMinuta(${item.edital_id})">
+                        <button class="btn btn-sm" style="padding: 3px 8px; font-size: 0.75rem;" onclick="selecionarEditalParaMinuta(${item.edital_id})">
                             Elaborar Proposta Deste Edital &rarr;
                         </button>
                     </div>
@@ -1589,7 +1579,7 @@
             const modoFiltro = selectFiltro ? selectFiltro.value : 'atual';
             const editalAtualId = document.getElementById('selectMinutaEdital')?.value;
 
-            container.innerHTML = '<div style="color: #888;">Buscando histórico do edital...</div>';
+            container.innerHTML = '<div style="color: var(--cor-texto-3);">Buscando histórico do edital...</div>';
 
             try {
                 const stAtivaId = localStorage.getItem('startup_ativa_id');
@@ -1617,11 +1607,11 @@
                 if (res.ok && data.sucesso) {
                     renderizarHistoricoMinutas(data.dados.data || data.dados);
                 } else {
-                    container.innerHTML = '<div style="color: #ef4444;">Erro ao carregar histórico deste edital.</div>';
+                    container.innerHTML = '<div style="color: var(--cor-erro);">Erro ao carregar histórico deste edital.</div>';
                 }
             } catch (err) {
                 console.error(err);
-                container.innerHTML = '<div style="color: #ef4444;">Erro de conexão com o histórico.</div>';
+                container.innerHTML = '<div style="color: var(--cor-erro);">Erro de conexão com o histórico.</div>';
             }
         }
 
@@ -1630,7 +1620,7 @@
             container.innerHTML = '';
 
             if (!minutas || minutas.length === 0) {
-                container.innerHTML = '<div style="color: #888;">Nenhuma minuta gerada até o momento.</div>';
+                container.innerHTML = '<div style="color: var(--cor-texto-3);">Nenhuma minuta gerada até o momento.</div>';
                 return;
             }
 
@@ -1644,20 +1634,20 @@
                     <div class="fit-header">
                         <div>
                             <span class="tag tag-finep">v${m.versao}</span>
-                            <strong style="margin-left: 6px; font-size: 0.95rem;">${m.titulo_projeto || 'Minuta de Inovação'}</strong>
+                            <strong style="margin-left: 6px; font-size: 0.95rem;">${escaparHtml(m.titulo_projeto || 'Minuta de Inovação')}</strong>
                         </div>
-                        <span style="font-size: 0.8rem; color: #888;">Status: ${m.status.toUpperCase()}</span>
+                        <span style="font-size: 0.8rem; color: var(--cor-texto-3);">Status: ${m.status.toUpperCase()}</span>
                     </div>
                     <div style="font-size: 0.85rem; color: var(--text-muted);">
-                        Startup: <strong>${m.startup?.nome_fantasia || m.startup?.razao_social || 'N/A'}</strong> | Edital: <strong>${m.edital?.title?.substring(0, 50) || 'N/A'}...</strong>
+                        Startup: <strong>${escaparHtml(m.startup?.nome_fantasia || m.startup?.razao_social || 'N/A')}</strong> | Edital: <strong>${escaparHtml(m.edital?.title?.substring(0, 50) || 'N/A')}...</strong>
                     </div>
                     <div style="font-size: 0.8rem; color: var(--text-subtle);">
-                        Auditado em <strong>${dataFmt}</strong> por <strong>${m.autor_nome || 'Consultor'}</strong> (${m.modelo_ia_usado || 'IA'})
+                        Auditado em <strong>${dataFmt}</strong> por <strong>${escaparHtml(m.autor_nome || 'Usuário')}</strong> (${escaparHtml(m.modelo_ia_usado || 'IA')})
                     </div>
                     <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px;">
-                        <button class="btn-ai-secondary" style="font-size: 0.8rem;" onclick="abrirMinutaDoHistorico(${m.id})">Visualizar &rarr;</button>
-                        <a href="${API_BASE}/minutas/${m.id}/exportar-docx" target="_blank" class="btn-ai-secondary" style="font-size: 0.8rem; text-decoration: none;">Word (.docx)</a>
-                        <a href="${API_BASE}/minutas/${m.id}/exportar-pdf" target="_blank" class="btn-ai-secondary" style="font-size: 0.8rem; text-decoration: none;">PDF</a>
+                        <button class="btn btn-sm" style="font-size: 0.8rem;" onclick="abrirMinutaDoHistorico(${m.id})">Visualizar &rarr;</button>
+                        <a href="${API_BASE}/minutas/${m.id}/exportar-docx" target="_blank" class="btn btn-sm" style="font-size: 0.8rem; text-decoration: none;">Word (.docx)</a>
+                        <a href="${API_BASE}/minutas/${m.id}/exportar-pdf" target="_blank" class="btn btn-sm" style="font-size: 0.8rem; text-decoration: none;">PDF</a>
                     </div>
                 `;
 
@@ -1759,7 +1749,7 @@
             const listaAnexos = document.getElementById('listaAnexosCard');
             if (inputValor) inputValor.value = '';
             if (txtNotas) txtNotas.value = '';
-            if (listaAnexos) listaAnexos.innerHTML = '<div style="color: #666; font-size: 0.85rem; text-align: center; padding: 1rem;">Nenhum card selecionado.</div>';
+            if (listaAnexos) listaAnexos.innerHTML = '<div style="color: var(--cor-texto-3); font-size: 0.85rem; text-align: center; padding: 1rem;">Nenhum card selecionado.</div>';
             exibirAlertaLimiteUpload('');
             atualizarBarraLimiteAnexos([]);
         }
@@ -1793,7 +1783,7 @@
             container.innerHTML = '';
 
             if (!anexos || anexos.length === 0) {
-                container.innerHTML = '<div style="color: #666; font-size: 0.85rem; text-align: center; padding: 1rem;">Nenhum arquivo anexado a este card ainda.</div>';
+                container.innerHTML = '<div style="color: var(--cor-texto-3); font-size: 0.85rem; text-align: center; padding: 1rem;">Nenhum arquivo anexado a este card ainda.</div>';
                 return;
             }
 
@@ -1879,7 +1869,7 @@
             } finally {
                 if (btn) {
                     btn.disabled = false;
-                    btn.textContent = '💾 Salvar Informações do Card';
+                    btn.textContent = '<i class="ph ph-floppy-disk" aria-hidden="true"></i> Salvar dados do card';
                 }
             }
         }
@@ -1966,42 +1956,6 @@
         window.selecionarCardParaAnexos = selecionarCardParaAnexos;
     </script>
 
-    <!-- Script de Alternância de Tema (Claro / Escuro) -->
-    <script>
-        (function () {
-            const btnTema = document.getElementById('btnAlternarTema');
-            const iconeSol = document.getElementById('iconeSol');
-            const iconeLua = document.getElementById('iconeLua');
-
-            function aplicarTema(escuro) {
-                if (escuro) {
-                    document.body.classList.add('dark-mode');
-                    if (iconeSol) iconeSol.style.display = 'block';
-                    if (iconeLua) iconeLua.style.display = 'none';
-                    localStorage.setItem('tema_preferido', 'dark');
-                } else {
-                    document.body.classList.remove('dark-mode');
-                    if (iconeSol) iconeSol.style.display = 'none';
-                    if (iconeLua) iconeLua.style.display = 'block';
-                    localStorage.setItem('tema_preferido', 'light');
-                }
-            }
-
-            // Padrão escuro por padrão alinhado ao RadarEditais
-            const temaSalvo = localStorage.getItem('tema_preferido');
-            if (temaSalvo === 'light') {
-                aplicarTema(false);
-            } else {
-                aplicarTema(true);
-            }
-
-            if (btnTema) {
-                btnTema.addEventListener('click', () => {
-                    aplicarTema(!document.body.classList.contains('dark-mode'));
-                });
-            }
-        })();
-    </script>
 
 </body>
 

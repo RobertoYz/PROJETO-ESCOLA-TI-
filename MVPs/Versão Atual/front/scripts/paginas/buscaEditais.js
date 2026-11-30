@@ -1,7 +1,7 @@
-import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js';
-import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js';
-import { obterStartupAtiva, usuarioEstaAutenticado, obterUsuarioLogado } from '../servicos/servicoAutenticacao.js';
-import { exibirModalAlerta, exibirModalConfirmacao } from '../componentes/modalGlobal.js';
+import { inicializarSeletorGlobal } from '../componentes/seletorGlobalStartup.js?v=20261205';
+import { inicializarSidebarGlobal } from '../componentes/sidebarGlobal.js?v=20261205';
+import { inicializarTema } from '../componentes/tema.js?v=20261205';
+import { obterStartupAtiva, exigirStartupAtiva, obterUsuarioLogado } from '../servicos/servicoAutenticacao.js?v=20261205';
 import {
     listarEditais,
     alternarFavoritoEdital,
@@ -10,25 +10,37 @@ import {
     extrairValorOrcamento,
     extrairTimestampPrazo,
     calcularDiasRestantes,
-    obterClasseAgencia,
-    obterClasseMatch,
     editalCorrespondeATermo,
-    inicializarAlternadorTema,
-    escapeHtml,
-    resolverBadgePrazo,
-    renderizarDocumentosNoPainel,
-    renderizarDiagnosticoNoPainel,
-    configurarBotaoUrlOficial,
-    exibirToastFeedback
-} from '../servicos/servicoEditais.js';
+    resolverBadgePrazo
+} from '../servicos/servicoEditais.js?v=20261205';
 
-if (!usuarioEstaAutenticado()) {
-    window.location.replace('login.html');
-}
+await exigirStartupAtiva();
 
 let catalogoEditais = [];
 let resultadosFiltrados = [];
-let drawerEditalId = null;
+
+const CHAVE_ESTADO_RADAR = 'radar_editais_estado_retorno_v1';
+const CHAVE_CACHE_EDITAL = 'radar_edital_aberto_cache_v1';
+
+const AGENCIAS = ['FINEP', 'FAPESC', 'FAPESP', 'FAPEMIG', 'FAPERJ', 'FAPERGS', 'FAPEMAT', 'FAPEG', 'FAPDF'];
+
+const NOMES_PERFIL = {
+    empresa_sozinha: 'Empresa concorre sozinha',
+    pesquisador_empresa: 'Pesquisador na empresa',
+    apenas_pesquisador: 'Apenas pesquisador / ICT',
+    consorcio: 'Parceria ou consórcio'
+};
+
+const NOMES_ABRANGENCIA = {
+    nacional: 'Nacional',
+    estadual: 'Estadual',
+    mg: 'Minas Gerais (MG)',
+    mt: 'Mato Grosso (MT)',
+    go: 'Goiás (GO)',
+    df: 'Distrito Federal (DF)',
+    'centro-oeste': 'Centro-Oeste',
+    regional: 'Regional'
+};
 
 const estadoFiltros = {
     termo: '',
@@ -41,8 +53,99 @@ const estadoFiltros = {
     ordenacao: 'match_desc'
 };
 
+/* ------------------------------------------------------------------ */
+/* Utilitários de DOM                                                  */
+/* ------------------------------------------------------------------ */
+
+function criarElemento(tag, classe, texto) {
+    const el = document.createElement(tag);
+    if (classe) el.className = classe;
+    if (texto !== undefined && texto !== null) el.textContent = texto;
+    return el;
+}
+
+function criarIcone(classe) {
+    const i = document.createElement('i');
+    i.className = classe;
+    i.setAttribute('aria-hidden', 'true');
+    return i;
+}
+
+function exibirFeedback(mensagem, tipo = 'erro') {
+    const el = document.getElementById('feedbackRadar');
+    if (!el) return;
+    el.className = `alerta ${tipo === 'erro' ? 'alerta-erro' : (tipo === 'aviso' ? 'alerta-aviso' : 'alerta-sucesso')}`;
+    el.replaceChildren(
+        criarIcone(tipo === 'erro' ? 'ph-fill ph-warning-circle' : (tipo === 'aviso' ? 'ph-fill ph-warning' : 'ph-fill ph-check-circle')),
+        criarElemento('span', null, mensagem)
+    );
+    el.hidden = false;
+    el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+/* ------------------------------------------------------------------ */
+/* Estado para o botão "Voltar" da página de detalhes                  */
+/* ------------------------------------------------------------------ */
+
+function salvarEstadoRadarParaRetorno(editalId = null) {
+    const estado = {
+        termo: estadoFiltros.termo || '',
+        fontes: Array.from(estadoFiltros.fontes),
+        apenasFavoritos: Boolean(estadoFiltros.apenasFavoritos),
+        perfilBeneficiario: estadoFiltros.perfilBeneficiario || '',
+        matchMinimo: Number(estadoFiltros.matchMinimo || 0),
+        orcamentoMinimo: Number(estadoFiltros.orcamentoMinimo || 0),
+        abrangencia: estadoFiltros.abrangencia || '',
+        ordenacao: estadoFiltros.ordenacao || 'match_desc',
+        scrollListaTop: 0,
+        scrollMainTop: 0,
+        scrollWindowY: window.scrollY || document.documentElement.scrollTop || 0,
+        filtrosAbertos: document.getElementById('searchFilterRail')?.classList.contains('aberto') || false,
+        editalId: editalId ? String(editalId) : null,
+        restaurar: true,
+        timestamp: Date.now()
+    };
+    try {
+        sessionStorage.setItem(CHAVE_ESTADO_RADAR, JSON.stringify(estado));
+    } catch (_) {}
+}
+
+function sincronizarControlesComEstadoFiltros() {
+    const input = document.getElementById('searchKeywordInput');
+    if (input) input.value = estadoFiltros.termo;
+    atualizarBotaoLimparBusca();
+
+    document.querySelectorAll('.filter-fonte-check').forEach((chk) => {
+        chk.checked = estadoFiltros.fontes.has(chk.value);
+    });
+
+    const chkFav = document.getElementById('filterApenasFavoritos');
+    if (chkFav) chkFav.checked = estadoFiltros.apenasFavoritos;
+
+    const valores = {
+        filterPerfilBeneficiario: estadoFiltros.perfilBeneficiario,
+        filterMatchMinimo: String(estadoFiltros.matchMinimo),
+        filterOrcamentoMinimo: String(estadoFiltros.orcamentoMinimo),
+        filterAbrangencia: estadoFiltros.abrangencia,
+        searchSortSelect: estadoFiltros.ordenacao
+    };
+    Object.entries(valores).forEach(([id, valor]) => {
+        const sel = document.getElementById(id);
+        if (sel) sel.value = valor;
+    });
+}
+
+function atualizarBotaoLimparBusca() {
+    const btn = document.getElementById('btnLimparBusca');
+    if (btn) btn.hidden = estadoFiltros.termo.trim().length === 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Inicialização                                                       */
+/* ------------------------------------------------------------------ */
+
 function inicializarBuscaEditais() {
-    inicializarAlternadorTema();
+    inicializarTema();
     lerParametrosIniciaisUrl();
     configurarEventos();
     inicializarSidebarGlobal('busca');
@@ -64,46 +167,60 @@ function lerParametrosIniciaisUrl() {
     const params = new URLSearchParams(window.location.search);
     const q = params.get('q');
     const fonte = params.get('fonte');
+    const restaurarUrl = params.get('restaurar') === '1';
+
+    let estadoSalvo = null;
+    try {
+        const bruto = sessionStorage.getItem(CHAVE_ESTADO_RADAR);
+        if (bruto) estadoSalvo = JSON.parse(bruto);
+    } catch (_) {}
+
+    if (estadoSalvo && (restaurarUrl || estadoSalvo.restaurar)) {
+        estadoFiltros.termo = estadoSalvo.termo || '';
+        estadoFiltros.fontes = new Set(Array.isArray(estadoSalvo.fontes) ? estadoSalvo.fontes : []);
+        estadoFiltros.apenasFavoritos = Boolean(estadoSalvo.apenasFavoritos);
+        estadoFiltros.perfilBeneficiario = estadoSalvo.perfilBeneficiario || '';
+        estadoFiltros.matchMinimo = Number(estadoSalvo.matchMinimo || 0);
+        estadoFiltros.orcamentoMinimo = Number(estadoSalvo.orcamentoMinimo || 0);
+        estadoFiltros.abrangencia = estadoSalvo.abrangencia || '';
+        estadoFiltros.ordenacao = estadoSalvo.ordenacao || 'match_desc';
+        if (estadoSalvo.filtrosAbertos) alternarPainelFiltros(true);
+        sincronizarControlesComEstadoFiltros();
+        return;
+    }
 
     if (q) {
         estadoFiltros.termo = q;
-        const input = document.getElementById('searchKeywordInput');
-        if (input) input.value = q;
     }
 
     if (fonte) {
-        const sigla = fonte.toUpperCase();
-        estadoFiltros.fontes.add(sigla);
-        document.querySelectorAll('.filter-fonte-check').forEach((chk) => {
-            if (chk.value.toUpperCase() === sigla) chk.checked = true;
-        });
+        estadoFiltros.fontes.add(fonte.toUpperCase());
     }
+    sincronizarControlesComEstadoFiltros();
+}
+
+function alternarPainelFiltros(forcarAberto) {
+    const painel = document.getElementById('searchFilterRail');
+    const botao = document.getElementById('btnToggleFiltrosMobile');
+    if (!painel || !botao) return;
+    const aberto = painel.classList.toggle('aberto', forcarAberto);
+    botao.setAttribute('aria-expanded', String(aberto));
 }
 
 function configurarEventos() {
     const inputBusca = document.getElementById('searchKeywordInput');
-    const btnLimparBusca = document.getElementById('btnLimparBusca');
-    const btnResetFilters = document.getElementById('btnResetFilters');
-    const sortSelect = document.getElementById('searchSortSelect');
-    const btnToggleFiltros = document.getElementById('btnToggleFiltrosMobile');
-    const filterRail = document.getElementById('searchFilterRail');
-
-    const atualizarBotaoLimpar = () => {
-        if (!btnLimparBusca || !inputBusca) return;
-        btnLimparBusca.classList.toggle('visible', inputBusca.value.trim().length > 0);
-    };
 
     inputBusca?.addEventListener('input', () => {
         estadoFiltros.termo = inputBusca.value;
-        atualizarBotaoLimpar();
+        atualizarBotaoLimparBusca();
         aplicarFiltrosERenderizar();
     });
 
-    btnLimparBusca?.addEventListener('click', () => {
+    document.getElementById('btnLimparBusca')?.addEventListener('click', () => {
         if (!inputBusca) return;
         inputBusca.value = '';
         estadoFiltros.termo = '';
-        atualizarBotaoLimpar();
+        atualizarBotaoLimparBusca();
         aplicarFiltrosERenderizar();
         inputBusca.focus();
     });
@@ -144,51 +261,33 @@ function configurarEventos() {
         aplicarFiltrosERenderizar();
     });
 
-    sortSelect?.addEventListener('change', (e) => {
+    document.getElementById('searchSortSelect')?.addEventListener('change', (e) => {
         estadoFiltros.ordenacao = e.target.value;
         aplicarFiltrosERenderizar();
     });
 
-    btnResetFilters?.addEventListener('click', limparTodosOsFiltros);
+    document.getElementById('btnResetFilters')?.addEventListener('click', limparTodosOsFiltros);
 
-    btnToggleFiltros?.addEventListener('click', () => {
-        const aberto = filterRail?.classList.toggle('mobile-open');
-        btnToggleFiltros.setAttribute('aria-expanded', String(Boolean(aberto)));
-    });
+    document.getElementById('btnToggleFiltrosMobile')?.addEventListener('click', () => alternarPainelFiltros());
 
-    // Atalhos de teclado: '/' foca a busca e 'Escape' fecha o drawer ou limpa o campo
+    // Atalhos: "/" foca a busca; "Esc" limpa o campo de busca focado
     document.addEventListener('keydown', (e) => {
-        if (e.key === '/' && document.activeElement !== inputBusca && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+        const ativo = document.activeElement;
+        if (e.key === '/' && ativo !== inputBusca && !['INPUT', 'TEXTAREA', 'SELECT'].includes(ativo?.tagName)) {
             e.preventDefault();
             inputBusca?.focus();
-        } else if (e.key === 'Escape') {
-            const backdrop = document.getElementById('searchDrawerBackdrop');
-            if (backdrop?.classList.contains('open')) {
-                fecharDrawer();
-            } else if (document.activeElement === inputBusca && inputBusca.value) {
-                inputBusca.value = '';
-                estadoFiltros.termo = '';
-                atualizarBotaoLimpar();
-                aplicarFiltrosERenderizar();
-            }
+        } else if (e.key === 'Escape' && ativo === inputBusca && inputBusca.value) {
+            inputBusca.value = '';
+            estadoFiltros.termo = '';
+            atualizarBotaoLimparBusca();
+            aplicarFiltrosERenderizar();
         }
     });
 
-    document.getElementById('btnCloseDrawer')?.addEventListener('click', fecharDrawer);
-    document.getElementById('searchDrawerBackdrop')?.addEventListener('click', (e) => {
-        if (e.target === e.currentTarget) fecharDrawer();
+    const dialogo = document.getElementById('dialogoRadarKanban');
+    dialogo?.querySelectorAll('[data-fechar-dialogo]').forEach((btn) => {
+        btn.addEventListener('click', () => dialogo.close());
     });
-
-    document.getElementById('drawerBtnFav')?.addEventListener('click', () => {
-        if (drawerEditalId) alternarFavoritoNaBusca(drawerEditalId);
-    });
-
-    document.getElementById('drawerBtnSendKanban')?.addEventListener('click', async (e) => {
-        if (!drawerEditalId) return;
-        await enviarParaKanbanComFeedback(drawerEditalId, e.currentTarget);
-    });
-
-    atualizarBotaoLimpar();
 }
 
 async function carregarCatalogo() {
@@ -199,12 +298,13 @@ async function carregarCatalogo() {
             startupId: startupAtiva?.id || null
         });
 
-        atualizarContadoresLaterais();
+        atualizarContadoresFiltros();
         aplicarFiltrosERenderizar();
+        restaurarPosicaoRolagemSeNecessario();
 
         const editalUrlId = new URLSearchParams(window.location.search).get('edital_id');
         if (editalUrlId) {
-            abrirDrawerEdital(editalUrlId);
+            abrirEdital(editalUrlId);
         }
     } catch (err) {
         console.error('Erro ao carregar catálogo de editais:', err);
@@ -212,44 +312,57 @@ async function carregarCatalogo() {
     }
 }
 
-function atualizarContadoresLaterais() {
-    const porFonte = { FINEP: 0, FAPESC: 0, FAPESP: 0, FAPEMIG: 0, FAPERJ: 0, FAPERGS: 0, FAPEMAT: 0, FAPEG: 0, FAPDF: 0 };
+function restaurarPosicaoRolagemSeNecessario() {
+    let estadoSalvo = null;
+    try {
+        const bruto = sessionStorage.getItem(CHAVE_ESTADO_RADAR);
+        if (bruto) estadoSalvo = JSON.parse(bruto);
+    } catch (_) {}
+
+    const params = new URLSearchParams(window.location.search);
+    const deveRestaurar = (params.get('restaurar') === '1') || Boolean(estadoSalvo?.restaurar);
+    if (!estadoSalvo || !deveRestaurar) return;
+
+    estadoSalvo.restaurar = false;
+    try {
+        sessionStorage.setItem(CHAVE_ESTADO_RADAR, JSON.stringify(estadoSalvo));
+    } catch (_) {}
+
+    if (params.has('restaurar')) {
+        params.delete('restaurar');
+        const qs = params.toString();
+        window.history.replaceState({}, document.title, `${window.location.pathname}${qs ? '?' + qs : ''}`);
+    }
+
+    requestAnimationFrame(() => {
+        if (estadoSalvo.scrollWindowY > 0) {
+            window.scrollTo({ top: estadoSalvo.scrollWindowY, behavior: 'instant' });
+        }
+        // Devolve o foco ao edital que foi aberto, para quem navega pelo teclado
+        if (estadoSalvo.editalId) {
+            const link = document.querySelector(`[data-edital-link="${CSS.escape(estadoSalvo.editalId)}"]`);
+            link?.focus({ preventScroll: true });
+        }
+    });
+}
+
+function atualizarContadoresFiltros() {
+    const porFonte = Object.fromEntries(AGENCIAS.map((sigla) => [sigla, 0]));
     let totalFav = 0;
 
     catalogoEditais.forEach((ed) => {
         const org = String(ed.org || '').toUpperCase();
-        if (org.includes('FINEP')) porFonte.FINEP += 1;
-        else if (org.includes('FAPESC')) porFonte.FAPESC += 1;
-        else if (org.includes('FAPESP')) porFonte.FAPESP += 1;
-        else if (org.includes('FAPEMIG')) porFonte.FAPEMIG += 1;
-        else if (org.includes('FAPERJ')) porFonte.FAPERJ += 1;
-        else if (org.includes('FAPERGS')) porFonte.FAPERGS += 1;
-        else if (org.includes('FAPEMAT')) porFonte.FAPEMAT += 1;
-        else if (org.includes('FAPEG')) porFonte.FAPEG += 1;
-        else if (org.includes('FAPDF')) porFonte.FAPDF += 1;
+        // Mesma ordem de verificação da versão anterior (FAPESC antes de FAPESP etc.)
+        const sigla = AGENCIAS.find((s) => org.includes(s));
+        if (sigla) porFonte[sigla] += 1;
         if (ed.favorite) totalFav += 1;
     });
 
-    const elFinep = document.getElementById('countFonteFINEP');
-    const elFapesc = document.getElementById('countFonteFAPESC');
-    const elFapesp = document.getElementById('countFonteFAPESP');
-    const elFapemig = document.getElementById('countFonteFAPEMIG');
-    const elFaperj = document.getElementById('countFonteFAPERJ');
-    const elFapergs = document.getElementById('countFonteFAPERGS');
-    const elFapemat = document.getElementById('countFonteFAPEMAT');
-    const elFapeg = document.getElementById('countFonteFAPEG');
-    const elFapdf = document.getElementById('countFonteFAPDF');
+    AGENCIAS.forEach((sigla) => {
+        const el = document.getElementById(`countFonte${sigla}`);
+        if (el) el.textContent = String(porFonte[sigla]);
+    });
     const elFav = document.getElementById('countFavoritosBusca');
-
-    if (elFinep) elFinep.textContent = String(porFonte.FINEP);
-    if (elFapesc) elFapesc.textContent = String(porFonte.FAPESC);
-    if (elFapesp) elFapesp.textContent = String(porFonte.FAPESP);
-    if (elFapemig) elFapemig.textContent = String(porFonte.FAPEMIG);
-    if (elFaperj) elFaperj.textContent = String(porFonte.FAPERJ);
-    if (elFapergs) elFapergs.textContent = String(porFonte.FAPERGS);
-    if (elFapemat) elFapemat.textContent = String(porFonte.FAPEMAT);
-    if (elFapeg) elFapeg.textContent = String(porFonte.FAPEG);
-    if (elFapdf) elFapdf.textContent = String(porFonte.FAPDF);
     if (elFav) elFav.textContent = String(totalFav);
 }
 
@@ -372,6 +485,19 @@ function aplicarFiltrosERenderizar() {
     renderizarListaResultados();
 }
 
+/* ------------------------------------------------------------------ */
+/* Resumo e filtros ativos                                             */
+/* ------------------------------------------------------------------ */
+
+function contarFiltrosAtivos() {
+    return estadoFiltros.fontes.size
+        + (estadoFiltros.apenasFavoritos ? 1 : 0)
+        + (estadoFiltros.matchMinimo > 0 ? 1 : 0)
+        + (estadoFiltros.orcamentoMinimo > 0 ? 1 : 0)
+        + (estadoFiltros.abrangencia ? 1 : 0)
+        + (estadoFiltros.perfilBeneficiario ? 1 : 0);
+}
+
 function renderizarChipsAtivos() {
     const counterEl = document.getElementById('searchResultsCounter');
     const chipsWrap = document.getElementById('activeFilterChips');
@@ -384,414 +510,281 @@ function renderizarChipsAtivos() {
             : `Mostrando ${exibidos} de ${total} editais`;
     }
 
-    if (!chipsWrap) return;
-    chipsWrap.innerHTML = '';
+    const contador = document.getElementById('contadorFiltrosAtivos');
+    if (contador) {
+        const qtd = contarFiltrosAtivos();
+        contador.textContent = String(qtd);
+        contador.hidden = qtd === 0;
+    }
 
-    const adicionarChip = (label, onRemover) => {
-        const span = document.createElement('span');
-        span.className = 'active-chip';
-        span.innerHTML = `${escapeHtml(label)} <button type="button" aria-label="Remover filtro ${escapeHtml(label)}">&times;</button>`;
-        span.querySelector('button')?.addEventListener('click', onRemover);
-        chipsWrap.appendChild(span);
+    if (!chipsWrap) return;
+    chipsWrap.replaceChildren();
+
+    const adicionarChip = (rotulo, onRemover) => {
+        const botao = criarElemento('button', 'chip radar-chip-ativo');
+        botao.type = 'button';
+        botao.setAttribute('aria-label', `Remover filtro: ${rotulo}`);
+        botao.append(criarElemento('span', null, rotulo), criarIcone('ph ph-x'));
+        botao.addEventListener('click', () => {
+            onRemover();
+            aplicarFiltrosERenderizar();
+            document.getElementById('searchKeywordInput')?.focus();
+        });
+        chipsWrap.appendChild(botao);
     };
 
     if (estadoFiltros.termo.trim()) {
         adicionarChip(`Busca: "${estadoFiltros.termo.trim()}"`, () => {
             estadoFiltros.termo = '';
-            const input = document.getElementById('searchKeywordInput');
-            if (input) input.value = '';
-            document.getElementById('btnLimparBusca')?.classList.remove('visible');
-            aplicarFiltrosERenderizar();
+            sincronizarControlesComEstadoFiltros();
         });
     }
 
     estadoFiltros.fontes.forEach((fonte) => {
-        adicionarChip(`Agência: ${fonte}`, () => {
+        adicionarChip(fonte, () => {
             estadoFiltros.fontes.delete(fonte);
-            document.querySelectorAll('.filter-fonte-check').forEach((chk) => {
-                if (chk.value === fonte) chk.checked = false;
-            });
-            aplicarFiltrosERenderizar();
+            sincronizarControlesComEstadoFiltros();
         });
     });
 
     if (estadoFiltros.apenasFavoritos) {
         adicionarChip('Somente favoritos', () => {
             estadoFiltros.apenasFavoritos = false;
-            const chk = document.getElementById('filterApenasFavoritos');
-            if (chk) chk.checked = false;
-            aplicarFiltrosERenderizar();
+            sincronizarControlesComEstadoFiltros();
         });
     }
 
     if (estadoFiltros.matchMinimo > 0) {
-        adicionarChip(`Match ${estadoFiltros.matchMinimo}%+`, () => {
+        adicionarChip(`Compatibilidade ${estadoFiltros.matchMinimo}%+`, () => {
             estadoFiltros.matchMinimo = 0;
-            const sel = document.getElementById('filterMatchMinimo');
-            if (sel) sel.value = '0';
-            aplicarFiltrosERenderizar();
+            sincronizarControlesComEstadoFiltros();
         });
     }
 
     if (estadoFiltros.orcamentoMinimo > 0) {
-        adicionarChip(`Orçamento >= R$ ${(estadoFiltros.orcamentoMinimo / 1000).toLocaleString('pt-BR')} mil`, () => {
+        const valor = estadoFiltros.orcamentoMinimo >= 1000000
+            ? `R$ ${(estadoFiltros.orcamentoMinimo / 1000000).toLocaleString('pt-BR')} milhão`
+            : `R$ ${(estadoFiltros.orcamentoMinimo / 1000).toLocaleString('pt-BR')} mil`;
+        adicionarChip(`Orçamento a partir de ${valor}`, () => {
             estadoFiltros.orcamentoMinimo = 0;
-            const sel = document.getElementById('filterOrcamentoMinimo');
-            if (sel) sel.value = '0';
-            aplicarFiltrosERenderizar();
+            sincronizarControlesComEstadoFiltros();
         });
     }
 
     if (estadoFiltros.abrangencia) {
-        const rotuloAbrangencia = estadoFiltros.abrangencia === 'mg'
-            ? 'Minas Gerais (MG)'
-            : estadoFiltros.abrangencia;
-        adicionarChip(`Abrangência: ${rotuloAbrangencia}`, () => {
+        adicionarChip(NOMES_ABRANGENCIA[estadoFiltros.abrangencia] || estadoFiltros.abrangencia, () => {
             estadoFiltros.abrangencia = '';
-            const sel = document.getElementById('filterAbrangencia');
-            if (sel) sel.value = '';
-            aplicarFiltrosERenderizar();
+            sincronizarControlesComEstadoFiltros();
         });
     }
 
     if (estadoFiltros.perfilBeneficiario) {
-        const nomesPerfil = {
-            'empresa_sozinha': 'Empresa pode concorrer sozinha',
-            'pesquisador_empresa': 'Bolsas/Atração para Empresas (Inova Talentos/RHAE)',
-            'apenas_pesquisador': 'Apenas Pesquisadores / ICTs',
-            'consorcio': 'Exige Parceria / Consórcio'
-        };
-        const rotulo = nomesPerfil[estadoFiltros.perfilBeneficiario] || estadoFiltros.perfilBeneficiario;
-        adicionarChip(`Perfil: ${rotulo}`, () => {
+        adicionarChip(NOMES_PERFIL[estadoFiltros.perfilBeneficiario] || estadoFiltros.perfilBeneficiario, () => {
             estadoFiltros.perfilBeneficiario = '';
-            const sel = document.getElementById('filterPerfilBeneficiario');
-            if (sel) sel.value = '';
-            aplicarFiltrosERenderizar();
+            sincronizarControlesComEstadoFiltros();
         });
     }
+}
+
+/* ------------------------------------------------------------------ */
+/* Lista de resultados                                                 */
+/* ------------------------------------------------------------------ */
+
+function classeSeloPrazo(classeBadge) {
+    if (classeBadge === 'badge-encerrado') return 'selo selo-erro';
+    if (classeBadge === 'badge-urgente') return 'selo selo-aviso';
+    return 'selo selo-sucesso';
+}
+
+function classeSeloMatch(valor) {
+    if (valor >= 75) return 'selo selo-sucesso';
+    if (valor >= 50) return 'selo selo-primario';
+    return 'selo';
+}
+
+function criarDado(rotulo, valor) {
+    const bloco = criarElemento('div', 'radar-card-dado');
+    bloco.append(criarElemento('dt', null, rotulo), criarElemento('dd', null, valor));
+    return bloco;
+}
+
+function criarCardEdital(edital) {
+    const card = criarElemento('article', 'cartao radar-card');
+    const id = String(edital.id);
+    const org = edital.org || 'FINEP';
+    const matchVal = Number(edital.match || 0);
+    const dias = calcularDiasRestantes(edital.deadline);
+    const prazo = resolverBadgePrazo(edital.status, edital.statusClass, dias);
+    const resumo = edital.objetivo || 'Consulte os detalhes completos do edital para verificar critérios e cronograma.';
+    const href = `detalhe-edital.html?id=${encodeURIComponent(id)}`;
+
+    // Topo: selos + favorito
+    const topo = criarElemento('div', 'radar-card-topo');
+    const selos = criarElemento('div', 'radar-card-selos');
+    selos.append(
+        criarElemento('span', 'selo selo-primario', org),
+        criarElemento('span', classeSeloPrazo(prazo.classe), prazo.texto),
+        criarElemento('span', classeSeloMatch(matchVal), `${matchVal}% compatível`)
+    );
+
+    const btnFav = criarElemento('button', 'btn btn-fantasma btn-icone radar-card-favorito');
+    btnFav.type = 'button';
+    btnFav.setAttribute('aria-pressed', String(Boolean(edital.favorite)));
+    btnFav.setAttribute('aria-label', edital.favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos');
+    btnFav.title = btnFav.getAttribute('aria-label');
+    btnFav.append(criarIcone(edital.favorite ? 'ph-fill ph-star' : 'ph ph-star'));
+    btnFav.addEventListener('click', () => alternarFavoritoNaBusca(id));
+    topo.append(selos, btnFav);
+
+    // Título (link de verdade: abre em nova aba com Ctrl/clique do meio)
+    const titulo = criarElemento('h2', 'radar-card-titulo');
+    const link = criarElemento('a', 'radar-card-link', edital.name || 'Edital sem título');
+    link.href = href;
+    link.dataset.editalLink = id;
+    link.addEventListener('click', () => prepararAberturaEdital(id));
+    titulo.appendChild(link);
+
+    const paragrafo = criarElemento('p', 'radar-card-resumo', resumo);
+
+    const dados = criarElemento('dl', 'radar-card-dados');
+    dados.append(
+        criarDado('Orçamento', edital.budget || 'A definir'),
+        criarDado('Submissão', edital.deadline || 'Sem data'),
+        criarDado('Público-alvo', edital.target || '—'),
+        criarDado('Abrangência', edital.region || 'Nacional')
+    );
+
+    const acoes = criarElemento('div', 'radar-card-acoes');
+    const btnDetalhes = criarElemento('a', 'btn btn-sm');
+    btnDetalhes.href = href;
+    btnDetalhes.append(criarIcone('ph ph-file-text'), criarElemento('span', null, 'Ver detalhes'));
+    btnDetalhes.setAttribute('aria-label', `Ver detalhes de ${edital.name || 'edital'}`);
+    btnDetalhes.addEventListener('click', () => prepararAberturaEdital(id));
+
+    const btnKanban = criarElemento('button', 'btn btn-primario btn-sm');
+    btnKanban.type = 'button';
+    btnKanban.append(criarIcone('ph ph-kanban'), criarElemento('span', null, 'Enviar para o Kanban'));
+    btnKanban.addEventListener('click', (e) => enviarParaKanbanComFeedback(id, e.currentTarget));
+
+    acoes.append(btnDetalhes, btnKanban);
+    card.append(topo, titulo, paragrafo, dados, acoes);
+    return card;
 }
 
 function renderizarListaResultados() {
     const container = document.getElementById('searchResultsList');
     if (!container) return;
+    container.removeAttribute('aria-busy');
 
     if (resultadosFiltrados.length === 0) {
-        container.innerHTML = `
-            <div class="empty-state-box">
-                <div class="empty-state-title">Nenhum edital corresponde a esses filtros</div>
-                <p class="empty-state-desc">Tente ampliar a faixa de orçamento, reduzir o percentual mínimo de match ou remover termos da busca.</p>
-                <button type="button" class="btn-outline" id="btnEmptyLimpar">Limpar todos os filtros</button>
-            </div>
-        `;
-        document.getElementById('btnEmptyLimpar')?.addEventListener('click', limparTodosOsFiltros);
+        const vazio = criarElemento('div', 'estado');
+        const icone = criarElemento('div', 'estado-icone');
+        icone.append(criarIcone('ph ph-magnifying-glass'));
+        const botao = criarElemento('button', 'btn');
+        botao.type = 'button';
+        botao.append(criarIcone('ph ph-arrow-counter-clockwise'), criarElemento('span', null, 'Limpar busca e filtros'));
+        botao.addEventListener('click', limparTodosOsFiltros);
+        const acoes = criarElemento('div', 'estado-acoes');
+        acoes.append(botao);
+        vazio.append(
+            icone,
+            criarElemento('p', 'estado-titulo', 'Nenhum edital corresponde a esses filtros'),
+            criarElemento('p', 'estado-texto', 'Amplie a faixa de orçamento, reduza a compatibilidade mínima ou remova termos da busca.'),
+            acoes
+        );
+        container.replaceChildren(vazio);
         return;
     }
 
-    container.innerHTML = '';
-
-    resultadosFiltrados.forEach((edital) => {
-        const card = document.createElement('article');
-        card.className = 'search-result-item';
-        if (String(edital.id) === String(drawerEditalId)) {
-            card.classList.add('is-selected');
-        }
-
-        const org = edital.org || 'FINEP';
-        const matchVal = Number(edital.match || 0);
-        const starIcon = edital.favorite ? '#icon-star-filled' : '#icon-star';
-        const starActive = edital.favorite ? 'active' : '';
-        const dias = calcularDiasRestantes(edital.deadline);
-        const prazoBadge = resolverBadgePrazo(edital.status, edital.statusClass, dias);
-        const excerpt = edital.objetivo || 'Consulte os detalhes completos do edital para verificar critérios e cronograma.';
-
-        card.innerHTML = `
-            <div class="result-top-row">
-                <div class="result-badges-left">
-                    <span class="agency-chip ${obterClasseAgencia(org)}">${escapeHtml(org)}</span>
-                    <span class="badge ${prazoBadge.classe}">${prazoBadge.texto}</span>
-                    <span class="match-pill ${obterClasseMatch(matchVal)}">${matchVal}% match</span>
-                </div>
-                <button type="button" class="btn-icon btn-fav-result ${starActive}" title="Favoritar edital" aria-label="Favoritar edital">
-                    <svg width="19" height="19"><use href="${starIcon}"></use></svg>
-                </button>
-            </div>
-
-            <h3 class="result-title">${escapeHtml(edital.name || 'Edital sem título')}</h3>
-            <p class="result-excerpt">${escapeHtml(excerpt)}</p>
-
-            <div class="result-footer-row">
-                <div class="result-specs">
-                    <div class="result-spec">
-                        <span class="result-spec-label">Orçamento</span>
-                        <span class="result-spec-val">${escapeHtml(edital.budget || 'A definir')}</span>
-                    </div>
-                    <div class="result-spec">
-                        <span class="result-spec-label">Submissão</span>
-                        <span class="result-spec-val">${escapeHtml(edital.deadline || 'Sem data')}</span>
-                    </div>
-                    <div class="result-spec">
-                        <span class="result-spec-label">Público-alvo</span>
-                        <span class="result-spec-val">${escapeHtml(truncarTexto(edital.target || '--', 32))}</span>
-                    </div>
-                    <div class="result-spec">
-                        <span class="result-spec-label">Abrangência</span>
-                        <span class="result-spec-val">${escapeHtml(edital.region || 'Nacional')}</span>
-                    </div>
-                </div>
-
-                <div class="result-actions">
-                    <button type="button" class="btn-sm-outline btn-ver-detalhes">Ver detalhes</button>
-                    <button type="button" class="btn-sm-primary btn-enviar-kanban">Enviar para o Kanban</button>
-                </div>
-            </div>
-        `;
-
-        card.querySelector('.result-title')?.addEventListener('click', () => abrirDrawerEdital(edital.id));
-        card.querySelector('.btn-ver-detalhes')?.addEventListener('click', () => abrirDrawerEdital(edital.id));
-        card.querySelector('.btn-fav-result')?.addEventListener('click', () => alternarFavoritoNaBusca(edital.id));
-        card.querySelector('.btn-enviar-kanban')?.addEventListener('click', (e) => {
-            enviarParaKanbanComFeedback(edital.id, e.currentTarget);
-        });
-
-        container.appendChild(card);
-    });
+    const fragmento = document.createDocumentFragment();
+    resultadosFiltrados.forEach((edital) => fragmento.appendChild(criarCardEdital(edital)));
+    container.replaceChildren(fragmento);
 }
 
-function abrirDrawerEdital(id) {
+/* ------------------------------------------------------------------ */
+/* Ações                                                               */
+/* ------------------------------------------------------------------ */
+
+function prepararAberturaEdital(id) {
     const edital = catalogoEditais.find((e) => String(e.id) === String(id));
-    if (!edital) return;
-
-    drawerEditalId = edital.id;
-
-    const setTexto = (elId, txt) => {
-        const el = document.getElementById(elId);
-        if (el) el.textContent = txt || '--';
-    };
-
-    setTexto('drawerDetOrg', edital.org);
-    setTexto('drawerDetName', edital.name);
-    // Formata o resumo do edital para texto limpo e natural
-    const formatarResumoLimpo = (texto) => {
-        if (!texto) return '<p style="color: var(--text-muted); font-style: italic; margin: 0;">Sem descrição disponível.</p>';
-        
-        let t = String(texto);
-        // Remove lixo técnico extraído de cabeçalhos/rodapés de PDF
-        t = t.replace(/^RESUMO EXTRA[ÍI]DO DO PDF OFICIAL:\s*/i, '');
-        t = t.replace(/---\s*OBJETIVOS\s*---\s*/gi, '');
-        t = t.replace(/ESPEC[ÍI]FICOS/gi, '');
-        t = t.replace(/P[áa]g\.\s*\d+\s*de\s*\d+[^.]*?\./gi, '');
-        t = t.replace(/Documento assinado digitalmente[^.]*?\./gi, '');
-        t = t.replace(/Para confer[êe]ncia,?\s*acesse o site[^.]*?\./gi, '');
-        t = t.replace(/https?:\/\/[^\s]+/gi, '');
-        t = t.replace(/e informe o processo[^.]*?\./gi, '');
-        t = t.replace(/portal\.sgpe\.sea\.sc\.gov\.br[^\s]*/gi, '');
-        t = t.replace(/c[óo]digo\s+[A-Z0-9]{5,}/gi, '');
-        t = t.replace(/\b\d{3}\s+2\.1\./gi, '2.1.');
-
-        // Normaliza espaços em branco
-        t = t.replace(/\s+/g, ' ').trim();
-
-        // Quebra em parágrafos limpos baseado em pontuação final e início de novos tópicos
-        const sentencas = t.split(/(?<=[.!?])\s+(?=[A-Z0-9])/);
-        const paragrafos = [];
-        let blocoAtual = '';
-
-        sentencas.forEach((s) => {
-            const limpa = s.trim();
-            if (!limpa || limpa.length < 4) return;
-            // Se for apenas número solto (ex: "2.", "163"), ignora
-            if (/^\d+\.?$/.test(limpa)) return;
-
-            if (blocoAtual.length + limpa.length > 250) {
-                paragrafos.push(blocoAtual.trim());
-                blocoAtual = limpa;
-            } else {
-                blocoAtual += (blocoAtual ? ' ' : '') + limpa;
-            }
-        });
-        if (blocoAtual) {
-            paragrafos.push(blocoAtual.trim());
-        }
-
-        if (paragrafos.length === 0) {
-            paragrafos.push(t);
-        }
-
-        return paragrafos
-            .map(p => `<p style="margin: 0 0 0.85rem 0; line-height: 1.65; color: var(--text-main); font-size: 0.92rem; text-align: justify;">${escapeHtml(p)}</p>`)
-            .join('');
-    };
-
-    const objetivoEl = document.getElementById('drawerDetObjetivo');
-    if (objetivoEl) {
-        objetivoEl.innerHTML = formatarResumoLimpo(edital.objetivo);
+    if (edital) {
+        try {
+            sessionStorage.setItem(CHAVE_CACHE_EDITAL, JSON.stringify(edital));
+        } catch (_) {}
     }
-    setTexto('drawerDetTarget', edital.target);
-    setTexto('drawerDetRegion', edital.region);
-    setTexto('drawerDetNicho', edital.nicho);
-    setTexto('drawerDetFaturamento', edital.faturamento);
-    setTexto('drawerDetTrl', edital.trl);
-    setTexto('drawerDetOpen', edital.openDate);
-    const closeStr = String(edital.closeDate || edital.deadline || '').trim();
-    if (closeStr.includes('1970') || closeStr.includes('0000') || !closeStr || closeStr === '--') {
-        setTexto('drawerDetClose', 'Fluxo contínuo');
-    } else {
-        setTexto('drawerDetClose', closeStr);
-    }
-    setTexto('drawerDetResult', edital.resultDate);
-
-    // Análise determinística de Elegibilidade e Parcerias (Custo Zero de IA)
-    const textoContexto = `${edital.name || ''} ${edital.target || ''} ${edital.objetivo || ''}`.toLowerCase();
-    
-    // 1. Exigência de ICT
-    let exigeIct = 'Não obrigatório';
-    if (textoContexto.includes('obrigatoriamente') && (textoContexto.includes('ict') || textoContexto.includes('instituição de pesquisa') || textoContexto.includes('universidade'))) {
-        exigeIct = 'Sim, obrigatória';
-    } else if (textoContexto.includes('com ict') || textoContexto.includes('parceria com ict') || textoContexto.includes('em conjunto com ict') || textoContexto.includes('cooperação com ict')) {
-        exigeIct = 'Exigida na chamada';
-    } else if (textoContexto.includes('apenas ict') || textoContexto.includes('somente ict')) {
-        exigeIct = 'Sim (proponente ICT)';
-    }
-
-    // 2. Empresa pode concorrer sozinha?
-    let empresaSozinha = 'Sim (Executora única)';
-    if (exigeIct === 'Sim, obrigatória' || exigeIct === 'Sim (proponente ICT)' || textoContexto.includes('consórcio obrigatório') || textoContexto.includes('obrigatoriamente em parceria')) {
-        empresaSozinha = 'Não (Exige parceria)';
-    } else if (textoContexto.includes('apenas empresas') || textoContexto.includes('startups') || textoContexto.includes('microempresa') || textoContexto.includes('subvenção individual')) {
-        empresaSozinha = 'Sim (Independente)';
-    }
-
-    // 3. Parceria / Consórcio
-    let parceria = 'Opcional';
-    if (textoContexto.includes('cooperação internacional') || textoContexto.includes('rede eureka') || textoContexto.includes('chamada bilateral') || textoContexto.includes('consórcio')) {
-        parceria = 'Obrigatória / Consórcio';
-    } else if (textoContexto.includes('parceria recomendada') || textoContexto.includes('pontuação extra') || textoContexto.includes('cooperação')) {
-        parceria = 'Opcional (bonifica)';
-    }
-
-    setTexto('drawerDetExigeIct', exigeIct);
-    setTexto('drawerDetEmpresaSozinha', empresaSozinha);
-    setTexto('drawerDetParceria', parceria);
-
-    configurarBotaoUrlOficial(document.getElementById('drawerDetUrl'), edital.url);
-
-    const matchVal = Number(edital.match || 0);
-    const matchValEl = document.getElementById('drawerDetMatchVal');
-    if (matchValEl) {
-        matchValEl.textContent = `${matchVal}%`;
-        matchValEl.className = `info-value ${obterClasseMatch(matchVal)}`;
-    }
-    const matchBar = document.getElementById('drawerDetMatchBar');
-    if (matchBar) {
-        matchBar.style.width = `${matchVal}%`;
-        matchBar.style.backgroundColor = matchVal >= 75 ? 'var(--success-color)' : matchVal >= 50 ? 'var(--warning-color)' : 'var(--danger-color)';
-    }
-
-    atualizarBotaoFavoritoDrawer(edital);
-    renderizarDocumentosNoPainel(document.getElementById('drawerDetDocs'), edital.documentos);
-    renderizarDiagnosticoNoPainel(document.getElementById('drawerDetDiag'), edital.diagnosis);
-
-    const backdrop = document.getElementById('searchDrawerBackdrop');
-    if (backdrop) {
-        backdrop.classList.add('open');
-        backdrop.setAttribute('aria-hidden', 'false');
-    }
-
-    renderizarListaResultados();
+    salvarEstadoRadarParaRetorno(id);
 }
 
-window.selectEdital = abrirDrawerEdital;
-
-function fecharDrawer() {
-    drawerEditalId = null;
-    const backdrop = document.getElementById('searchDrawerBackdrop');
-    if (backdrop) {
-        backdrop.classList.remove('open');
-        backdrop.setAttribute('aria-hidden', 'true');
-    }
-    renderizarListaResultados();
+function abrirEdital(id) {
+    prepararAberturaEdital(id);
+    window.location.href = `detalhe-edital.html?id=${encodeURIComponent(id)}`;
 }
 
-function atualizarBotaoFavoritoDrawer(edital) {
-    const btn = document.getElementById('drawerBtnFav');
-    if (!btn || !edital) return;
-    const useTag = btn.querySelector('use');
-    btn.classList.toggle('active', Boolean(edital.favorite));
-    if (useTag) useTag.setAttribute('href', edital.favorite ? '#icon-star-filled' : '#icon-star');
-}
+// Usado pela central de notificações para abrir um edital a partir do alerta
+window.selectEdital = abrirEdital;
 
 async function alternarFavoritoNaBusca(id) {
     const edital = catalogoEditais.find((e) => String(e.id) === String(id));
     if (!edital) return;
 
-    const estadoAnterior = !!edital.favorite;
+    const estadoAnterior = Boolean(edital.favorite);
+    const rolagem = window.scrollY;
     edital.favorite = !estadoAnterior;
-    atualizarContadoresLaterais();
+    atualizarContadoresFiltros();
     aplicarFiltrosERenderizar();
-    if (String(drawerEditalId) === String(id)) atualizarBotaoFavoritoDrawer(edital);
+    window.scrollTo({ top: rolagem, behavior: 'instant' });
 
     try {
         const startupAtiva = obterStartupAtiva();
         const json = await alternarFavoritoEdital(id, startupAtiva?.id || null);
-        edital.favorite = !!json.favorito;
-        atualizarContadoresLaterais();
-        aplicarFiltrosERenderizar();
-        if (String(drawerEditalId) === String(id)) atualizarBotaoFavoritoDrawer(edital);
+        if (Boolean(json.favorito) !== edital.favorite) {
+            edital.favorite = Boolean(json.favorito);
+            atualizarContadoresFiltros();
+            aplicarFiltrosERenderizar();
+        }
     } catch (err) {
         console.error('Erro ao atualizar favorito:', err);
         edital.favorite = estadoAnterior;
-        atualizarContadoresLaterais();
+        atualizarContadoresFiltros();
         aplicarFiltrosERenderizar();
-        if (String(drawerEditalId) === String(id)) atualizarBotaoFavoritoDrawer(edital);
-        exibirToastFeedback('Não foi possível salvar o favorito.', { tipo: 'erro' });
+        exibirFeedback('Não foi possível salvar o favorito. Tente novamente.');
     }
 }
 
 async function enviarParaKanbanComFeedback(editalId, botao) {
     const usuarioLogado = obterUsuarioLogado();
     if (usuarioLogado?.perfil_acesso === 'admin_global') {
-        await exibirModalAlerta({
-            titulo: 'Acesso Exclusivo de Governança',
-            mensagem: 'Como Administrador Global, você possui visualização total do catálogo para auditoria e governança. O envio para o Pipeline Kanban é exclusivo para contas de consultoria e suas respectivas startups.',
-            icone: '🛡️'
-        });
+        exibirFeedback('Como Administrador Global, você pode consultar o catálogo, mas o envio para o Kanban é exclusivo das contas de consultoria.', 'aviso');
         return;
     }
 
-    const textoOriginal = botao ? botao.textContent : '';
+    const rotulo = botao?.querySelector('span');
+    const textoOriginal = rotulo ? rotulo.textContent : '';
     if (botao) {
         botao.disabled = true;
-        botao.textContent = 'Enviando...';
+        botao.setAttribute('aria-busy', 'true');
+        if (rotulo) rotulo.textContent = 'Enviando…';
     }
 
     const startupAtiva = obterStartupAtiva();
-    const nomeStartup = startupAtiva ? startupAtiva.nome : 'Startup Assessorada';
+    const nomeStartup = startupAtiva ? startupAtiva.nome : 'Startup assessorada';
+    const edital = catalogoEditais.find((e) => String(e.id) === String(editalId));
 
     try {
         await enviarEditalParaKanban(editalId, nomeStartup);
-        const irParaKanban = await exibirModalConfirmacao({
-            titulo: 'Edital enviado com sucesso',
-            mensagem: `O edital foi vinculado à <strong>${escapeHtml(nomeStartup)}</strong> e adicionado na coluna <strong>Backlog</strong> do Pipeline Kanban. Deseja abrir o quadro agora?`,
-            textoConfirmar: 'Abrir Kanban',
-            textoCancelar: 'Continuar na Busca',
-            corConfirmar: '#10b981',
-            icone: '📋'
-        });
-
-        if (irParaKanban) {
-            window.location.href = 'kanban.html';
+        const mensagem = document.getElementById('mensagemRadarKanban');
+        if (mensagem) {
+            mensagem.textContent = `O edital "${edital?.name || 'selecionado'}" foi vinculado à ${nomeStartup} e adicionado na coluna Backlog do Kanban.`;
         }
+        document.getElementById('dialogoRadarKanban')?.showModal();
     } catch (err) {
         console.error(err);
-        await exibirModalAlerta({
-            titulo: 'Não foi possível enviar',
-            mensagem: err.message || 'Falha ao enviar edital para o Kanban.',
-            tipo: 'erro'
-        });
+        exibirFeedback(err.message || 'Falha ao enviar o edital para o Kanban.');
     } finally {
         if (botao) {
             botao.disabled = false;
-            botao.textContent = textoOriginal;
+            botao.removeAttribute('aria-busy');
+            if (rotulo) rotulo.textContent = textoOriginal;
         }
     }
 }
@@ -800,52 +793,58 @@ function limparTodosOsFiltros() {
     estadoFiltros.termo = '';
     estadoFiltros.fontes.clear();
     estadoFiltros.apenasFavoritos = false;
+    estadoFiltros.perfilBeneficiario = '';
     estadoFiltros.matchMinimo = 0;
     estadoFiltros.orcamentoMinimo = 0;
     estadoFiltros.abrangencia = '';
-
-    const input = document.getElementById('searchKeywordInput');
-    if (input) input.value = '';
-    document.getElementById('btnLimparBusca')?.classList.remove('visible');
-    document.querySelectorAll('.filter-fonte-check').forEach((chk) => { chk.checked = false; });
-
-    const chkFav = document.getElementById('filterApenasFavoritos');
-    if (chkFav) chkFav.checked = false;
-
-    const selMatch = document.getElementById('filterMatchMinimo');
-    if (selMatch) selMatch.value = '0';
-
-    const selOrc = document.getElementById('filterOrcamentoMinimo');
-    if (selOrc) selOrc.value = '0';
-
-    const selAbr = document.getElementById('filterAbrangencia');
-    if (selAbr) selAbr.value = '';
-
+    sincronizarControlesComEstadoFiltros();
     aplicarFiltrosERenderizar();
 }
 
+/* ------------------------------------------------------------------ */
+/* Estados de carregamento e erro                                      */
+/* ------------------------------------------------------------------ */
+
 function renderizarCarregamento() {
     const container = document.getElementById('searchResultsList');
-    if (container) {
-        container.innerHTML = '<div class="empty-state-box"><div class="empty-state-title">Carregando catálogo de editais...</div></div>';
-    }
+    if (!container) return;
+    container.setAttribute('aria-busy', 'true');
+    const itens = Array.from({ length: 3 }, () => {
+        const card = criarElemento('div', 'cartao radar-card');
+        card.setAttribute('aria-hidden', 'true');
+        card.append(
+            criarElemento('div', 'esqueleto esqueleto-linha radar-esqueleto-selos'),
+            criarElemento('div', 'esqueleto esqueleto-titulo'),
+            criarElemento('div', 'esqueleto esqueleto-linha'),
+            criarElemento('div', 'esqueleto esqueleto-linha radar-esqueleto-curta')
+        );
+        return card;
+    });
+    container.replaceChildren(...itens);
+    const contador = document.getElementById('searchResultsCounter');
+    if (contador) contador.textContent = 'Carregando catálogo…';
 }
 
 function renderizarErro() {
     const container = document.getElementById('searchResultsList');
-    if (container) {
-        container.innerHTML = `
-            <div class="empty-state-box">
-                <div class="empty-state-title" style="color: var(--danger-color);">Não foi possível consultar os editais</div>
-                <p class="empty-state-desc">Verifique a conexão com a API e tente novamente.</p>
-                <button type="button" class="btn-outline" id="btnRetrySearch">Tentar novamente</button>
-            </div>
-        `;
-        document.getElementById('btnRetrySearch')?.addEventListener('click', carregarCatalogo);
-    }
-}
-
-function truncarTexto(texto, limite) {
-    const str = String(texto || '');
-    return str.length > limite ? `${str.slice(0, limite)}...` : str;
+    if (!container) return;
+    container.removeAttribute('aria-busy');
+    const erro = criarElemento('div', 'estado estado-erro');
+    const icone = criarElemento('div', 'estado-icone');
+    icone.append(criarIcone('ph ph-cloud-slash'));
+    const botao = criarElemento('button', 'btn');
+    botao.type = 'button';
+    botao.append(criarIcone('ph ph-arrow-clockwise'), criarElemento('span', null, 'Tentar novamente'));
+    botao.addEventListener('click', carregarCatalogo);
+    const acoes = criarElemento('div', 'estado-acoes');
+    acoes.append(botao);
+    erro.append(
+        icone,
+        criarElemento('p', 'estado-titulo', 'Não foi possível consultar os editais'),
+        criarElemento('p', 'estado-texto', 'Verifique sua conexão e tente novamente.'),
+        acoes
+    );
+    container.replaceChildren(erro);
+    const contador = document.getElementById('searchResultsCounter');
+    if (contador) contador.textContent = 'Catálogo indisponível';
 }

@@ -1,4 +1,4 @@
-import { requisicaoApi } from './api.js';
+import { requisicaoApi } from './api.js?v=20261205';
 
 /**
  * Busca a listagem de editais da API com suporte a filtro por fonte, favoritos e startup ativa.
@@ -233,13 +233,17 @@ export function renderizarDocumentosNoPainel(container, documentos) {
         documentos.forEach((doc) => {
             const div = document.createElement('div');
             div.className = 'doc-item';
-            div.innerHTML = `
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <span style="color: var(--success-color); font-weight: 700;">✓</span>
-                    <span>${escapeHtml(doc.titulo || 'Documento exigido')}</span>
-                </div>
-                ${doc.link && doc.link !== '#' ? `<a href="${escapeHtml(doc.link)}" target="_blank" rel="noopener noreferrer">Ver anexo</a>` : ''}
-            `;
+            const titulo = document.createElement('span');
+            titulo.textContent = doc.titulo || 'Documento exigido';
+            div.append(titulo);
+            if (/^https?:\/\//i.test(doc.link)) {
+                const link = document.createElement('a');
+                link.href = doc.link;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.textContent = 'Ver anexo';
+                div.append(link);
+            }
             container.appendChild(div);
         });
     } else {
@@ -274,7 +278,7 @@ export function renderizarDiagnosticoNoPainel(container, diagnosisList) {
  */
 export function configurarBotaoUrlOficial(linkEl, url) {
     if (!linkEl) return;
-    const possuiUrl = Boolean(url && url !== '#');
+    const possuiUrl = /^https?:\/\//i.test(url);
     linkEl.href = possuiUrl ? url : '#';
     linkEl.style.pointerEvents = possuiUrl ? 'auto' : 'none';
     linkEl.style.opacity = possuiUrl ? '1' : '0.5';
@@ -295,10 +299,18 @@ export function exibirToastFeedback(mensagem, opcoes = {}) {
         toast.style.borderColor = 'var(--danger-color)';
     }
 
-    toast.innerHTML = `
-        <span>${escapeHtml(mensagem)}</span>
-        ${opcoes.linkHref ? `<a href="${escapeHtml(opcoes.linkHref)}">${escapeHtml(opcoes.linkTexto || 'Abrir')}</a>` : ''}
-    `;
+    const texto = document.createElement('span');
+    texto.textContent = mensagem;
+    toast.append(texto);
+    if (opcoes.linkHref && URL.canParse(opcoes.linkHref, location.href)) {
+        const url = new URL(opcoes.linkHref, location.href);
+        if (['https:', 'http:'].includes(url.protocol)) {
+            const link = document.createElement('a');
+            link.href = url.href;
+            link.textContent = opcoes.linkTexto || 'Abrir';
+            toast.append(link);
+        }
+    }
 
     document.body.appendChild(toast);
     setTimeout(() => {

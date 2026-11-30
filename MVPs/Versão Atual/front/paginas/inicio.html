@@ -1,27 +1,215 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Menu Inicial - Anjo Nexus</title>
-    <link rel="stylesheet" href="../estilos/layout.css">
-    <link rel="stylesheet" href="../estilos/mobile-adaptive.css">
+    <meta name="theme-color" content="#F4F6FB">
+    <link rel="icon" href="../favicon.svg?v=20261205" type="image/svg+xml">
+    <link rel="icon" href="../favicon.ico?v=20261205" sizes="any">
+    <title>Início — Anjo Nexus</title>
+    <script src="../scripts/componentes/tema-inicial.js?v=20261205"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../vendor/phosphor/regular/style.css?v=20261205">
+    <link rel="stylesheet" href="../vendor/phosphor/fill/style.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/tokens.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/base.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/componentes.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/layout.css?v=20261205">
+    <link rel="stylesheet" href="../estilos/mobile-adaptive.css?v=20261205">
 </head>
+
 <body>
-    <div id="container-cabecalho" class="container-cabecalho">
-        <h1>MENU INICIAL</h1>
-        <p id="texto-startup-ativa"></p>
+    <a class="pular-conteudo" href="#conteudo-principal">Pular para o conteúdo</a>
+
+    <div class="app-shell">
+        <!-- Barra lateral começa FECHADA (recolhida) -->
+        <aside class="sidebar collapsed" id="sidebar"></aside>
+
+        <div class="main-content">
+            <header class="top-navbar">
+                <div class="header-left-slot">
+                    <button id="btnMobileMenu" class="btn-abrir-menu-mobile" type="button" aria-label="Abrir menu de navegação">
+                        <i class="ph ph-list" aria-hidden="true"></i>
+                    </button>
+                    <div class="page-brand-context">
+                        <span class="brand-symbol-mini" aria-hidden="true">
+                            <i class="ph ph-house" aria-hidden="true"></i>
+                        </span>
+                        <span class="page-brand-title">Início</span>
+                    </div>
+                    <button id="btnAlternarTema" class="btn btn-fantasma btn-icone" type="button" data-acao="alternar-tema" aria-label="Alternar tema">
+                        <i class="ph ph-moon" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div id="container-seletor-global"></div>
+            </header>
+
+            <main id="conteudo-principal" class="pagina">
+                <div class="inicio-boas-vindas">
+                    <div class="pilha-sm">
+                        <div class="inicio-contexto-startup">
+                            <i class="ph ph-buildings" aria-hidden="true"></i>
+                            <span id="texto-startup-ativa">Startup ativa</span>
+                        </div>
+                        <h1 class="pagina-titulo" id="titulo-boas-vindas">Bem-vindo ao Anjo Nexus</h1>
+                        <p class="pagina-descricao">
+                            Escolha uma área abaixo para rastrear editais, acompanhar o pipeline ou elaborar minutas da startup selecionada.
+                        </p>
+                    </div>
+                    <div class="pagina-acoes">
+                        <a href="selecionar-startup.html" class="btn" id="botao-trocar-startup">
+                            <i class="ph ph-arrows-left-right" aria-hidden="true"></i>
+                            <span>Trocar startup</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Grade com atalhos grandes para todas as 7 áreas -->
+                <section aria-label="Atalhos das áreas da plataforma">
+                    <div class="inicio-grade-atalhos">
+                        <a class="atalho-card" href="busca-editais.html" id="botao-radar-editais">
+                            <div class="atalho-card-topo">
+                                <span class="cartao-icone">
+                                    <i class="ph ph-crosshair" aria-hidden="true"></i>
+                                </span>
+                                <span class="selo selo-primario">Catálogo</span>
+                            </div>
+                            <div class="atalho-card-corpo">
+                                <h2 class="atalho-card-titulo">Radar de Editais</h2>
+                                <p class="atalho-card-descricao">
+                                    Explore oportunidades abertas na FINEP, FAPESC, FAPESP e outras agências com filtros rápidos.
+                                </p>
+                            </div>
+                            <span class="atalho-card-acao">
+                                <span>Abrir Radar</span>
+                                <i class="ph ph-arrow-right" aria-hidden="true"></i>
+                            </span>
+                        </a>
+
+                        <a class="atalho-card" href="kanban.html" id="botao-kanban">
+                            <div class="atalho-card-topo">
+                                <span class="cartao-icone">
+                                    <i class="ph ph-kanban" aria-hidden="true"></i>
+                                </span>
+                                <span class="selo">Submissões</span>
+                            </div>
+                            <div class="atalho-card-corpo">
+                                <h2 class="atalho-card-titulo">Kanban</h2>
+                                <p class="atalho-card-descricao">
+                                    Organize os editais selecionados por etapa, acompanhe prazos críticos e gerencie anexos.
+                                </p>
+                            </div>
+                            <span class="atalho-card-acao">
+                                <span>Abrir Kanban</span>
+                                <i class="ph ph-arrow-right" aria-hidden="true"></i>
+                            </span>
+                        </a>
+
+                        <a class="atalho-card" href="minutas.html" id="botao-minutas">
+                            <div class="atalho-card-topo">
+                                <span class="cartao-icone">
+                                    <i class="ph ph-file-text" aria-hidden="true"></i>
+                                </span>
+                                <span class="selo selo-sucesso">Propostas IA</span>
+                            </div>
+                            <div class="atalho-card-corpo">
+                                <h2 class="atalho-card-titulo">Minutas</h2>
+                                <p class="atalho-card-descricao">
+                                    Elabore e revise propostas técnicas passo a passo para os editais enviados ao Kanban.
+                                </p>
+                            </div>
+                            <span class="atalho-card-acao">
+                                <span>Abrir Minutas</span>
+                                <i class="ph ph-arrow-right" aria-hidden="true"></i>
+                            </span>
+                        </a>
+
+                        <a class="atalho-card" href="minhas-startups.html" id="botao-startups">
+                            <div class="atalho-card-topo">
+                                <span class="cartao-icone">
+                                    <i class="ph ph-buildings" aria-hidden="true"></i>
+                                </span>
+                                <span class="selo">Carteira</span>
+                            </div>
+                            <div class="atalho-card-corpo">
+                                <h2 class="atalho-card-titulo">Startups</h2>
+                                <p class="atalho-card-descricao">
+                                    Cadastre novas startups, atualize diagnósticos e configure o perfil de visualização do cliente.
+                                </p>
+                            </div>
+                            <span class="atalho-card-acao">
+                                <span>Gerenciar Startups</span>
+                                <i class="ph ph-arrow-right" aria-hidden="true"></i>
+                            </span>
+                        </a>
+
+                        <a class="atalho-card" href="equipe.html" id="botao-equipe">
+                            <div class="atalho-card-topo">
+                                <span class="cartao-icone">
+                                    <i class="ph ph-users-three" aria-hidden="true"></i>
+                                </span>
+                                <span class="selo">Acessos</span>
+                            </div>
+                            <div class="atalho-card-corpo">
+                                <h2 class="atalho-card-titulo">Equipe</h2>
+                                <p class="atalho-card-descricao">
+                                    Convide usuários para a sua conta e defina as permissões de acesso de cada membro.
+                                </p>
+                            </div>
+                            <span class="atalho-card-acao">
+                                <span>Gerenciar Equipe</span>
+                                <i class="ph ph-arrow-right" aria-hidden="true"></i>
+                            </span>
+                        </a>
+
+                        <a class="atalho-card" href="perfil.html" id="botao-perfil">
+                            <div class="atalho-card-topo">
+                                <span class="cartao-icone">
+                                    <i class="ph ph-user-circle" aria-hidden="true"></i>
+                                </span>
+                                <span class="selo">Conta</span>
+                            </div>
+                            <div class="atalho-card-corpo">
+                                <h2 class="atalho-card-titulo">Perfil</h2>
+                                <p class="atalho-card-descricao">
+                                    Atualize seu nome de usuário, endereço de e-mail e senha pessoal de acesso.
+                                </p>
+                            </div>
+                            <span class="atalho-card-acao">
+                                <span>Editar Perfil</span>
+                                <i class="ph ph-arrow-right" aria-hidden="true"></i>
+                            </span>
+                        </a>
+
+                        <a class="atalho-card" href="assinatura.html" id="botao-assinatura">
+                            <div class="atalho-card-topo">
+                                <span class="cartao-icone">
+                                    <i class="ph ph-credit-card" aria-hidden="true"></i>
+                                </span>
+                                <span class="selo">Plano</span>
+                            </div>
+                            <div class="atalho-card-corpo">
+                                <h2 class="atalho-card-titulo">Assinatura</h2>
+                                <p class="atalho-card-descricao">
+                                    Consulte seu plano contratado, limites de startups e usuários, datas e forma de pagamento.
+                                </p>
+                            </div>
+                            <span class="atalho-card-acao">
+                                <span>Ver Assinatura</span>
+                                <i class="ph ph-arrow-right" aria-hidden="true"></i>
+                            </span>
+                        </a>
+                    </div>
+                </section>
+            </main>
+        </div>
     </div>
 
-    <div id="container-formulario" class="container-formulario">
-        <form id="formulario-navegacao" novalidate>
-            <button type="button" id="botao-radar-editais">Editais Rastreados</button>
-            <button type="button" id="botao-kanban">Pipeline Kanban</button>
-            <button type="button" id="botao-trocar-startup">Trocar de Startup</button>
-            <button type="button" id="botao-sair">Sair da Conta</button>
-        </form>
-    </div>
-
-    <script type="module" src="../scripts/paginas/inicio.js"></script>
+    <script type="module" src="../scripts/paginas/inicio.js?v=20261205"></script>
 </body>
+
 </html>

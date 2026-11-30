@@ -1,3 +1,8 @@
+import { inicializarTema } from '../componentes/tema.js?v=20261205';
+import { buscarPlanos } from '../servicos/servicoPlanos.js?v=20261205';
+
+inicializarTema();
+
 const ehCapacitorApp =
     window.Capacitor !== undefined ||
     window.location.protocol === 'capacitor:' ||
@@ -6,28 +11,6 @@ const ehCapacitorApp =
 
 if (ehCapacitorApp) {
     window.location.replace('paginas/login.html');
-}
-
-const btnTema = document.getElementById('btnAlternarTema');
-const iconeSol = document.getElementById('iconeSol');
-const iconeLua = document.getElementById('iconeLua');
-
-function aplicarTema(escuro) {
-    document.body.classList.toggle('dark-mode', escuro);
-    if (iconeSol) iconeSol.style.display = escuro ? 'block' : 'none';
-    if (iconeLua) iconeLua.style.display = escuro ? 'none' : 'block';
-    localStorage.setItem('tema_preferido', escuro ? 'dark' : 'light');
-}
-
-const temaSalvo = localStorage.getItem('tema_preferido');
-aplicarTema(
-    temaSalvo === 'dark' || (!temaSalvo && window.matchMedia('(prefers-color-scheme: dark)').matches)
-);
-
-if (btnTema) {
-    btnTema.addEventListener('click', () => {
-        aplicarTema(!document.body.classList.contains('dark-mode'));
-    });
 }
 
 const topbar = document.getElementById('topbar');
@@ -50,7 +33,7 @@ if (topbar && btnMenu) {
 if (localStorage.getItem('token_autenticacao')) {
     document.querySelectorAll('[data-auth-entrar]').forEach((link) => {
         link.textContent = 'Acessar painel';
-        link.setAttribute('href', 'paginas/selecionar-startup.html');
+        link.setAttribute('href', 'paginas/inicio.html');
     });
 
     document.querySelectorAll('[data-auth-cadastro]').forEach((link) => {
@@ -61,6 +44,71 @@ if (localStorage.getItem('token_autenticacao')) {
             link.style.display = 'none';
         }
     });
+}
+
+// Seção de planos: quem já tem conta vai para a própria assinatura
+if (localStorage.getItem('token_autenticacao')) {
+    document.querySelectorAll('[data-plano-acao]').forEach((link) => {
+        link.textContent = 'Ver minha assinatura';
+        link.setAttribute('href', 'paginas/assinatura.html');
+    });
+}
+
+// Os cartões já vêm com os valores do PlanoSeeder; se a API responder, usa os valores atuais
+function formatarPrecoPlano(valor) {
+    return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function formatarArmazenamento(mb) {
+    const n = Number(mb);
+    return n >= 1024 ? `${Math.round(n / 1024)} GB` : `${n} MB`;
+}
+
+function textoPlural(qtd, singular, plural) {
+    return Number(qtd) === 1 ? singular : plural;
+}
+
+async function atualizarPlanosDaApi() {
+    let planos = null;
+    try {
+        const resposta = await buscarPlanos();
+        planos = Array.isArray(resposta) ? resposta : (resposta?.dados || resposta?.data || null);
+    } catch (_) {
+        return;
+    }
+    if (!Array.isArray(planos)) return;
+
+    planos.forEach((plano) => {
+        const cartao = document.querySelector(`[data-plano-id="${CSS.escape(String(plano.id))}"]`);
+        if (!cartao) return;
+        const definir = (seletor, texto) => {
+            const el = cartao.querySelector(seletor);
+            if (el && texto) el.textContent = texto;
+        };
+        const preco = plano.preco ?? plano.preco_mensal;
+        const membros = plano.limite_membros_equipe ?? plano.limite_usuarios;
+
+        if (plano.nome) definir('[data-plano-nome]', plano.nome);
+        if (preco !== undefined && preco !== null) definir('[data-plano-preco]', formatarPrecoPlano(preco));
+        if (plano.limite_startups) {
+            definir('[data-plano-startups]', `Até ${plano.limite_startups} ${textoPlural(plano.limite_startups, 'startup', 'startups')}`);
+        }
+        if (membros === null) {
+            definir('[data-plano-membros]', 'Usuários ilimitados');
+        } else if (membros) {
+            definir('[data-plano-membros]', Number(membros) === 1 ? '1 usuário (o titular)' : `Até ${membros} usuários`);
+        }
+        if (plano.limite_minutas_ia) {
+            definir('[data-plano-minutas]', `Até ${plano.limite_minutas_ia} ${textoPlural(plano.limite_minutas_ia, 'minuta', 'minutas')} por IA por mês`);
+        }
+        if (plano.limite_armazenamento_mb) {
+            definir('[data-plano-armazenamento]', `${formatarArmazenamento(plano.limite_armazenamento_mb)} de arquivos no Kanban`);
+        }
+    });
+}
+
+if (document.getElementById('planos')) {
+    atualizarPlanosDaApi();
 }
 
 const tabs = Array.from(document.querySelectorAll('[data-app-tab]'));
