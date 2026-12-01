@@ -1,0 +1,38 @@
+@startuml UC02C_Consultor_Minutas
+skinparam monochrome true
+skinparam shadowing false
+skinparam actorStyle stick
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+left to right direction
+title Anjo Nexus - Consultor (parte C): minutas de proposta
+
+actor "Consultor" as Consultor
+actor "Provedores de IA\n(Gemini, DeepSeek, Groq)" as IA <<sistema>>
+
+rectangle "Anjo Nexus" {
+  usecase "UC35 Gerar minuta com IA" as UC35
+  usecase "UC36 Consultar minutas\ne versões\n--\npontos de extensão:\neditar\nexportar\nexcluir" as UC36
+  usecase "UC37 Editar minuta e\nsalvar nova versão" as UC37
+  usecase "UC38 Exportar minuta\n(DOCX ou PDF)" as UC38
+  usecase "UC39 Excluir versão\nde minuta" as UC39
+}
+
+Consultor -- UC35
+Consultor -- UC36
+UC37 ..> UC36 : <<extend>>
+UC38 ..> UC36 : <<extend>>
+UC39 ..> UC36 : <<extend>>
+
+UC35 -- IA
+note "{requer minutas.gerenciar}" as N1
+N1 .. UC35
+N1 .. UC37
+N1 .. UC39
+
+note right of UC35
+  {cota mensal de minutas por IA do plano}
+  Se todos os provedores falharem,
+  usa o motor determinístico local.
+end note
+@enduml

@@ -1,0 +1,66 @@
+@startuml AT04_Sincronizacao_Radares
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+title Anjo Nexus - Atividade AT04: sincronização de um radar de editais
+
+|Agendador (Cron)|
+start
+:No horário da fonte (03:30 a 05:30),\ndisparar editais:sync --fonte=X;
+note right
+  O Administrador Global também
+  inicia esta atividade (UC63).
+end note
+
+|Anjo Nexus|
+if (Execução anterior da mesma\nfonte ainda rodando?) then (sim)
+  :Pular esta execução\n(withoutOverlapping);
+  stop
+else (não)
+endif
+:Iniciar o spider da fonte (Roach PHP);
+:Pedir a lista de editais abertos;
+
+|Portais de Fomento|
+:Devolver a lista de editais;
+
+|Anjo Nexus|
+if (Fonte = FINEP e a consulta\ndireta não trouxe dados?) then (sim)
+  :Renderizar a página com Browsershot\n(Chrome sem interface);
+  |Portais de Fomento|
+  :Devolver a página renderizada;
+  |Anjo Nexus|
+else (não)
+endif
+if (Falha ao acessar ou ler o portal?) then (sim)
+  :Registrar o erro da fonte no log;
+  stop
+else (não)
+endif
+
+:Extrair os links dos editais;
+while (Há edital na lista?) is (sim)
+  |Portais de Fomento|
+  :Devolver a página de detalhe;
+  |Anjo Nexus|
+  :Extrair título, datas, orçamento,\nobjetivo, público e documentos exigidos;
+  :Gravar item (ver ações abaixo);
+endwhile (não)
+
+if (Fonte com catálogo fixo\n(FAPDF, FAPEG ou FAPEMAT)?) then (sim)
+  :Gravar cada item do\ncatálogo estruturado;
+else (não)
+endif
+
+:Registrar o resultado em\nstorage/logs/cron_editais.log;
+stop
+
+legend bottom
+  "Gravar item" (SalvarNoBancoProcessor e Edital::booted):
+  1. limpar o texto e normalizar o status (active ou closed);
+  2. usar o id do portal como external_id ou gerar hash de título e link;
+  3. Edital::updateOrCreate pela chave external_id (não duplica);
+  4. preencher objetivo a partir do conteúdo, se vazio;
+  5. invalidar a versão do cache do catálogo.
+endlegend
+@enduml

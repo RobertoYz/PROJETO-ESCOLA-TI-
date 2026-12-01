@@ -1,0 +1,357 @@
+%%{init: {'theme': 'neutral'}}%%
+erDiagram
+    planos {
+        bigint id PK
+        varchar nome "NOT NULL"
+        decimal preco "8,2 NOT NULL"
+        varchar id_transacao "NULL"
+        int limite_startups "default 1"
+        int limite_membros_equipe "NULL = ilimitado, default 1"
+        int limite_minutas_ia "default 5"
+        int limite_armazenamento_mb "default 1024"
+        int limite_arquivo_mb "default 50"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    agencias {
+        bigint id PK
+        varchar nome "NOT NULL"
+        bigint owner_id "NULL, indice"
+        bigint plano_id FK "NULL"
+        bigint plano_upgrade_pendente_id FK "NULL"
+        varchar upgrade_transacao_id "NULL"
+        int upgrade_dias_extras "default 0"
+        varchar upgrade_forma_pagamento "NULL"
+        bigint plano_agendado_id FK "NULL"
+        enum forma_pagamento "PIX, CARD"
+        varchar id_transacao "NULL"
+        text url_checkout "NULL"
+        enum status_pagamento "pendente, ativo, suspenso, cancelado"
+        boolean bloqueio_administrativo "default false"
+        varchar motivo_bloqueio "NULL"
+        timestamp bloqueado_em "NULL"
+        bigint bloqueado_por_id "NULL"
+        timestamp pagamento_expira_em "NULL"
+        timestamp assinatura_expira_em "NULL"
+        timestamp alerta_vencimento_proximo_enviado_em "NULL"
+        timestamp alerta_falha_pagamento_enviado_em "NULL"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    users {
+        bigint id PK
+        bigint agencia_id FK "NULL"
+        enum perfil_acesso "admin_global, consultor_admin, consultor_padrao, startup"
+        json permissoes "NULL"
+        enum status "pendente, ativo, inativo"
+        varchar name "NOT NULL"
+        varchar email UK
+        timestamp email_verified_at "NULL"
+        varchar password "NULL"
+        varchar convite_token UK "NULL"
+        text convite_codigo_criptografado "NULL"
+        timestamp convite_expira_em "NULL"
+        tinyint convite_tentativas "default 0"
+        bigint convidado_por_id "NULL, indice"
+        varchar remember_token "NULL"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    personal_access_tokens {
+        bigint id PK
+        varchar tokenable_type "polimorfica"
+        bigint tokenable_id "polimorfica"
+        text name
+        varchar token UK
+        text abilities "NULL"
+        timestamp last_used_at "NULL"
+        timestamp expires_at "NULL, indice"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    password_reset_tokens {
+        varchar email PK
+        varchar token
+        timestamp created_at "NULL"
+    }
+
+    email_verificacoes_cadastro {
+        bigint id PK
+        varchar email UK
+        varchar codigo_hash "NULL"
+        timestamp codigo_expira_em "NULL"
+        tinyint tentativas "default 0"
+        timestamp ultimo_envio_em "NULL"
+        varchar verification_token_hash "NULL, indice"
+        timestamp token_expira_em "NULL"
+        timestamp verificado_em "NULL"
+        timestamp consumido_em "NULL"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    documentos_legais {
+        bigint id PK
+        varchar tipo "UK composta tipo + versao"
+        varchar versao "UK composta tipo + versao"
+        varchar titulo
+        longtext conteudo_json
+        varchar hash_sha256
+        varchar vigente_tipo UK "NULL"
+        timestamp publicado_em "NULL"
+        timestamp created_at
+    }
+
+    termos_aceites {
+        bigint id PK
+        bigint user_id FK "NULL"
+        bigint agencia_id FK "NULL"
+        varchar titular_email_hmac "indice"
+        varchar hmac_chave_id
+        bigint documento_termos_id FK
+        bigint documento_privacidade_id FK
+        varchar versao_termos
+        varchar versao_privacidade
+        varchar hash_termos
+        varchar hash_privacidade
+        timestamp aceito_em "NULL"
+        timestamp retencao_ate "NULL, indice"
+        boolean preservacao_excepcional "default false"
+        varchar ip_address "NULL"
+        text user_agent "NULL"
+        timestamp created_at
+    }
+
+    startups {
+        bigint id PK
+        bigint agencia_id FK "UK composta agencia_id + cnpj"
+        varchar cnpj "UK composta agencia_id + cnpj"
+        varchar razao_social
+        varchar nome_fantasia "NULL"
+        date data_abertura "NULL"
+        varchar email "NULL"
+        varchar telefone "NULL"
+        varchar cep "NULL"
+        varchar logradouro "NULL"
+        varchar numero "NULL"
+        varchar bairro "NULL"
+        varchar cidade "NULL"
+        varchar estado "NULL, 2 caracteres"
+        varchar porte "NULL"
+        varchar regime_tributario "NULL"
+        varchar nicho_atuacao "NULL"
+        text pitch "NULL"
+        timestamp created_at
+        timestamp updated_at
+        timestamp deleted_at "NULL, exclusao logica"
+    }
+
+    startup_portal_acessos {
+        bigint id PK
+        bigint startup_id FK, UK
+        bigint agencia_id FK
+        varchar login UK
+        varchar password
+        boolean ativo "default true"
+        timestamp ultimo_acesso_em "NULL"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    editals {
+        bigint id PK
+        varchar external_id UK "NULL"
+        varchar title
+        text source_url "NULL"
+        text original_file_path "NULL"
+        decimal min_budget "NULL"
+        decimal max_budget "NULL"
+        datetime deadline "NULL, indice"
+        datetime open_date "NULL"
+        datetime result_date "NULL"
+        datetime published_at "NULL"
+        enum status "active, closed - indice"
+        boolean ai_analyzed "default false"
+        int ai_match "NULL"
+        varchar ai_trl "NULL"
+        varchar ai_faturamento "NULL"
+        varchar ai_nicho "NULL"
+        json ai_diagnosis "NULL"
+        text objetivo "NULL"
+        longtext conteudo_completo "NULL"
+        varchar condicao_financiamento "NULL"
+        varchar operacao "NULL"
+        varchar publico "NULL"
+        varchar fonte "default FINEP - indice; indice status + fonte"
+        json documentos "NULL"
+        varchar regiao "NULL"
+        varchar nicho_tema "NULL"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    edital_favoritos {
+        bigint id PK
+        bigint user_id FK
+        bigint edital_id FK
+        bigint startup_id FK "NULL"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    alerta_matches {
+        bigint id PK
+        bigint user_id FK "UK composta user + startup + edital"
+        bigint startup_id FK
+        bigint edital_id FK
+        int score_match "default 0"
+        varchar titulo
+        text mensagem
+        json criterios "NULL"
+        boolean lido "default false"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    alerta_prazos {
+        bigint id PK
+        bigint user_id FK "UK composta user + edital + nivel_urgencia"
+        bigint startup_id FK "NULL"
+        bigint edital_id FK
+        bigint kanban_card_id FK "NULL"
+        varchar tipo_prazo "default submissao"
+        datetime data_limite "indice"
+        int dias_restantes
+        varchar nivel_urgencia "critico, urgente, atencao - indice"
+        varchar titulo
+        text mensagem
+        boolean lido "default false"
+        boolean email_enviado "default false"
+        datetime email_enviado_em "NULL"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    kanban_boards {
+        bigint id PK
+        bigint agencia_id FK "NULL"
+        varchar title "default Pipeline de Editais"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    kanban_columns {
+        bigint id PK
+        bigint board_id FK
+        varchar title
+        double position "default 1.0"
+        varchar slug "NULL"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    kanban_cards {
+        bigint id PK
+        bigint board_id FK
+        bigint column_id FK "indice column_id + position"
+        bigint edital_id FK "NULL"
+        bigint startup_id FK "NULL"
+        varchar title
+        text description "NULL"
+        varchar startup_name "NULL"
+        double position "default 65536.0"
+        json metadata "NULL"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    kanban_anexos {
+        bigint id PK
+        bigint card_id FK
+        text nome_arquivo
+        varchar disco
+        varchar caminho
+        bigint tamanho_bytes "default 0"
+        varchar mime_type "NULL"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    kanban_exclusoes_pendentes {
+        bigint id PK
+        varchar disco
+        varchar caminho
+    }
+
+    minutas {
+        bigint id PK
+        bigint startup_id FK "UK composta startup + edital + versao"
+        bigint edital_id FK
+        bigint user_id FK "NULL"
+        bigint kanban_card_id FK "NULL"
+        int versao "default 1"
+        enum origem "ia, manual"
+        bigint parent_minuta_id FK "NULL"
+        varchar titulo_projeto "NULL"
+        text ideia_projeto "NULL"
+        longtext conteudo_gerado
+        json secoes_estruturadas "NULL"
+        varchar status "default concluido"
+        varchar modelo_ia_usado "NULL"
+        varchar autor_nome "NULL"
+        timestamp created_at
+        timestamp updated_at
+        timestamp deleted_at "NULL, exclusao logica"
+    }
+
+    %% FK físicas (linha cheia). ON DELETE no rótulo.
+    planos |o--o{ agencias : "plano_id SET NULL"
+    planos |o--o{ agencias : "plano_upgrade_pendente_id SET NULL"
+    planos |o--o{ agencias : "plano_agendado_id SET NULL"
+
+    agencias |o--o{ users : "agencia_id CASCADE"
+    agencias ||--o{ startups : "agencia_id CASCADE"
+    agencias ||--o{ startup_portal_acessos : "agencia_id CASCADE"
+    agencias |o--o{ kanban_boards : "agencia_id CASCADE"
+    agencias |o--o{ termos_aceites : "agencia_id SET NULL"
+
+    users |o--o{ termos_aceites : "user_id SET NULL"
+    documentos_legais ||--o{ termos_aceites : "documento_termos_id RESTRICT"
+    documentos_legais ||--o{ termos_aceites : "documento_privacidade_id RESTRICT"
+
+    startups ||--o| startup_portal_acessos : "startup_id UK CASCADE"
+
+    kanban_boards ||--o{ kanban_columns : "board_id CASCADE"
+    kanban_boards ||--o{ kanban_cards : "board_id CASCADE"
+    kanban_columns ||--o{ kanban_cards : "column_id CASCADE"
+    editals |o--o{ kanban_cards : "edital_id SET NULL"
+    startups |o--o{ kanban_cards : "startup_id SET NULL"
+    kanban_cards ||--o{ kanban_anexos : "card_id CASCADE"
+
+    startups ||--o{ minutas : "startup_id CASCADE"
+    editals ||--o{ minutas : "edital_id CASCADE"
+    users |o--o{ minutas : "user_id SET NULL"
+    kanban_cards |o--o{ minutas : "kanban_card_id SET NULL"
+    minutas |o--o{ minutas : "parent_minuta_id SET NULL"
+
+    users ||--o{ edital_favoritos : "user_id CASCADE"
+    editals ||--o{ edital_favoritos : "edital_id CASCADE"
+    startups |o--o{ edital_favoritos : "startup_id CASCADE"
+
+    users ||--o{ alerta_matches : "user_id CASCADE"
+    startups ||--o{ alerta_matches : "startup_id CASCADE"
+    editals ||--o{ alerta_matches : "edital_id CASCADE"
+
+    users ||--o{ alerta_prazos : "user_id CASCADE"
+    startups |o--o{ alerta_prazos : "startup_id SET NULL"
+    editals ||--o{ alerta_prazos : "edital_id CASCADE"
+    kanban_cards |o--o{ alerta_prazos : "kanban_card_id SET NULL"
+
+    %% Ligações lógicas, sem FK no banco (linha tracejada)
+    users |o..o{ personal_access_tokens : "tokenable polimorfica"
+    startup_portal_acessos |o..o{ personal_access_tokens : "tokenable polimorfica"
+    users |o..o| password_reset_tokens : "pelo email"

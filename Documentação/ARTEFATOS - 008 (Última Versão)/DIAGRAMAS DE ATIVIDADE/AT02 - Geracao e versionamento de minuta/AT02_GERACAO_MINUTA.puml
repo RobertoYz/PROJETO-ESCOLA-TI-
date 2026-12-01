@@ -1,0 +1,71 @@
+@startuml AT02_Geracao_Minuta
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+title Anjo Nexus - Atividade AT02: geração e versionamento de minuta
+
+|Consultor|
+start
+:Selecionar startup ativa;
+:Escolher processo do Kanban\n(card ligado a um edital);
+:Escrever a ideia do projeto\n(mínimo de 15 caracteres);
+:Pedir geração da minuta;
+
+|Anjo Nexus|
+if (Assinatura ativa e permissão\nminutas.gerenciar?) then (não)
+  :Recusar com 403;
+  stop
+else (sim)
+endif
+if (Ainda há crédito de minutas\npor IA no mês?) then (não)
+  :Informar limite atingido\ne sugerir upgrade;
+  stop
+else (sim)
+endif
+:Montar contexto com dados da startup,\ndo edital e a ideia do projeto;
+
+|Provedores de IA|
+:Gemini gera o texto;
+|Anjo Nexus|
+if (Resposta válida?) then (sim)
+else (não)
+  |Provedores de IA|
+  :DeepSeek gera o texto;
+  |Anjo Nexus|
+  if (Resposta válida?) then (sim)
+  else (não)
+    |Provedores de IA|
+    :Groq gera o texto;
+    |Anjo Nexus|
+    if (Resposta válida?) then (sim)
+    else (não)
+      :Gerar texto pelo motor\ndeterminístico local;
+    endif
+  endif
+endif
+:Gravar minuta na próxima versão\n(origem = ia, modelo usado, autor);
+:Exibir texto no editor;
+
+|Consultor|
+while (Quer alterar o texto?) is (sim)
+  :Editar no editor;
+  :Salvar;
+  |Anjo Nexus|
+  :Gravar nova versão\n(origem = manual, versão + 1,\nparent = versão anterior);
+  note right: A versão anterior\nnão é alterada.
+  |Consultor|
+endwhile (não)
+
+switch (Próxima ação?)
+case (copiar)
+  :Copiar o texto\npara a área de transferência;
+case (exportar)
+  :Escolher DOCX ou PDF;
+  |Anjo Nexus|
+  :Gerar arquivo da versão aberta\n(OpenXML ou Dompdf);
+  |Consultor|
+  :Baixar arquivo;
+case (encerrar)
+endswitch
+stop
+@enduml

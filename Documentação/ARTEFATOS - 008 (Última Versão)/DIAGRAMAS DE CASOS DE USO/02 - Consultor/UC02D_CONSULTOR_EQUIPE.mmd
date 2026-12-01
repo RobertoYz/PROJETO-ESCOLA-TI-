@@ -1,0 +1,24 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart LR
+    Consultor["«ator»<br/>Consultor"]
+    Smtp["«sistema»<br/>Servidor SMTP"]
+
+    subgraph Sistema["Anjo Nexus"]
+        UC40(["UC40 Consultar equipe e cota de membros<br/>{requer equipe.gerenciar}<br/>pontos de extensão: alterar permissões,<br/>ativar/inativar, reenviar convite, remover"])
+        UC41(["UC41 Convidar consultor<br/>{requer equipe.gerenciar}<br/>{cota de membros do plano}"])
+        UC42(["UC42 Alterar permissões de membro"])
+        UC43(["UC43 Ativar ou inativar membro"])
+        UC44(["UC44 Reenviar convite"])
+        UC45(["UC45 Remover membro"])
+    end
+
+    Consultor --- UC40
+    Consultor --- UC41
+
+    UC42 -. "«extend»" .-> UC40
+    UC43 -. "«extend»" .-> UC40
+    UC44 -. "«extend» [convite pendente]" .-> UC40
+    UC45 -. "«extend»" .-> UC40
+
+    UC41 --- Smtp
+    UC44 --- Smtp

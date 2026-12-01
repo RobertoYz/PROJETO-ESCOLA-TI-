@@ -1,0 +1,13 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart LR
+    Startup["«ator»<br/>Startup"]
+
+    subgraph Sistema["Anjo Nexus"]
+        UC53(["UC53 Entrar no portal da startup"])
+        UC54(["UC54 Acompanhar processos (somente leitura)<br/>{o token só acessa /api/portal/*}"])
+        UC55(["UC55 Sair do portal"])
+    end
+
+    Startup --- UC53
+    Startup --- UC54
+    Startup --- UC55

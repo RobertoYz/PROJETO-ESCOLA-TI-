@@ -1,0 +1,39 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart LR
+    Consultor["«ator»<br/>Consultor"]
+    Receita["«sistema»<br/>BrasilAPI / ReceitaWS"]
+
+    subgraph Sistema["Anjo Nexus"]
+        subgraph Carteira["Carteira de startups"]
+            UC23(["UC23 Listar startups da carteira"])
+            UC24(["UC24 Cadastrar startup<br/>ponto de extensão: buscar CNPJ<br/>{requer startups.criar_editar}"])
+            UC25(["UC25 Consultar dados do CNPJ"])
+            UC26(["UC26 Editar startup<br/>ponto de extensão: sincronizar com a Receita<br/>{requer startups.criar_editar}"])
+            UC27(["UC27 Excluir startup<br/>{requer startups.excluir}"])
+            UC28(["UC28 Configurar acesso da startup ao portal<br/>{requer startups.criar_editar}"])
+        end
+        subgraph Kanban["Kanban de processos"]
+            UC29(["UC29 Visualizar quadro Kanban da startup"])
+            UC30(["UC30 Criar card<br/>{requer kanban.gerenciar}"])
+            UC31(["UC31 Mover card<br/>{requer kanban.gerenciar}"])
+            UC32(["UC32 Editar card, prazo e anexos<br/>{requer kanban.gerenciar}"])
+            UC33(["UC33 Excluir card<br/>{requer kanban.gerenciar}"])
+            UC34(["UC34 Gerenciar arquivos da startup<br/>{excluir requer kanban.gerenciar}"])
+        end
+    end
+
+    Consultor --- UC23
+    Consultor --- UC24
+    Consultor --- UC26
+    Consultor --- UC27
+    Consultor --- UC28
+    Consultor --- UC29
+    Consultor --- UC30
+    Consultor --- UC31
+    Consultor --- UC32
+    Consultor --- UC33
+    Consultor --- UC34
+
+    UC25 -. "«extend» [usuário informa CNPJ e pede a busca]" .-> UC24
+    UC25 -. "«extend» [usuário pede sincronização]" .-> UC26
+    UC25 --- Receita

@@ -1,0 +1,401 @@
+@startuml DER_Anjo_Nexus
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam linetype ortho
+hide circle
+title Anjo Nexus - Diagrama Entidade-Relacionamento (MySQL 8)
+
+' Legenda: * = NOT NULL | PK = chave primária | FK = chave estrangeira | UK = único
+' Pé de galinha (notação IE): || exatamente um | |o zero ou um | |{ um ou muitos | o{ zero ou muitos
+
+' ================= CONTA, ASSINATURA E USUÁRIOS =================
+entity planos {
+  * id : BIGINT <<PK>>
+  --
+  * nome : VARCHAR(255)
+  * preco : DECIMAL(8,2)
+  id_transacao : VARCHAR(255)
+  * limite_startups : INT = 1
+  limite_membros_equipe : INT = 1
+  * limite_minutas_ia : INT = 5
+  * limite_armazenamento_mb : INT UNSIGNED = 1024
+  * limite_arquivo_mb : INT UNSIGNED = 50
+  created_at, updated_at : TIMESTAMP
+}
+
+entity agencias {
+  * id : BIGINT <<PK>>
+  --
+  * nome : VARCHAR(255)
+  owner_id : BIGINT <<IDX>>
+  plano_id : BIGINT <<FK>>
+  plano_upgrade_pendente_id : BIGINT <<FK>>
+  upgrade_transacao_id : VARCHAR(255)
+  * upgrade_dias_extras : INT UNSIGNED = 0
+  upgrade_forma_pagamento : VARCHAR(20)
+  plano_agendado_id : BIGINT <<FK>>
+  * forma_pagamento : ENUM('PIX','CARD') = 'PIX'
+  id_transacao : VARCHAR(255)
+  url_checkout : TEXT
+  * status_pagamento : ENUM('pendente','ativo','suspenso','cancelado') = 'pendente'
+  * bloqueio_administrativo : BOOLEAN = false
+  motivo_bloqueio : VARCHAR(255)
+  bloqueado_em : TIMESTAMP
+  bloqueado_por_id : BIGINT
+  pagamento_expira_em : TIMESTAMP
+  assinatura_expira_em : TIMESTAMP
+  alerta_vencimento_proximo_enviado_em : TIMESTAMP
+  alerta_falha_pagamento_enviado_em : TIMESTAMP
+  created_at, updated_at : TIMESTAMP
+}
+
+entity users {
+  * id : BIGINT <<PK>>
+  --
+  agencia_id : BIGINT <<FK>>
+  * perfil_acesso : ENUM('admin_global','consultor_admin','consultor_padrao','startup')
+  permissoes : JSON
+  * status : ENUM('pendente','ativo','inativo') = 'ativo'
+  * name : VARCHAR(255)
+  * email : VARCHAR(255) <<UK>>
+  email_verified_at : TIMESTAMP
+  password : VARCHAR(255)
+  convite_token : VARCHAR(64) <<UK>>
+  convite_codigo_criptografado : TEXT
+  convite_expira_em : TIMESTAMP
+  * convite_tentativas : TINYINT UNSIGNED = 0
+  convidado_por_id : BIGINT <<IDX>>
+  remember_token : VARCHAR(100)
+  created_at, updated_at : TIMESTAMP
+}
+
+entity personal_access_tokens {
+  * id : BIGINT <<PK>>
+  --
+  * tokenable_type : VARCHAR(255)
+  * tokenable_id : BIGINT
+  * name : TEXT
+  * token : VARCHAR(64) <<UK>>
+  abilities : TEXT
+  last_used_at : TIMESTAMP
+  expires_at : TIMESTAMP <<IDX>>
+  created_at, updated_at : TIMESTAMP
+}
+
+entity password_reset_tokens {
+  * email : VARCHAR(255) <<PK>>
+  --
+  * token : VARCHAR(255)
+  created_at : TIMESTAMP
+}
+
+entity email_verificacoes_cadastro {
+  * id : BIGINT <<PK>>
+  --
+  * email : VARCHAR(255) <<UK>>
+  codigo_hash : VARCHAR(255)
+  codigo_expira_em : TIMESTAMP
+  * tentativas : TINYINT UNSIGNED = 0
+  ultimo_envio_em : TIMESTAMP
+  verification_token_hash : VARCHAR(64) <<IDX>>
+  token_expira_em : TIMESTAMP
+  verificado_em : TIMESTAMP
+  consumido_em : TIMESTAMP
+  created_at, updated_at : TIMESTAMP
+}
+
+entity documentos_legais {
+  * id : BIGINT <<PK>>
+  --
+  * tipo : VARCHAR(40)
+  * versao : VARCHAR(20)
+  * titulo : VARCHAR(180)
+  * conteudo_json : LONGTEXT
+  * hash_sha256 : VARCHAR(64)
+  vigente_tipo : VARCHAR(40) <<UK>>
+  publicado_em : TIMESTAMP
+  created_at : TIMESTAMP
+  ..
+  UK (tipo, versao)
+}
+
+entity termos_aceites {
+  * id : BIGINT <<PK>>
+  --
+  user_id : BIGINT <<FK>>
+  agencia_id : BIGINT <<FK>>
+  * titular_email_hmac : VARCHAR(64) <<IDX>>
+  * hmac_chave_id : VARCHAR(32)
+  * documento_termos_id : BIGINT <<FK>>
+  * documento_privacidade_id : BIGINT <<FK>>
+  * versao_termos : VARCHAR(20)
+  * versao_privacidade : VARCHAR(20)
+  * hash_termos : VARCHAR(64)
+  * hash_privacidade : VARCHAR(64)
+  aceito_em : TIMESTAMP
+  retencao_ate : TIMESTAMP <<IDX>>
+  * preservacao_excepcional : BOOLEAN = false
+  ip_address : VARCHAR(45)
+  user_agent : TEXT
+  created_at : TIMESTAMP
+}
+
+' ================= CARTEIRA DE STARTUPS =================
+entity startups {
+  * id : BIGINT <<PK>>
+  --
+  * agencia_id : BIGINT <<FK>>
+  * cnpj : VARCHAR(18)
+  * razao_social : VARCHAR(255)
+  nome_fantasia : VARCHAR(255)
+  data_abertura : DATE
+  email : VARCHAR(255)
+  telefone : VARCHAR(255)
+  cep : VARCHAR(255)
+  logradouro : VARCHAR(255)
+  numero : VARCHAR(255)
+  bairro : VARCHAR(255)
+  cidade : VARCHAR(255)
+  estado : VARCHAR(2)
+  porte : VARCHAR(255)
+  regime_tributario : VARCHAR(255)
+  nicho_atuacao : VARCHAR(255)
+  pitch : TEXT
+  created_at, updated_at : TIMESTAMP
+  deleted_at : TIMESTAMP
+  ..
+  UK (agencia_id, cnpj)
+}
+
+entity startup_portal_acessos {
+  * id : BIGINT <<PK>>
+  --
+  * startup_id : BIGINT <<FK>> <<UK>>
+  * agencia_id : BIGINT <<FK>>
+  * login : VARCHAR(60) <<UK>>
+  * password : VARCHAR(255)
+  * ativo : BOOLEAN = true
+  ultimo_acesso_em : TIMESTAMP
+  created_at, updated_at : TIMESTAMP
+}
+
+' ================= EDITAIS, FAVORITOS E ALERTAS =================
+entity editals {
+  * id : BIGINT <<PK>>
+  --
+  external_id : VARCHAR(255) <<UK>>
+  * title : VARCHAR(255)
+  source_url : TEXT
+  original_file_path : TEXT
+  min_budget : DECIMAL(15,2)
+  max_budget : DECIMAL(15,2)
+  deadline : DATETIME <<IDX>>
+  open_date : DATETIME
+  result_date : DATETIME
+  published_at : DATETIME
+  * status : ENUM('active','closed') = 'active'
+  * ai_analyzed : BOOLEAN = false
+  ai_match : INT
+  ai_trl : VARCHAR(255)
+  ai_faturamento : VARCHAR(255)
+  ai_nicho : VARCHAR(255)
+  ai_diagnosis : JSON
+  objetivo : TEXT
+  conteudo_completo : LONGTEXT
+  condicao_financiamento : VARCHAR(255)
+  operacao : VARCHAR(255)
+  publico : VARCHAR(255)
+  * fonte : VARCHAR(255) = 'FINEP' <<IDX>>
+  documentos : JSON
+  regiao : VARCHAR(255)
+  nicho_tema : VARCHAR(255)
+  created_at, updated_at : TIMESTAMP
+  ..
+  IDX (status), IDX (status, fonte)
+}
+
+entity edital_favoritos {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK>>
+  * edital_id : BIGINT <<FK>>
+  startup_id : BIGINT <<FK>>
+  created_at, updated_at : TIMESTAMP
+  ..
+  IDX (user_id, edital_id), IDX (user_id, startup_id)
+}
+
+entity alerta_matches {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK>>
+  * startup_id : BIGINT <<FK>>
+  * edital_id : BIGINT <<FK>>
+  * score_match : INT = 0
+  * titulo : VARCHAR(255)
+  * mensagem : TEXT
+  criterios : JSON
+  * lido : BOOLEAN = false
+  created_at, updated_at : TIMESTAMP
+  ..
+  UK (user_id, startup_id, edital_id)
+  IDX (user_id, lido), IDX (startup_id, lido)
+}
+
+entity alerta_prazos {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK>>
+  startup_id : BIGINT <<FK>>
+  * edital_id : BIGINT <<FK>>
+  kanban_card_id : BIGINT <<FK>>
+  * tipo_prazo : VARCHAR(255) = 'submissao'
+  * data_limite : DATETIME <<IDX>>
+  * dias_restantes : INT
+  * nivel_urgencia : VARCHAR(255) <<IDX>>
+  * titulo : VARCHAR(255)
+  * mensagem : TEXT
+  * lido : BOOLEAN = false
+  * email_enviado : BOOLEAN = false
+  email_enviado_em : DATETIME
+  created_at, updated_at : TIMESTAMP
+  ..
+  UK (user_id, edital_id, nivel_urgencia)
+  IDX (user_id, lido), IDX (startup_id, lido)
+}
+
+' ================= KANBAN =================
+entity kanban_boards {
+  * id : BIGINT <<PK>>
+  --
+  agencia_id : BIGINT <<FK>>
+  * title : VARCHAR(255) = 'Pipeline de Editais'
+  created_at, updated_at : TIMESTAMP
+}
+
+entity kanban_columns {
+  * id : BIGINT <<PK>>
+  --
+  * board_id : BIGINT <<FK>>
+  * title : VARCHAR(255)
+  * position : DOUBLE = 1.0
+  slug : VARCHAR(255)
+  created_at, updated_at : TIMESTAMP
+}
+
+entity kanban_cards {
+  * id : BIGINT <<PK>>
+  --
+  * board_id : BIGINT <<FK>>
+  * column_id : BIGINT <<FK>>
+  edital_id : BIGINT <<FK>>
+  startup_id : BIGINT <<FK>>
+  * title : VARCHAR(255)
+  description : TEXT
+  startup_name : VARCHAR(255)
+  * position : DOUBLE = 65536.0
+  metadata : JSON
+  created_at, updated_at : TIMESTAMP
+  ..
+  IDX (column_id, position)
+}
+
+entity kanban_anexos {
+  * id : BIGINT <<PK>>
+  --
+  * card_id : BIGINT <<FK>>
+  * nome_arquivo : TEXT
+  * disco : VARCHAR(255)
+  * caminho : VARCHAR(255)
+  * tamanho_bytes : BIGINT UNSIGNED = 0
+  mime_type : VARCHAR(255)
+  created_at, updated_at : TIMESTAMP
+}
+
+entity kanban_exclusoes_pendentes {
+  * id : BIGINT <<PK>>
+  --
+  * disco : VARCHAR(255)
+  * caminho : VARCHAR(255)
+}
+
+' ================= MINUTAS =================
+entity minutas {
+  * id : BIGINT <<PK>>
+  --
+  * startup_id : BIGINT <<FK>>
+  * edital_id : BIGINT <<FK>>
+  user_id : BIGINT <<FK>>
+  kanban_card_id : BIGINT <<FK>>
+  * versao : INT UNSIGNED = 1
+  * origem : ENUM('ia','manual') = 'ia'
+  parent_minuta_id : BIGINT <<FK>>
+  titulo_projeto : VARCHAR(255)
+  ideia_projeto : TEXT
+  * conteudo_gerado : LONGTEXT
+  secoes_estruturadas : JSON
+  * status : VARCHAR(255) = 'concluido'
+  modelo_ia_usado : VARCHAR(255)
+  autor_nome : VARCHAR(255)
+  created_at, updated_at : TIMESTAMP
+  deleted_at : TIMESTAMP
+  ..
+  UK (startup_id, edital_id, versao)
+}
+
+' ================= RELACIONAMENTOS (FK físicas) =================
+' ON DELETE indicado no rótulo: CASCADE | SET NULL | RESTRICT
+planos |o--o{ agencias : "plano_id\nSET NULL"
+planos |o--o{ agencias : "plano_upgrade_pendente_id\nSET NULL"
+planos |o--o{ agencias : "plano_agendado_id\nSET NULL"
+
+agencias |o--o{ users : "agencia_id\nCASCADE"
+agencias ||--o{ startups : "agencia_id\nCASCADE"
+agencias ||--o{ startup_portal_acessos : "agencia_id\nCASCADE"
+agencias |o--o{ kanban_boards : "agencia_id\nCASCADE"
+agencias |o--o{ termos_aceites : "agencia_id\nSET NULL"
+
+users |o--o{ termos_aceites : "user_id\nSET NULL"
+documentos_legais ||--o{ termos_aceites : "documento_termos_id\nRESTRICT"
+documentos_legais ||--o{ termos_aceites : "documento_privacidade_id\nRESTRICT"
+
+startups ||--o| startup_portal_acessos : "startup_id (UK)\nCASCADE"
+
+kanban_boards ||--o{ kanban_columns : "board_id\nCASCADE"
+kanban_boards ||--o{ kanban_cards : "board_id\nCASCADE"
+kanban_columns ||--o{ kanban_cards : "column_id\nCASCADE"
+editals |o--o{ kanban_cards : "edital_id\nSET NULL"
+startups |o--o{ kanban_cards : "startup_id\nSET NULL"
+kanban_cards ||--o{ kanban_anexos : "card_id\nCASCADE"
+
+startups ||--o{ minutas : "startup_id\nCASCADE"
+editals ||--o{ minutas : "edital_id\nCASCADE"
+users |o--o{ minutas : "user_id\nSET NULL"
+kanban_cards |o--o{ minutas : "kanban_card_id\nSET NULL"
+minutas |o--o{ minutas : "parent_minuta_id\nSET NULL"
+
+users ||--o{ edital_favoritos : "user_id\nCASCADE"
+editals ||--o{ edital_favoritos : "edital_id\nCASCADE"
+startups |o--o{ edital_favoritos : "startup_id\nCASCADE"
+
+users ||--o{ alerta_matches : "user_id\nCASCADE"
+startups ||--o{ alerta_matches : "startup_id\nCASCADE"
+editals ||--o{ alerta_matches : "edital_id\nCASCADE"
+
+users ||--o{ alerta_prazos : "user_id\nCASCADE"
+startups |o--o{ alerta_prazos : "startup_id\nSET NULL"
+editals ||--o{ alerta_prazos : "edital_id\nCASCADE"
+kanban_cards |o--o{ alerta_prazos : "kanban_card_id\nSET NULL"
+
+' ================= LIGAÇÕES LÓGICAS (sem FK no banco) =================
+users .. personal_access_tokens : "tokenable (polimórfica)"
+startup_portal_acessos .. personal_access_tokens : "tokenable (polimórfica)"
+users .. password_reset_tokens : "email"
+
+note bottom of kanban_exclusoes_pendentes
+  Fila de arquivos físicos a apagar.
+  Sem FK de propósito: a linha precisa
+  sobreviver à exclusão do card.
+end note
+@enduml

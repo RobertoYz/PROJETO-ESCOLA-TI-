@@ -1,0 +1,64 @@
+@startuml UC02B_Consultor_Startups_Kanban
+skinparam monochrome true
+skinparam shadowing false
+skinparam actorStyle stick
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+left to right direction
+title Anjo Nexus - Consultor (parte B): carteira de startups e Kanban
+
+actor "Consultor" as Consultor
+actor "BrasilAPI / ReceitaWS" as Receita <<sistema>>
+
+rectangle "Anjo Nexus" {
+  package "Carteira de startups" {
+    usecase "UC23 Listar startups\nda carteira" as UC23
+    usecase "UC24 Cadastrar startup\n--\npontos de extensão:\nbuscar CNPJ" as UC24
+    usecase "UC25 Consultar dados\ndo CNPJ" as UC25
+    usecase "UC26 Editar startup\n--\npontos de extensão:\nsincronizar com a Receita" as UC26
+    usecase "UC27 Excluir startup" as UC27
+    usecase "UC28 Configurar acesso\nda startup ao portal" as UC28
+  }
+  package "Kanban de processos" {
+    usecase "UC29 Visualizar quadro\nKanban da startup" as UC29
+    usecase "UC30 Criar card" as UC30
+    usecase "UC31 Mover card" as UC31
+    usecase "UC32 Editar card,\nprazo e anexos" as UC32
+    usecase "UC33 Excluir card" as UC33
+    usecase "UC34 Gerenciar arquivos\nda startup" as UC34
+  }
+}
+
+Consultor -- UC23
+Consultor -- UC24
+Consultor -- UC26
+Consultor -- UC27
+Consultor -- UC28
+Consultor -- UC29
+Consultor -- UC30
+Consultor -- UC31
+Consultor -- UC32
+Consultor -- UC33
+Consultor -- UC34
+UC25 ..> UC24 : <<extend>>\n[usuário informa CNPJ\ne pede a busca]
+UC25 ..> UC26 : <<extend>>\n[usuário pede\nsincronização]
+UC25 -- Receita
+note "{requer startups.criar_editar}" as N1
+N1 .. UC24
+N1 .. UC26
+N1 .. UC28
+
+note "{requer startups.excluir}" as N2
+N2 .. UC27
+
+note "{requer kanban.gerenciar}" as N3
+N3 .. UC30
+N3 .. UC31
+N3 .. UC32
+N3 .. UC33
+
+note bottom of UC34
+  Listar e baixar: qualquer consultor.
+  Excluir arquivo: {requer kanban.gerenciar}
+end note
+@enduml

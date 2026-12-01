@@ -1,0 +1,21 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart LR
+    Consultor["«ator»<br/>Consultor"]
+    IA["«sistema»<br/>Provedores de IA<br/>(Gemini, DeepSeek, Groq)"]
+
+    subgraph Sistema["Anjo Nexus"]
+        UC35(["UC35 Gerar minuta com IA<br/>{requer minutas.gerenciar}<br/>{cota mensal do plano}"])
+        UC36(["UC36 Consultar minutas e versões<br/>pontos de extensão: editar, exportar, excluir"])
+        UC37(["UC37 Editar minuta e salvar nova versão<br/>{requer minutas.gerenciar}"])
+        UC38(["UC38 Exportar minuta (DOCX ou PDF)"])
+        UC39(["UC39 Excluir versão de minuta<br/>{requer minutas.gerenciar}"])
+    end
+
+    Consultor --- UC35
+    Consultor --- UC36
+
+    UC37 -. "«extend»" .-> UC36
+    UC38 -. "«extend»" .-> UC36
+    UC39 -. "«extend»" .-> UC36
+
+    UC35 --- IA

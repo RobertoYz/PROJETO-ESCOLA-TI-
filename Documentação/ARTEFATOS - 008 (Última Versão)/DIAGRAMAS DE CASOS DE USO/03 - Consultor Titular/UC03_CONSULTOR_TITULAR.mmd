@@ -1,0 +1,30 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart LR
+    Consultor["«ator»<br/>Consultor"]
+    Titular["«ator»<br/>Consultor Titular"]
+    Abacate["«sistema»<br/>Gateway AbacatePay"]
+
+    Titular -- "generalização" --> Consultor
+
+    subgraph Sistema["Anjo Nexus"]
+        UC46(["UC46 Visualizar assinatura e consumo de cotas<br/>pontos de extensão: renovar,<br/>alterar forma de pagamento, cancelar downgrade"])
+        UC47(["UC47 Renovar assinatura"])
+        UC48(["UC48 Alterar forma de pagamento"])
+        UC49(["UC49 Simular troca de plano"])
+        UC50(["UC50 Trocar plano (upgrade ou downgrade)"])
+        UC51(["UC51 Cancelar downgrade agendado"])
+        UC52(["UC52 Cancelar conta (exclusão LGPD)<br/>{exige senha atual e ciência LGPD}"])
+    end
+
+    Titular --- UC46
+    Titular --- UC50
+    Titular --- UC52
+
+    UC47 -. "«extend» [faltam 5 dias ou menos ou assinatura vencida]" .-> UC46
+    UC48 -. "«extend»" .-> UC46
+    UC51 -. "«extend» [há downgrade agendado]" .-> UC46
+    UC50 -. "«include»" .-> UC49
+
+    UC47 --- Abacate
+    UC48 --- Abacate
+    UC50 --- Abacate

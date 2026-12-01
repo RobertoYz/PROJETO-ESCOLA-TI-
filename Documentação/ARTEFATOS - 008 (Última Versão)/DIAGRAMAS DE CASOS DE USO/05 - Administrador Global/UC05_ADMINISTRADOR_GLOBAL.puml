@@ -1,0 +1,51 @@
+@startuml UC05_Administrador_Global
+skinparam monochrome true
+skinparam shadowing false
+skinparam actorStyle stick
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+left to right direction
+title Anjo Nexus - Casos de uso do Administrador Global
+
+actor "Usuário Autenticado" as Autenticado
+actor "Administrador Global" as Admin
+actor "Portais de Fomento\n(FINEP e FAPs)" as Portais <<sistema>>
+
+Admin -up-|> Autenticado
+
+rectangle "Anjo Nexus" {
+  package "Painel administrativo" {
+    usecase "UC56 Visualizar dashboard\nde métricas" as UC56
+  }
+  package "Consultorias" {
+    usecase "UC57 Listar consultorias\n--\npontos de extensão:\nalterar status\najustar plano\nexcluir" as UC57
+    usecase "UC58 Suspender ou reativar\nconsultoria" as UC58
+    usecase "UC59 Ajustar plano\nda consultoria" as UC59
+    usecase "UC60 Excluir consultoria" as UC60
+  }
+  package "Radares de editais" {
+    usecase "UC61 Monitorar radares" as UC61
+    usecase "UC62 Visualizar detalhes\ndo radar" as UC62
+    usecase "UC63 Sincronizar radar\nmanualmente" as UC63
+    usecase "UC64 Capturar e gravar\neditais da fonte" as UC64
+  }
+}
+
+Admin -- UC56
+Admin -- UC57
+Admin -- UC61
+Admin -- UC62
+Admin -- UC63
+UC58 ..> UC57 : <<extend>>
+UC59 ..> UC57 : <<extend>>
+UC60 ..> UC57 : <<extend>>
+UC63 ..> UC64 : <<include>>
+
+UC61 -- Portais
+UC62 -- Portais
+UC64 -- Portais
+note bottom of UC60
+  {exclusão física em cascata,
+  em transação}
+end note
+@enduml

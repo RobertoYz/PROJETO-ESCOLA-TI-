@@ -1,0 +1,39 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart LR
+    Visitante["«ator»<br/>Visitante"]
+    Abacate["«sistema»<br/>Gateway AbacatePay"]
+    Smtp["«sistema»<br/>Servidor SMTP"]
+
+    subgraph Sistema["Anjo Nexus"]
+        UC01(["UC01 Consultar planos de assinatura"])
+        UC02(["UC02 Cadastrar consultoria"])
+        UC03(["UC03 Confirmar e-mail por código"])
+        UC04(["UC04 Aceitar Termos de Uso e Política de Privacidade"])
+        UC05(["UC05 Gerar cobrança da assinatura"])
+        UC06(["UC06 Fazer login<br/>ponto de extensão: pagamento pendente"])
+        UC07(["UC07 Consultar cobrança pendente<br/>pontos de extensão: gerar nova cobrança, cancelar cadastro"])
+        UC08(["UC08 Gerar nova cobrança ou trocar plano"])
+        UC09(["UC09 Cancelar cadastro pendente"])
+        UC10(["UC10 Recuperar senha"])
+        UC11(["UC11 Ativar convite de equipe"])
+    end
+
+    Visitante --- UC01
+    Visitante --- UC02
+    Visitante --- UC06
+    Visitante --- UC10
+    Visitante --- UC11
+
+    UC02 -. "«include»" .-> UC03
+    UC02 -. "«include»" .-> UC04
+    UC02 -. "«include»" .-> UC05
+    UC08 -. "«include»" .-> UC05
+
+    UC07 -. "«extend» [pagamento pendente]" .-> UC06
+    UC08 -. "«extend» [cobrança expirada ou troca de plano]" .-> UC07
+    UC09 -. "«extend» [usuário desiste]" .-> UC07
+
+    UC03 --- Smtp
+    UC10 --- Smtp
+    UC05 --- Abacate
+    UC07 --- Abacate

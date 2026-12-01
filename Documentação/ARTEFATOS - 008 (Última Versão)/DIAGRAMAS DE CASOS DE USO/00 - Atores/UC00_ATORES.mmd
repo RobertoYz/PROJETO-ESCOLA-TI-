@@ -1,0 +1,21 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart BT
+    %% Mermaid não possui diagrama de casos de uso nativo.
+    %% Atores representados como nós; a seta rotulada "generalização" indica generalização.
+    Visitante["«ator»<br/>Visitante"]
+    Autenticado["«ator»<br/>Usuário Autenticado<br/>{abstract}"]
+    Consultor["«ator»<br/>Consultor"]
+    Titular["«ator»<br/>Consultor Titular"]
+    Admin["«ator»<br/>Administrador Global"]
+    Startup["«ator»<br/>Startup"]
+
+    Cron["«sistema»<br/>Agendador (Cron)"]
+    Abacate["«sistema»<br/>Gateway AbacatePay"]
+    Smtp["«sistema»<br/>Servidor SMTP"]
+    IA["«sistema»<br/>Provedores de IA<br/>(Gemini, DeepSeek, Groq)"]
+    Receita["«sistema»<br/>BrasilAPI / ReceitaWS"]
+    Portais["«sistema»<br/>Portais de Fomento<br/>(FINEP e FAPs)"]
+
+    Consultor -- "generalização" --> Autenticado
+    Admin -- "generalização" --> Autenticado
+    Titular -- "generalização" --> Consultor

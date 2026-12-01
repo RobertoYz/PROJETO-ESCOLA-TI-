@@ -1,0 +1,29 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart LR
+    Cron["«sistema»<br/>Agendador (Cron)"]
+    Abacate["«sistema»<br/>Gateway AbacatePay"]
+    Portais["«sistema»<br/>Portais de Fomento<br/>(FINEP e FAPs)"]
+    Smtp["«sistema»<br/>Servidor SMTP"]
+
+    subgraph Sistema["Anjo Nexus"]
+        UC65(["UC65 Sincronizar radares de editais<br/>03:30 a 05:30, uma fonte a cada 15 min"])
+        UC64(["UC64 Capturar e gravar editais da fonte"])
+        UC66(["UC66 Processar ciclo de assinaturas<br/>03:00"])
+        UC67(["UC67 Aplicar downgrades agendados<br/>02:55"])
+        UC68(["UC68 Limpar verificações de e-mail vencidas<br/>03:10"])
+        UC69(["UC69 Expurgar aceites de termos vencidos<br/>03:25"])
+        UC70(["UC70 Limpar arquivos pendentes do Kanban<br/>de hora em hora"])
+        UC71(["UC71 Processar confirmação de pagamento<br/>{segredo do webhook obrigatório}"])
+    end
+
+    Cron --- UC65
+    Cron --- UC66
+    Cron --- UC67
+    Cron --- UC68
+    Cron --- UC69
+    Cron --- UC70
+    Abacate --- UC71
+
+    UC65 -. "«include»" .-> UC64
+    UC64 --- Portais
+    UC66 --- Smtp

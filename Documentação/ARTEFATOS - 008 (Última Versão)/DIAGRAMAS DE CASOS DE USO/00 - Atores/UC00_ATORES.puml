@@ -1,0 +1,45 @@
+@startuml UC00_Atores
+skinparam monochrome true
+skinparam shadowing false
+skinparam actorStyle stick
+skinparam defaultFontName Arial
+title Anjo Nexus - Atores e generalizações
+
+actor "Visitante" as Visitante
+actor "Usuário Autenticado\n{abstract}" as Autenticado
+actor "Consultor" as Consultor
+actor "Consultor Titular" as Titular
+actor "Administrador Global" as Admin
+actor "Startup" as Startup
+
+actor "Agendador (Cron)" as Cron <<sistema>>
+actor "Gateway AbacatePay" as Abacate <<sistema>>
+actor "Servidor SMTP" as Smtp <<sistema>>
+actor "Provedores de IA\n(Gemini, DeepSeek, Groq)" as IA <<sistema>>
+actor "BrasilAPI / ReceitaWS" as Receita <<sistema>>
+actor "Portais de Fomento\n(FINEP e FAPs)" as Portais <<sistema>>
+
+Consultor -up-|> Autenticado
+Admin -up-|> Autenticado
+Titular -up-|> Consultor
+
+note right of Consultor
+  Executa cada caso de uso conforme as
+  permissões recebidas do titular:
+  startups.criar_editar, startups.excluir,
+  kanban.gerenciar, minutas.gerenciar,
+  equipe.gerenciar
+end note
+
+note right of Titular
+  Usuário cujo id está em agencias.owner_id.
+  Tem todas as permissões e é o único que
+  gerencia assinatura e cancela a conta.
+end note
+
+note bottom of Startup
+  Autentica-se pela tabela
+  startup_portal_acessos (não é um User).
+  Acesso somente leitura.
+end note
+@enduml

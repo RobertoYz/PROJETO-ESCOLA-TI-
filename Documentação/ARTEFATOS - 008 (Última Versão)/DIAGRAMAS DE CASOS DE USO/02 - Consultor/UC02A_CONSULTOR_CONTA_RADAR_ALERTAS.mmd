@@ -1,0 +1,35 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart LR
+    Autenticado["«ator»<br/>Usuário Autenticado<br/>{abstract}"]
+    Consultor["«ator»<br/>Consultor"]
+    Smtp["«sistema»<br/>Servidor SMTP"]
+
+    Consultor -- "generalização" --> Autenticado
+
+    subgraph Sistema["Anjo Nexus"]
+        UC12(["UC12 Encerrar sessão"])
+        UC13(["UC13 Atualizar perfil do usuário"])
+        UC14(["UC14 Selecionar startup ativa"])
+        UC15(["UC15 Pesquisar editais no Radar"])
+        UC16(["UC16 Visualizar detalhes do edital<br/>pontos de extensão: favoritar, enviar ao Kanban"])
+        UC17(["UC17 Favoritar edital"])
+        UC18(["UC18 Enviar edital para o Kanban<br/>{requer kanban.gerenciar}"])
+        UC19(["UC19 Consultar alertas de compatibilidade"])
+        UC20(["UC20 Consultar alertas de prazo crítico<br/>ponto de extensão: enviar por e-mail"])
+        UC21(["UC21 Enviar alerta de prazo por e-mail"])
+        UC22(["UC22 Baixar aplicativo Android"])
+    end
+
+    Autenticado --- UC12
+    Autenticado --- UC13
+    Consultor --- UC14
+    Consultor --- UC15
+    Consultor --- UC16
+    Consultor --- UC19
+    Consultor --- UC20
+    Consultor --- UC22
+
+    UC17 -. "«extend»" .-> UC16
+    UC18 -. "«extend» [startup ativa selecionada]" .-> UC16
+    UC21 -. "«extend»" .-> UC20
+    UC21 --- Smtp

@@ -1,0 +1,74 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart TB
+    %% Cada subgrafo representa uma raia. Losango = decisão; o losango "fusão" junta caminhos.
+    Inicio((" "))
+
+    subgraph C1["Consultor"]
+        A1["Selecionar startup ativa"]
+        A2["Escolher processo do Kanban (card ligado a um edital)"]
+        A3["Escrever a ideia do projeto (mínimo de 15 caracteres)"]
+        A4["Pedir geração da minuta"]
+    end
+
+    subgraph S1["Anjo Nexus"]
+        D1{"Assinatura ativa e permissão minutas.gerenciar?"}
+        B1["Recusar com 403"]
+        D2{"Ainda há crédito de minutas por IA no mês?"}
+        B2["Informar limite atingido e sugerir upgrade"]
+        B3["Montar contexto com dados da startup, do edital e a ideia"]
+    end
+
+    subgraph IA["Provedores de IA"]
+        P1["Gemini gera o texto"]
+        P2["DeepSeek gera o texto"]
+        P3["Groq gera o texto"]
+    end
+
+    subgraph S2["Anjo Nexus"]
+        R1{"Resposta válida?"}
+        R2{"Resposta válida?"}
+        R3{"Resposta válida?"}
+        B4["Gerar texto pelo motor determinístico local"]
+        M1{"fusão"}
+        B5["Gravar minuta na próxima versão (origem = ia, modelo usado, autor)"]
+        B6["Exibir texto no editor"]
+    end
+
+    subgraph C2["Consultor"]
+        D3{"Quer alterar o texto?"}
+        A5["Editar no editor e salvar"]
+        D4{"Próxima ação?"}
+        A6["Copiar o texto para a área de transferência"]
+        A7["Escolher DOCX ou PDF"]
+        A8["Baixar arquivo"]
+    end
+
+    subgraph S3["Anjo Nexus"]
+        B7["Gravar nova versão (origem = manual, versão + 1, parent = versão anterior)"]
+        B8["Gerar arquivo da versão aberta (OpenXML ou Dompdf)"]
+    end
+
+    Fim1@{ shape: fr-circ, label: " " }
+    Fim2@{ shape: fr-circ, label: " " }
+    Fim3@{ shape: fr-circ, label: " " }
+
+    Inicio --> A1 --> A2 --> A3 --> A4 --> D1
+    D1 -- "não" --> B1 --> Fim1
+    D1 -- "sim" --> D2
+    D2 -- "não" --> B2 --> Fim2
+    D2 -- "sim" --> B3 --> P1 --> R1
+    R1 -- "sim" --> M1
+    R1 -- "não" --> P2 --> R2
+    R2 -- "sim" --> M1
+    R2 -- "não" --> P3 --> R3
+    R3 -- "sim" --> M1
+    R3 -- "não" --> B4 --> M1
+    M1 --> B5 --> B6 --> D3
+    D3 -- "sim" --> A5 --> B7 --> D3
+    D3 -- "não" --> D4
+    D4 -- "copiar" --> A6 --> Fim3
+    D4 -- "exportar" --> A7 --> B8 --> A8 --> Fim3
+    D4 -- "encerrar" --> Fim3
+
+    classDef inicial fill:#000,stroke:#000
+    class Inicio inicial

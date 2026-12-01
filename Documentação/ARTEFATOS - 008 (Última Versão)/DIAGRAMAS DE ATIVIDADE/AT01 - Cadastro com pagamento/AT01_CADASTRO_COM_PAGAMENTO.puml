@@ -1,0 +1,84 @@
+@startuml AT01_Cadastro_com_Pagamento
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+title Anjo Nexus - Atividade AT01: cadastro da consultoria com pagamento
+
+|Visitante|
+start
+:Informar nome da consultoria,\nnome do titular, e-mail e senha;
+:Ler e aceitar Termos de Uso\ne Política de Privacidade vigentes;
+:Pedir código de confirmação;
+
+|Anjo Nexus|
+:Validar formato e disponibilidade do e-mail;
+if (E-mail disponível?) then (não)
+  :Informar que o e-mail\njá está em uso;
+  stop
+else (sim)
+endif
+
+repeat
+  :Gerar código de 6 dígitos\n(validade de 15 minutos);
+  :Enviar código por e-mail;
+  |Visitante|
+  repeat
+    :Digitar o código recebido;
+    |Anjo Nexus|
+    :Conferir código;
+    backward:Somar uma tentativa\ne pedir novamente;
+  repeat while (Código incorreto e\nmenos de 5 tentativas?) is (sim) not (não)
+repeat while (Código correto?) is (não: bloqueado\nou expirado)
+->sim;
+:Emitir token de verificação\nde uso único;
+
+|Visitante|
+:Escolher plano de assinatura;
+:Escolher forma de pagamento\n(PIX ou cartão);
+:Confirmar cadastro;
+
+|Anjo Nexus|
+:Iniciar transação no banco;
+:Consumir token de verificação\ne validar aceite dos termos;
+:Criar agência (status pendente)\ne usuário titular (owner);
+:Pedir criação da cobrança;
+
+|AbacatePay|
+:Criar cobrança e devolver\nlink de pagamento;
+
+|Anjo Nexus|
+if (Cobrança criada?) then (não)
+  :Desfazer a transação\n(nada fica gravado);
+  :Informar falha no pagamento;
+  stop
+else (sim)
+  :Registrar aceite dos termos\n(versões, hashes, HMAC do e-mail);
+  :Gravar link e validade de 60 minutos;
+  :Confirmar transação;
+endif
+
+|Visitante|
+:Pagar no checkout do AbacatePay;
+
+|AbacatePay|
+:Enviar webhook com\na situação do pagamento;
+
+|Anjo Nexus|
+if (Segredo do webhook válido?) then (não)
+  :Recusar com 401;
+  stop
+else (sim)
+endif
+if (Pagamento aprovado?) then (sim)
+  :Ativar assinatura por 30 dias;
+  :Liberar acesso completo no login;
+else (não)
+  :Manter cadastro pendente;
+  note right
+    O usuário regulariza pelo login
+    (UC07 a UC09). Se nunca pagar,
+    o cron apaga a conta em 3 dias.
+  end note
+endif
+stop
+@enduml
