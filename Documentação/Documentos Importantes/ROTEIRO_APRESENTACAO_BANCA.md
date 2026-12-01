@@ -18,7 +18,7 @@ graph TD
         ApacheHtaccess --> FrontCache[📦 SessionStorage 10min Perfil/Assinatura + Trava 6h Alertas]
     end
 
-    subgraph "Backend - Laravel 11 / PHP 8.2+ (Stateless)"
+    subgraph "Backend - Laravel 12 / PHP 8.2+ (Stateless)"
         API_Gateway --> Controller[Controllers & Middlewares de Segurança]
         Controller --> CheckPagamento[🔒 CheckPagamentoAtivo com Eager Loading]
         CheckPagamento --> Services[Camada de Serviços Especializados]
@@ -39,6 +39,15 @@ graph TD
         Spiders -->|XPath Semântico| FAPS[FAPESP / FAPESC / FAPERJ / FAPEG / FAPDF]
     end
 ```
+
+### Qual é o tipo de arquitetura adotada? (É Hexagonal?)
+Adotamos uma **Arquitetura em Camadas (Layered Architecture) com API REST desacoplada e Adapters** (também chamada de *Monólito Modular*):
+- **Cliente–Servidor Desacoplado:** O front-end (Web e App Android via Capacitor) é totalmente separado do back-end Laravel, comunicando-se apenas por JSON sobre HTTPS.
+- **Camadas no Back-end:** `Middlewares → Controllers + Policies → Services → Adapters → Models (Eloquent) → MySQL`.
+- **Não é Arquitetura Hexagonal pura** (onde o domínio ficaria 100% isolado do framework e do ORM sem usar Eloquent direto nos serviços), **mas aproveita o conceito de Adapters (Camada Anticorrupção)** para isolar serviços externos (AbacatePay, BrasilAPI/ReceitaWS e provedores de IA), evitando acoplamento direto com APIs de terceiros.
+
+🗣️ **Como falar na banca (15 segundos):**
+> *"Usamos uma arquitetura em camadas com API REST desacoplada: o front web e o app Capacitor consomem a API Laravel em camadas bem definidas — Middlewares, Controllers, Services e Models. Não chegamos a uma hexagonal pura porque usamos o Eloquent ORM direto nos serviços por produtividade, mas aplicamos Adapters como camada anticorrupção para isolar integrações externas como AbacatePay, ReceitaWS e as IAs."*
 
 ### Por que esta arquitetura foi adotada?
 1. **Stateless com Laravel Sanctum:** A autenticação via Bearer Tokens elimina dependência de sessões no servidor PHP, permitindo distribuição de carga horizontal imediata sem perda de sessão.
@@ -145,6 +154,8 @@ Para levar a plataforma para dispositivos móveis sem o custo astronômico de ma
 - **Resiliência e Fallback de Conexão:**
   - O arquivo `api.js` do app detecta se está no ambiente do app instalado ou no navegador web, direcionando as requisições autenticadas para o backend na nuvem com interceptação inteligente de erros 401/500.
 
+
+Para o aplicativo Android, usamos o Capacitor. Ele empacota o mesmo código do nosso sistema web dentro de um aplicativo nativo, com tela de abertura e barra de status próprias. Assim não precisamos manter dois sistemas diferentes, e o próprio GitHub Actions compila o APK automaticamente a cada atualização.
 ---
 
 ## 🧪 5. Estratégia de Testes Automatizados
@@ -177,7 +188,7 @@ Utilize este roteiro de **5 a 7 minutos** para guiar a fala de forma fluida, té
 
 ### ⏱️ Minuto 0:00 a 1:00 — Abertura e O Problema
 > *"Boa noite, professores e membros da banca. Nosso projeto se chama **Anjo Nexus**.*  
-> *No Brasil, existem mais de 5 bilhões de reais anuais disponíveis em editais públicos de inovação a fundo perdido (FINEP, FAPESC, FAPESP), mas mais de 70% das startups e consultorias perdem essas verbas por um motivo simples: a busca é fragmentada em dezenas de portais governamentais instáveis, os editais têm centenas de páginas em PDF e o prazo para submeter propostas é curto.*  
+> *No Brasil, existem mais de 5 bilhões de reais anuais disponíveis em editais públicos de inovação a fundo perdido (FINEP, FAPESC, FAPESP), mas mais de 70% das startups e consultorias perdem essas verbas por um motivo simples: a busca é fragmentada em dezenas de portais governamentais instáveis, os editais têm centenas de páginas em PDF e o prazo para submeter propostas é curto.*  E
 > *O Anjo Nexus nasce para resolver isso: nós automatizamos a coleta de editais, calculamos a compatibilidade de cada edital com o perfil da startup e geramos a minuta do projeto com inteligência artificial."*
 
 ### ⏱️ Minuto 1:00 a 2:30 — A Arquitetura e os Spiders
@@ -190,6 +201,9 @@ Utilize este roteiro de **5 a 7 minutos** para guiar a fala de forma fluida, té
 
 ### ⏱️ Minuto 2:30 a 3:30 — IA, Kanban e App Mobile (Capacitor)
 > *"Com os editais no banco, o consultor conecta a sua startup e o nosso algoritmo de **Match Inteligente** cruza CNAE, maturidade tecnológica (TRL) e porte financeiro.*  
+
+Resumo para a banca: "O TRL não é chutado nem calculado por fórmula genérica: no edital, ele é extraído diretamente do texto oficial por IA com regra estrita de não alucinação ('A definir' se não constar); no PDF, detectamos por Regex quando o edital exige justificativa de TRL; e na minuta, a IA projeta a evolução do TRL inicial ao TRL final com base no projeto (ou usa a base padrão TRL 3/4 → 7 no fallback determinístico)."
+
 > *O consultor joga a oportunidade para o nosso **Kanban visual**, onde ele pode anexar documentos, definir valores pleiteados e gerar a minuta técnica com IA (Google Gemini), que sintetiza rigorosamente as 11 seções obrigatórias de um plano de inovação governamental.*  
 > *Além da versão Web, empacotamos todo o ecossistema para dispositivos móveis usando **Capacitor**. Isso nos dá uma experiência nativa de alta fluidez no Android a partir de uma base de código unificada, com compilação 100% automatizada via esteira de CI/CD no GitHub Actions."*
 
@@ -230,7 +244,7 @@ npm run test:e2e
 cd "MVPs/Versão Atual/back"
 php artisan test --filter=AdminGlobalTest
 
-# 3. Executar o Teste de Carga e Concorrência (k6 via Docker):
+# 3. Executar o Teste de Carga e Concorrência (k6 via Docker no PowerShell):
 cd "MVPs/Versão Atual"
-docker run --rm -i -e EMAIL=teste@anjonexus.com.br -e SENHA=SenhaTeste123 grafana/k6 run - < testes-carga/teste-carga.js
+Get-Content -Raw testes-carga/teste-carga.js | docker run --rm -i -e EMAIL=teste@anjonexus.com.br -e SENHA=SenhaTeste123 grafana/k6 run -
 ```
