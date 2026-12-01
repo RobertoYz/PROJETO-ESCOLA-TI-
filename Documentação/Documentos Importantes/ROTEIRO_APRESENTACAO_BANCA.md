@@ -84,6 +84,9 @@ O script `testes-carga/teste-carga.js` simula usuários logados navegando (perfi
 
 **O argumento mais forte é o antes e depois:** com 13,6 s, a mesma conta daria 21 × 13,6 ≈ **285 requisições ao mesmo tempo** (impossível). Com 0,38 s, dá **8** (cabe).
 
+Em hospedagem compartilhada (HostGator), nenhum servidor único aguenta 1 milhão de usuários ao mesmo tempo ou por dia — o gargalo passa a ser hardware e plano de servidor. O que validamos e garantimos foi o código: tiramos o gargalo de 13,6s para 0,38s, tornamos a API stateless e com cache de borda. Então, se o volume subir para 1 milhão por dia, basta migrar para nuvem (AWS/GCP) com Load Balancer, CDN e réplicas de banco — sem precisar reescrever a aplicação.
+
+
 ### C. Limites que vocês mesmos documentaram (admitir se perguntarem)
 - O teste rodou no **Docker local**, não na HostGator. Os números indicam tendência, não a capacidade exata de produção (ADR 048).
 - No perfil `medio` houve **4,9% de falhas**. Elas vieram do servidor de teste (`php -S`), que recusa conexões quando os 8 processos estão ocupados, sem erro no Laravel (ADR 056).
@@ -156,6 +159,13 @@ Para levar a plataforma para dispositivos móveis sem o custo astronômico de ma
 
 
 Para o aplicativo Android, usamos o Capacitor. Ele empacota o mesmo código do nosso sistema web dentro de um aplicativo nativo, com tela de abertura e barra de status próprias. Assim não precisamos manter dois sistemas diferentes, e o próprio GitHub Actions compila o APK automaticamente a cada atualização.
+
+#### 📂 Como funciona no código e nos arquivos
+- **`MVPs/Versão Atual/mobile/capacitor.config.json`:** configura o app Android (`appId`: `br.gov.escola.anjonexus`, `appName`: `AnjoNexus Mobile`), aponta a pasta estática (`"webDir": "www"`), define `"server.url": "https://anjonexus.com.br/"` e configura os plugins nativos `SplashScreen` e `StatusBar`.
+- **`mobile/www/` → `mobile/android/`:** o código do `front/` é espelhado em `mobile/www/` e sincronizado com o projeto nativo Android (Gradle/Java) via `npx @capacitor/cli sync android`.
+- **`.github/workflows/build-apk.yml` (CI/CD):** a cada push, a esteira no GitHub copia `front/` para `mobile/www/`, sincroniza o Capacitor, executa `./gradlew assembleDebug` (JDK 21) e publica o `anjonexus.apk` atualizado direto em `front/downloads/anjonexus.apk`.
+
+
 ---
 
 ## 🧪 5. Estratégia de Testes Automatizados
