@@ -1,0 +1,25 @@
+@startuml UC04_Startup
+skinparam monochrome true
+skinparam shadowing false
+skinparam actorStyle stick
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+left to right direction
+title Anjo Nexus - Casos de uso da Startup (portal de acompanhamento)
+
+actor "Startup" as Startup
+
+rectangle "Anjo Nexus" {
+  usecase "UC53 Entrar no portal\nda startup" as UC53
+  usecase "UC54 Acompanhar processos\n(somente leitura)" as UC54
+  usecase "UC55 Sair do portal" as UC55
+}
+
+Startup -- UC53
+Startup -- UC54
+Startup -- UC55
+note right of UC54
+  {pré-condição: sessão aberta pelo UC53}
+  {o token só acessa /api/portal/*}
+end note
+@enduml

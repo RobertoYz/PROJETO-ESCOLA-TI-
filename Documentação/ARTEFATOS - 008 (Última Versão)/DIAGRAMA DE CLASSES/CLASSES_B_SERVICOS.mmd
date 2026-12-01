@@ -1,0 +1,253 @@
+%%{init: {'theme': 'neutral'}}%%
+classDiagram
+    direction LR
+
+    namespace Adapters {
+        class AbacatePayAdapter {
+            +paraPayloadCriacao(agencia, usuario, plano, urlRetorno, forma) array
+            +deRespostaCriacao(array resposta) array
+            +normalizarRetornoCobranca(array cobranca) array
+            +deWebhookPayload(array payload) array
+            +traduzirStatus(string statusExterno, string evento) string
+        }
+        class BrasilApiCnpjAdapter {
+            +deBrasilApi(array bruto, string digitos) array
+            +deReceitaWs(array bruto, string digitos) array
+            +paraRespostaApi(array dados) array
+            +padronizarPorte(string porte) string
+        }
+    }
+
+    namespace ServicosContaAssinatura {
+        class VerificacaoEmailCadastroService {
+            +enviarCodigo(string email, string nome) array
+            +verificarCodigo(string email, string codigo) array
+            +validarEConsumirToken(string email, string token) void
+        }
+        class TermoAceiteService {
+            +vigentes() Collection
+            +validar(Request requisicao) Collection
+            +registrar(User usuario, Collection documentos, Request requisicao) void
+            +iniciarRetencao(array usuarios) void
+            +publicarNovaVersao(tipo, versao, titulo, conteudo) DocumentoLegal
+        }
+        class AbacatePayService {
+            +gerarCobranca(agencia, usuario, plano, string forma, bool trocaPlano) array
+            +consultarStatusCobranca(string idTransacao) array
+            +estaExpirado(Agencia agencia) bool
+        }
+        class PlanoQuotaService {
+            +getUsageSummary(Agencia agencia) array
+            +assertCanCreateStartup(Agencia agencia) void
+            +obterResumoCotaEquipe(Agencia agencia) array
+            +validarLimiteEquipe(Agencia agencia, string acao) void
+        }
+        class TrocaPlanoService {
+            +simular(User usuario, Plano destino) array
+            +trocar(User usuario, Plano destino, string forma, string tipoSimulado) array
+            +cancelarDowngradeAgendado(User usuario) void
+            +aplicarDowngradeVencido(Agencia agencia) void
+        }
+        class EquipeService {
+            +listarMembros(User ator) array
+            +convidar(User ator, array dados) array
+            +reenviarConvite(User ator, User alvo) array
+            +aceitarConvite(array dados) User
+            +atualizarPermissoes(User ator, User alvo, array permissoes) array
+            +atualizarStatus(User ator, User alvo, string status) array
+            +remover(User ator, User alvo) void
+            +revogarSessoesETokens(User membro) void
+        }
+        class AdminService {
+            +obterMetricasDashboard() array
+            +listarAgencias(array filtros) LengthAwarePaginator
+            +alterarStatusAgencia(int id, string status, string motivo, int adminId) Agencia
+            +ajustarPlanoAgencia(int id, int planoId, int diasExtras) Agencia
+            +excluirAgencia(int id) void
+            +obterStatusRadares(bool forcar) array
+            +obterDetalhesRadar(string fonte) array
+            +sincronizarRadar(string alvo) array
+        }
+    }
+
+    namespace ServicosStartupsEditaisAlertas {
+        class CnpjService {
+            +consultar(string cnpj, bool ignorarCache) array
+        }
+        class StartupPortalService {
+            +autenticar(string login, string senha) array
+            +salvar(Startup startup, array dados, bool criar) array
+            +acompanhamento(StartupPortalAcesso perfil) array
+        }
+        class RadarEditaisService {
+            +lerParametros(array entrada) array
+            +listarPaginado(array params, User usuario) array
+            +detalhe(int id, User usuario, int startupId) array
+            +calcularScoreMatch(Edital edital, Startup startup) int
+        }
+        class AlertaMatchService {
+            +verificarEGerarAlertas(Startup startup, User usuario, int limiteScore) array
+            +listarAlertas(User usuario, int startupId, bool naoLidos) Collection
+            +contarNaoLidos(User usuario, int startupId) int
+            +marcarComoLido(int id, User usuario) bool
+            +marcarTodosComoLidos(User usuario, int startupId) int
+        }
+        class AlertaPrazoService {
+            +verificarEGerarAlertasPrazos(User usuario, int startupId) array
+            +enviarEmailAlertaPrazo(User usuario, AlertaPrazo alerta) bool
+            +listarAlertas(User usuario, int startupId) Collection
+            +marcarComoLido(int id, User usuario) AlertaPrazo
+        }
+        class PdfExtractorService {
+            +extrairTexto(string caminhoOuUrl) string
+            +extrairDadosEstruturados(string texto) array
+            +extrairDocumentosExigidos(string texto) array
+        }
+    }
+
+    namespace ServicosKanbanMinutas {
+        class KanbanService {
+            +getOrCreateBoard(int agenciaId, string startupNome, int startupId) KanbanBoard
+            +createCard(array dados) KanbanCard
+            +moveCard(int cardId, int colunaId, float anterior, float posterior) KanbanCard
+            +deleteCard(int cardId) bool
+        }
+        class CardMovementService {
+            +move(KanbanCard card, int colunaId, float anterior, float posterior) KanbanCard
+            -calculateNewPosition(float anterior, float posterior) float
+        }
+        class ArmazenamentoKanbanService {
+            +consumo(Agencia agencia) array
+            +arquivos(int agenciaId, int startupId) array
+            +atualizarCard(int agenciaId, int id, array dados, UploadedFile arquivo) KanbanCard
+            +baixar(int agenciaId, int id) StreamedResponse
+            +excluir(int agenciaId, int id) array
+            +agendarExclusao(iterable arquivos) void
+            +limparPendencias() void
+        }
+        class MinutaLimitService {
+            +obterConsumoMinutas(User usuario) array
+            +podeGerarMinuta(User usuario, Startup startup) bool
+        }
+        class MinutaAiService {
+            +gerarMinuta(Startup startup, Edital edital, string ideia) array
+            +calcularMatchEditais(Startup startup, iterable editais) array
+            -callGemini(string sistema, string prompt) string
+            -callDeepSeek(string sistema, string prompt) string
+            -callGroq(string sistema, string prompt) string
+            -gerarMinutaFallback(startup, edital, string ideia) array
+        }
+        class DocumentExportService {
+            +exportarDocx(Minuta minuta) string
+            +gerarHtmlParaPdf(Minuta minuta) string
+        }
+    }
+
+    namespace ControleDeAcesso {
+        class StartupPolicy {
+            +create(User usuario) bool
+            +view(User usuario, Startup startup) bool
+            +update(User usuario, Startup startup) bool
+            +delete(User usuario, Startup startup) bool
+        }
+        class EquipePolicy {
+            +viewAny(User usuario) bool
+            +create(User usuario) bool
+            +manageMember(User ator, User alvo) bool
+            +assignPermissions(User ator, array permissoes, User alvo) bool
+        }
+        class CheckPagamentoAtivo {
+            <<middleware>>
+            +handle(Request requisicao, Closure proximo) Response
+        }
+        class EnsureAdminGlobal {
+            <<middleware>>
+            +handle(Request requisicao, Closure proximo) Response
+        }
+        class IsolarPortalStartup {
+            <<middleware>>
+            +handle(Request requisicao, Closure proximo) Response
+        }
+        class PlanLimitExceededException {
+            <<exception>>
+            +getErrorCode() string
+            +getAtual() int
+            +getLimite() int
+            +getRestantes() int
+            +getPlanoAtual() string
+        }
+        class CnpjValidationRule {
+            <<rule>>
+            +validate(string atributo, valor, Closure falha) void
+            +isValid(string cnpj) bool
+        }
+    }
+
+    namespace Models {
+        class Agencia
+        class User
+        class Plano
+        class Startup
+        class StartupPortalAcesso
+        class Edital
+        class Minuta
+        class KanbanBoard
+        class KanbanCard
+        class KanbanAnexo
+        class AlertaMatch
+        class AlertaPrazo
+        class DocumentoLegal
+        class TermoAceite
+        class EmailVerificacaoCadastro
+        class Permissao {
+            <<enumeration>>
+        }
+    }
+
+    %% Agregação = objeto recebido por injeção no construtor
+    AbacatePayService o-- "1" AbacatePayAdapter
+    CnpjService o-- "1" BrasilApiCnpjAdapter
+    KanbanService o-- "1" CardMovementService
+    AlertaMatchService o-- "1" MinutaAiService
+    EquipeService o-- "1" EquipePolicy
+    EquipeService o-- "1" PlanoQuotaService
+    TrocaPlanoService o-- "1" PlanoQuotaService
+    TrocaPlanoService o-- "1" AbacatePayService
+    TrocaPlanoService o-- "1" AbacatePayAdapter
+
+    %% Dependências
+    VerificacaoEmailCadastroService ..> EmailVerificacaoCadastro : «use»
+    TermoAceiteService ..> DocumentoLegal : «use»
+    TermoAceiteService ..> TermoAceite : «create»
+    AbacatePayService ..> Agencia : «use»
+    AbacatePayService ..> Plano : «use»
+    PlanoQuotaService ..> PlanLimitExceededException : «throw»
+    TrocaPlanoService ..> Agencia : «use»
+    EquipeService ..> User : «use»
+    AdminService ..> Agencia : «use»
+    AdminService ..> Edital : «use»
+
+    CnpjService ..> CnpjValidationRule : «use»
+    StartupPortalService ..> StartupPortalAcesso : «use»
+    StartupPortalService ..> KanbanCard : «use»
+    RadarEditaisService ..> Edital : «use»
+    RadarEditaisService ..> Startup : «use»
+    AlertaMatchService ..> AlertaMatch : «create»
+    AlertaPrazoService ..> AlertaPrazo : «create»
+    AlertaPrazoService ..> Edital : «use»
+    AlertaPrazoService ..> KanbanCard : «use»
+
+    KanbanService ..> KanbanBoard : «use»
+    KanbanService ..> KanbanCard : «create»
+    ArmazenamentoKanbanService ..> KanbanCard : «use»
+    ArmazenamentoKanbanService ..> KanbanAnexo : «create»
+    MinutaLimitService ..> Minuta : «use»
+    MinutaAiService ..> Startup : «use»
+    MinutaAiService ..> Edital : «use»
+    DocumentExportService ..> Minuta : «use»
+
+    StartupPolicy ..> Permissao : «use»
+    EquipePolicy ..> Permissao : «use»
+    CheckPagamentoAtivo ..> Agencia : «use»
+    EnsureAdminGlobal ..> User : «use»
+    IsolarPortalStartup ..> StartupPortalAcesso : «use»

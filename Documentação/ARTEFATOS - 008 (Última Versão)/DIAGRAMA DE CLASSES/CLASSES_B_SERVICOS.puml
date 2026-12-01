@@ -1,0 +1,253 @@
+@startuml Classes_B_Servicos
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam packageStyle rectangle
+hide circle
+hide empty members
+title Anjo Nexus - Diagrama de classes (parte B): serviços, adaptadores e controle de acesso
+
+package "Models (detalhados na parte A)" {
+  class Agencia
+  class User
+  class Plano
+  class Startup
+  class StartupPortalAcesso
+  class Edital
+  class Minuta
+  class KanbanBoard
+  class KanbanCard
+  class KanbanAnexo
+  class AlertaMatch
+  class AlertaPrazo
+  class DocumentoLegal
+  class TermoAceite
+  class EmailVerificacaoCadastro
+  enum Permissao <<enumeration>>
+}
+
+package "Adapters" {
+  class AbacatePayAdapter {
+    + paraPayloadCriacao(agencia, usuario, plano, urlRetorno : string, forma : string) : array
+    + deRespostaCriacao(resposta : array) : array
+    + normalizarRetornoCobranca(cobranca : array) : array
+    + deWebhookPayload(payload : array) : array
+    + traduzirStatus(statusExterno : string, evento : string) : string
+  }
+  class BrasilApiCnpjAdapter {
+    + deBrasilApi(bruto : array, digitos : string) : array
+    + deReceitaWs(bruto : array, digitos : string) : array
+    + paraRespostaApi(dados : array) : array
+    + padronizarPorte(porte : string) : string
+  }
+}
+
+package "Services - conta e assinatura" {
+  class VerificacaoEmailCadastroService {
+    + enviarCodigo(email : string, nome : string) : array
+    + verificarCodigo(email : string, codigo : string) : array
+    + validarEConsumirToken(email : string, token : string) : void
+  }
+  class TermoAceiteService {
+    + vigentes() : Collection
+    + validar(requisicao : Request) : Collection
+    + registrar(usuario : User, documentos : Collection, requisicao : Request) : void
+    + iniciarRetencao(usuarios : array) : void
+    + publicarNovaVersao(tipo, versao, titulo, conteudo) : DocumentoLegal
+  }
+  class AbacatePayService {
+    + gerarCobranca(agencia, usuario, plano, forma : string, trocaPlano : bool) : array
+    + consultarStatusCobranca(idTransacao : string) : array
+    + estaExpirado(agencia : Agencia) : bool
+  }
+  class PlanoQuotaService {
+    + getUsageSummary(agencia : Agencia) : array
+    + assertCanCreateStartup(agencia : Agencia) : void
+    + obterResumoCotaEquipe(agencia : Agencia) : array
+    + validarLimiteEquipe(agencia : Agencia, acao : string) : void
+  }
+  class TrocaPlanoService {
+    + simular(usuario : User, destino : Plano) : array
+    + trocar(usuario : User, destino : Plano, forma : string, tipoSimulado : string) : array
+    + cancelarDowngradeAgendado(usuario : User) : void
+    + aplicarDowngradeVencido(agencia : Agencia) : void
+  }
+  class EquipeService {
+    + listarMembros(ator : User) : array
+    + convidar(ator : User, dados : array) : array
+    + reenviarConvite(ator : User, alvo : User) : array
+    + aceitarConvite(dados : array) : User
+    + atualizarPermissoes(ator : User, alvo : User, permissoes : array) : array
+    + atualizarStatus(ator : User, alvo : User, status : string) : array
+    + remover(ator : User, alvo : User) : void
+    + revogarSessoesETokens(membro : User) : void
+  }
+  class AdminService {
+    + obterMetricasDashboard() : array
+    + listarAgencias(filtros : array) : LengthAwarePaginator
+    + alterarStatusAgencia(id : int, status : string, motivo : string, adminId : int) : Agencia
+    + ajustarPlanoAgencia(id : int, planoId : int, diasExtras : int) : Agencia
+    + excluirAgencia(id : int) : void
+    + obterStatusRadares(forcar : bool) : array
+    + obterDetalhesRadar(fonte : string) : array
+    + sincronizarRadar(alvo : string) : array
+  }
+}
+
+package "Services - startups, editais e alertas" {
+  class CnpjService {
+    + consultar(cnpj : string, ignorarCache : bool) : array
+  }
+  class StartupPortalService {
+    + autenticar(login : string, senha : string) : array
+    + salvar(startup : Startup, dados : array, criar : bool) : array
+    + acompanhamento(perfil : StartupPortalAcesso) : array
+  }
+  class RadarEditaisService {
+    + lerParametros(entrada : array) : array
+    + listarPaginado(params : array, usuario : User) : array
+    + detalhe(id : int, usuario : User, startupId : int) : array
+    + calcularScoreMatch(edital : Edital, startup : Startup) : int
+  }
+  class AlertaMatchService {
+    + verificarEGerarAlertas(startup : Startup, usuario : User, limiteScore : int) : array
+    + listarAlertas(usuario : User, startupId : int, naoLidos : bool) : Collection
+    + contarNaoLidos(usuario : User, startupId : int) : int
+    + marcarComoLido(id : int, usuario : User) : bool
+    + marcarTodosComoLidos(usuario : User, startupId : int) : int
+  }
+  class AlertaPrazoService {
+    + verificarEGerarAlertasPrazos(usuario : User, startupId : int) : array
+    + enviarEmailAlertaPrazo(usuario : User, alerta : AlertaPrazo) : bool
+    + listarAlertas(usuario : User, startupId : int) : Collection
+    + marcarComoLido(id : int, usuario : User) : AlertaPrazo
+  }
+  class PdfExtractorService {
+    + extrairTexto(caminhoOuUrl : string) : string
+    + extrairDadosEstruturados(texto : string) : array
+    + extrairDocumentosExigidos(texto : string) : array
+  }
+}
+
+package "Services - Kanban e minutas" {
+  class KanbanService {
+    + getOrCreateBoard(agenciaId : int, startupNome : string, startupId : int) : KanbanBoard
+    + createCard(dados : array) : KanbanCard
+    + moveCard(cardId : int, colunaId : int, anterior : float, posterior : float) : KanbanCard
+    + deleteCard(cardId : int) : bool
+  }
+  class CardMovementService {
+    + move(card : KanbanCard, colunaId : int, anterior : float, posterior : float) : KanbanCard
+    - calculateNewPosition(anterior : float, posterior : float) : float
+  }
+  class ArmazenamentoKanbanService {
+    + consumo(agencia : Agencia) : array
+    + arquivos(agenciaId : int, startupId : int) : array
+    + atualizarCard(agenciaId : int, id : int, dados : array, arquivo : UploadedFile) : KanbanCard
+    + baixar(agenciaId : int, id : int) : StreamedResponse
+    + excluir(agenciaId : int, id : int) : array
+    + agendarExclusao(arquivos : iterable) : void
+    + limparPendencias() : void
+  }
+  class MinutaLimitService {
+    + obterConsumoMinutas(usuario : User) : array
+    + podeGerarMinuta(usuario : User, startup : Startup) : bool
+  }
+  class MinutaAiService {
+    + gerarMinuta(startup : Startup, edital : Edital, ideia : string) : array
+    + calcularMatchEditais(startup : Startup, editais : iterable) : array
+    - callGemini(sistema : string, prompt : string) : string
+    - callDeepSeek(sistema : string, prompt : string) : string
+    - callGroq(sistema : string, prompt : string) : string
+    - gerarMinutaFallback(startup, edital, ideia : string) : array
+  }
+  class DocumentExportService {
+    + exportarDocx(minuta : Minuta) : string
+    + gerarHtmlParaPdf(minuta : Minuta) : string
+  }
+}
+
+package "Controle de acesso" {
+  class StartupPolicy {
+    + create(usuario : User) : bool
+    + view(usuario : User, startup : Startup) : bool
+    + update(usuario : User, startup : Startup) : bool
+    + delete(usuario : User, startup : Startup) : bool
+  }
+  class EquipePolicy {
+    + viewAny(usuario : User) : bool
+    + create(usuario : User) : bool
+    + manageMember(ator : User, alvo : User) : bool
+    + assignPermissions(ator : User, permissoes : array, alvo : User) : bool
+  }
+  class CheckPagamentoAtivo <<middleware>> {
+    + handle(requisicao : Request, proximo : Closure) : Response
+  }
+  class EnsureAdminGlobal <<middleware>> {
+    + handle(requisicao : Request, proximo : Closure) : Response
+  }
+  class IsolarPortalStartup <<middleware>> {
+    + handle(requisicao : Request, proximo : Closure) : Response
+  }
+  class PlanLimitExceededException <<exception>> {
+    + getErrorCode() : string
+    + getAtual() : int
+    + getLimite() : int
+    + getRestantes() : int
+    + getPlanoAtual() : string
+  }
+  class CnpjValidationRule <<rule>> {
+    + validate(atributo : string, valor, falha : Closure) : void
+    + isValid(cnpj : string) : bool
+  }
+}
+
+' ================= DEPENDÊNCIAS (<<use>>) E COMPOSIÇÃO POR INJEÇÃO =================
+AbacatePayService o--> "1" AbacatePayAdapter
+CnpjService o--> "1" BrasilApiCnpjAdapter
+KanbanService o--> "1" CardMovementService
+AlertaMatchService o--> "1" MinutaAiService
+EquipeService o--> "1" EquipePolicy
+EquipeService o--> "1" PlanoQuotaService
+TrocaPlanoService o--> "1" PlanoQuotaService
+TrocaPlanoService o--> "1" AbacatePayService
+
+TrocaPlanoService o--> "1" AbacatePayAdapter
+
+VerificacaoEmailCadastroService ..> EmailVerificacaoCadastro : <<use>>
+TermoAceiteService ..> DocumentoLegal : <<use>>
+TermoAceiteService ..> TermoAceite : <<create>>
+AbacatePayService ..> Agencia : <<use>>
+AbacatePayService ..> Plano : <<use>>
+PlanoQuotaService ..> PlanLimitExceededException : <<throw>>
+TrocaPlanoService ..> Agencia : <<use>>
+EquipeService ..> User : <<use>>
+AdminService ..> Agencia : <<use>>
+AdminService ..> Edital : <<use>>
+
+CnpjService ..> CnpjValidationRule : <<use>>
+StartupPortalService ..> StartupPortalAcesso : <<use>>
+StartupPortalService ..> KanbanCard : <<use>>
+RadarEditaisService ..> Edital : <<use>>
+RadarEditaisService ..> Startup : <<use>>
+AlertaMatchService ..> AlertaMatch : <<create>>
+AlertaPrazoService ..> AlertaPrazo : <<create>>
+AlertaPrazoService ..> Edital : <<use>>
+AlertaPrazoService ..> KanbanCard : <<use>>
+ArmazenamentoKanbanService ..> KanbanAnexo : <<create>>
+
+KanbanService ..> KanbanBoard : <<use>>
+KanbanService ..> KanbanCard : <<create>>
+ArmazenamentoKanbanService ..> KanbanCard : <<use>>
+MinutaLimitService ..> Minuta : <<use>>
+MinutaAiService ..> Startup : <<use>>
+MinutaAiService ..> Edital : <<use>>
+DocumentExportService ..> Minuta : <<use>>
+
+StartupPolicy ..> Permissao : <<use>>
+EquipePolicy ..> Permissao : <<use>>
+CheckPagamentoAtivo ..> Agencia : <<use>>
+EnsureAdminGlobal ..> User : <<use>>
+IsolarPortalStartup ..> StartupPortalAcesso : <<use>>
+@enduml

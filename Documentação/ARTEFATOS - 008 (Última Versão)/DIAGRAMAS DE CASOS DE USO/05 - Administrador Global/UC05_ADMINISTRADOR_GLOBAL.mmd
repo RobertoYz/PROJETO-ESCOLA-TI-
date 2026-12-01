@@ -1,0 +1,40 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart LR
+    Autenticado["«ator»<br/>Usuário Autenticado<br/>{abstract}"]
+    Admin["«ator»<br/>Administrador Global"]
+    Portais["«sistema»<br/>Portais de Fomento<br/>(FINEP e FAPs)"]
+
+    Admin -- "generalização" --> Autenticado
+
+    subgraph Sistema["Anjo Nexus"]
+        subgraph Painel["Painel administrativo"]
+            UC56(["UC56 Visualizar dashboard de métricas"])
+        end
+        subgraph Consultorias["Consultorias"]
+            UC57(["UC57 Listar consultorias<br/>pontos de extensão: alterar status, ajustar plano, excluir"])
+            UC58(["UC58 Suspender ou reativar consultoria"])
+            UC59(["UC59 Ajustar plano da consultoria"])
+            UC60(["UC60 Excluir consultoria<br/>{exclusão física em cascata}"])
+        end
+        subgraph Radares["Radares de editais"]
+            UC61(["UC61 Monitorar radares"])
+            UC62(["UC62 Visualizar detalhes do radar"])
+            UC63(["UC63 Sincronizar radar manualmente"])
+            UC64(["UC64 Capturar e gravar editais da fonte"])
+        end
+    end
+
+    Admin --- UC56
+    Admin --- UC57
+    Admin --- UC61
+    Admin --- UC62
+    Admin --- UC63
+
+    UC58 -. "«extend»" .-> UC57
+    UC59 -. "«extend»" .-> UC57
+    UC60 -. "«extend»" .-> UC57
+    UC63 -. "«include»" .-> UC64
+
+    UC61 --- Portais
+    UC62 --- Portais
+    UC64 --- Portais

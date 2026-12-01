@@ -1,0 +1,60 @@
+@startuml AT03_Ciclo_Assinaturas
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+title Anjo Nexus - Atividade AT03: ciclo diário de assinaturas (cron)
+
+|Agendador (Cron)|
+start
+:02:55 - disparar\nassinaturas:processar-downgrades;
+
+|Anjo Nexus|
+while (Há agência com downgrade agendado\ne assinatura vencida?) is (sim)
+  if (Uso atual cabe nas cotas\ndo plano agendado?) then (sim)
+    :Trocar plano_id pelo plano agendado;
+  else (não)
+    :Registrar aviso no log\n(downgrade cancelado);
+  endif
+  :Limpar plano_agendado_id;
+endwhile (não)
+
+|Agendador (Cron)|
+:03:00 - disparar\nassinaturas:processar-ciclo;
+
+|Anjo Nexus|
+partition "Fase 0 - aviso preventivo" {
+  while (Há agência ativa vencendo em até 5 dias\ne ainda sem aviso?) is (sim)
+    :Enviar e-mail de vencimento próximo\nao titular;
+    :Marcar alerta_vencimento_proximo_enviado_em;
+  endwhile (não)
+}
+
+partition "A - contas que nunca pagaram" {
+  while (Há agência pendente, sem vencimento,\ncriada há 3 dias ou mais?) is (sim)
+    :Excluir agência e dependentes\nem cascata (exclusão física);
+  endwhile (não)
+}
+
+partition "B - contas que já pagaram" {
+  while (Há agência com assinatura vencida?) is (sim)
+    if (Vencida há mais de 30 dias?) then (sim)
+      :Excluir agência e dependentes\nem cascata (exclusão física);
+    elseif (Vencida há mais de 2 dias?) then (sim)
+      :Mudar status_pagamento para suspenso;
+    else (carência: até 2 dias)
+      if (Alerta de carência já enviado?) then (não)
+        :Enviar e-mail de carência ao titular;
+        :Marcar alerta_falha_pagamento_enviado_em;
+      else (sim)
+      endif
+    endif
+  endwhile (não)
+}
+
+partition "C - limpeza LGPD" {
+  :Apagar fisicamente startups excluídas\nlogicamente há mais de 30 dias;
+}
+
+:Registrar totais no log do comando;
+stop
+@enduml

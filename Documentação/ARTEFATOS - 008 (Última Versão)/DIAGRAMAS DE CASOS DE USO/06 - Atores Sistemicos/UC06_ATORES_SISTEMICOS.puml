@@ -1,0 +1,47 @@
+@startuml UC06_Atores_Sistemicos
+skinparam monochrome true
+skinparam shadowing false
+skinparam actorStyle stick
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+left to right direction
+title Anjo Nexus - Casos de uso iniciados por sistemas (Agendador e Gateway)
+
+actor "Agendador (Cron)" as Cron <<sistema>>
+actor "Gateway AbacatePay" as Abacate <<sistema>>
+actor "Portais de Fomento\n(FINEP e FAPs)" as Portais <<sistema>>
+actor "Servidor SMTP" as Smtp <<sistema>>
+
+rectangle "Anjo Nexus" {
+  usecase "UC65 Sincronizar radares\nde editais" as UC65
+  usecase "UC64 Capturar e gravar\neditais da fonte" as UC64
+  usecase "UC66 Processar ciclo\nde assinaturas" as UC66
+  usecase "UC67 Aplicar downgrades\nagendados" as UC67
+  usecase "UC68 Limpar verificações\nde e-mail vencidas" as UC68
+  usecase "UC69 Expurgar aceites de\ntermos vencidos" as UC69
+  usecase "UC70 Limpar arquivos\npendentes do Kanban" as UC70
+  usecase "UC71 Processar confirmação\nde pagamento" as UC71
+}
+
+Cron -- UC65
+Cron -- UC66
+Cron -- UC67
+Cron -- UC68
+Cron -- UC69
+Cron -- UC70
+Abacate -- UC71
+UC65 ..> UC64 : <<include>>
+UC64 -- Portais
+UC66 -- Smtp
+note right of Cron
+  Horários (routes/console.php):
+  02:55 UC67 | 03:00 UC66 | 03:10 UC68
+  03:25 UC69 | 03:30 a 05:30 UC65
+  (uma fonte a cada 15 min) | de hora em hora UC70
+end note
+
+note bottom of UC71
+  {aceito só com o segredo do
+  webhook correto (hash_equals)}
+end note
+@enduml

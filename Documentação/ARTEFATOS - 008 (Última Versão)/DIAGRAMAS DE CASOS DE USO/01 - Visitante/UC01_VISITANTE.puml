@@ -1,0 +1,46 @@
+@startuml UC01_Visitante
+skinparam monochrome true
+skinparam shadowing false
+skinparam actorStyle stick
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+left to right direction
+title Anjo Nexus - Casos de uso do Visitante
+
+actor "Visitante" as Visitante
+actor "Gateway AbacatePay" as Abacate <<sistema>>
+actor "Servidor SMTP" as Smtp <<sistema>>
+
+rectangle "Anjo Nexus" {
+  usecase "UC01 Consultar planos\nde assinatura" as UC01
+  usecase "UC02 Cadastrar consultoria" as UC02
+  usecase "UC03 Confirmar e-mail\npor código" as UC03
+  usecase "UC04 Aceitar Termos de Uso e\nPolítica de Privacidade" as UC04
+  usecase "UC05 Gerar cobrança\nda assinatura" as UC05
+  usecase "UC06 Fazer login\n--\npontos de extensão:\npagamento pendente" as UC06
+  usecase "UC07 Consultar cobrança\npendente\n--\npontos de extensão:\ngerar nova cobrança\ncancelar cadastro" as UC07
+  usecase "UC08 Gerar nova cobrança\nou trocar plano" as UC08
+  usecase "UC09 Cancelar cadastro\npendente" as UC09
+  usecase "UC10 Recuperar senha" as UC10
+  usecase "UC11 Ativar convite\nde equipe" as UC11
+}
+
+Visitante -- UC01
+Visitante -- UC02
+Visitante -- UC06
+Visitante -- UC10
+Visitante -- UC11
+UC02 ..> UC03 : <<include>>
+UC02 ..> UC04 : <<include>>
+UC02 ..> UC05 : <<include>>
+UC08 ..> UC05 : <<include>>
+
+UC07 ..> UC06 : <<extend>>\n[pagamento pendente]
+UC08 ..> UC07 : <<extend>>\n[cobrança expirada\nou troca de plano]
+UC09 ..> UC07 : <<extend>>\n[usuário desiste]
+
+UC03 -- Smtp
+UC10 -- Smtp
+UC05 -- Abacate
+UC07 -- Abacate
+@enduml

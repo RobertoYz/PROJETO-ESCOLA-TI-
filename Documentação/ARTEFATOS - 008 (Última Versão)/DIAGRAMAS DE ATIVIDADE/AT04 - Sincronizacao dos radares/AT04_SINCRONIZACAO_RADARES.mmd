@@ -1,0 +1,68 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart TB
+    Inicio((" "))
+
+    subgraph R1["Agendador (Cron) - ou Administrador Global pelo UC63"]
+        T1["No horário da fonte (03:30 a 05:30), disparar editais:sync --fonte=X"]
+    end
+
+    subgraph S1["Anjo Nexus"]
+        D1{"Execução anterior da mesma fonte ainda rodando?"}
+        A1["Pular esta execução (withoutOverlapping)"]
+        A2["Iniciar o spider da fonte (Roach PHP)"]
+        A3["Pedir a lista de editais abertos"]
+    end
+
+    subgraph P1["Portais de Fomento"]
+        B1["Devolver a lista de editais"]
+    end
+
+    subgraph S2["Anjo Nexus"]
+        D2{"Fonte = FINEP e a consulta direta não trouxe dados?"}
+        A4["Renderizar a página com Browsershot (Chrome sem interface)"]
+    end
+
+    subgraph P2["Portais de Fomento"]
+        B2["Devolver a página renderizada"]
+    end
+
+    subgraph S3["Anjo Nexus"]
+        M1{"fusão"}
+        D3{"Falha ao acessar ou ler o portal?"}
+        A5["Registrar o erro da fonte no log"]
+        A6["Extrair os links dos editais"]
+        L1{"Há edital na lista?"}
+    end
+
+    subgraph P3["Portais de Fomento"]
+        B3["Devolver a página de detalhe"]
+    end
+
+    subgraph S4["Anjo Nexus"]
+        A7["Extrair título, datas, orçamento, objetivo, público e documentos exigidos"]
+        A8["Gravar item: limpar texto, normalizar status, definir external_id,<br/>updateOrCreate, preencher objetivo, invalidar cache do catálogo"]
+        D4{"Fonte com catálogo fixo (FAPDF, FAPEG ou FAPEMAT)?"}
+        A9["Gravar cada item do catálogo estruturado"]
+        A10["Registrar o resultado em storage/logs/cron_editais.log"]
+    end
+
+    Fim1@{ shape: fr-circ, label: " " }
+    Fim2@{ shape: fr-circ, label: " " }
+    Fim3@{ shape: fr-circ, label: " " }
+
+    Inicio --> T1 --> D1
+    D1 -- "sim" --> A1 --> Fim1
+    D1 -- "não" --> A2 --> A3 --> B1 --> D2
+    D2 -- "sim" --> A4 --> B2 --> M1
+    D2 -- "não" --> M1
+    M1 --> D3
+    D3 -- "sim" --> A5 --> Fim2
+    D3 -- "não" --> A6 --> L1
+    L1 -- "sim" --> B3 --> A7 --> A8 --> L1
+    L1 -- "não" --> D4
+    D4 -- "sim" --> A9 --> A10
+    D4 -- "não" --> A10
+    A10 --> Fim3
+
+    classDef inicial fill:#000,stroke:#000
+    class Inicio inicial

@@ -1,0 +1,94 @@
+%%{init: {'theme': 'neutral'}}%%
+flowchart TB
+    %% Mermaid não tem raias de atividade. Cada subgrafo representa uma raia.
+    %% Círculo cheio = início; círculo com anel = fim; losango = decisão.
+
+    Inicio((" "))
+
+    subgraph V1["Visitante"]
+        A1["Informar nome da consultoria, nome do titular, e-mail e senha"]
+        A2["Ler e aceitar Termos de Uso e Política de Privacidade vigentes"]
+        A3["Pedir código de confirmação"]
+    end
+
+    subgraph S1["Anjo Nexus"]
+        B1["Validar formato e disponibilidade do e-mail"]
+        D1{"E-mail disponível?"}
+        B2["Informar que o e-mail já está em uso"]
+        B3["Gerar código de 6 dígitos (15 minutos) e enviar por e-mail"]
+    end
+
+    subgraph V2["Visitante"]
+        C1["Digitar o código recebido"]
+    end
+
+    subgraph S2["Anjo Nexus"]
+        B4["Conferir código"]
+        D2{"Código correto?"}
+        D3{"Menos de 5 tentativas e dentro da validade?"}
+        B5["Emitir token de verificação de uso único"]
+    end
+
+    subgraph V3["Visitante"]
+        C2["Escolher plano de assinatura"]
+        C3["Escolher forma de pagamento (PIX ou cartão)"]
+        C4["Confirmar cadastro"]
+    end
+
+    subgraph S3["Anjo Nexus"]
+        E1["Iniciar transação no banco"]
+        E2["Consumir token de verificação e validar aceite dos termos"]
+        E3["Criar agência (pendente) e usuário titular (owner)"]
+        E4["Pedir criação da cobrança"]
+    end
+
+    subgraph G1["AbacatePay"]
+        F1["Criar cobrança e devolver link de pagamento"]
+    end
+
+    subgraph S4["Anjo Nexus"]
+        D4{"Cobrança criada?"}
+        E5["Desfazer a transação e informar falha"]
+        E6["Registrar aceite dos termos (versões, hashes, HMAC do e-mail)"]
+        E7["Gravar link e validade de 60 minutos e confirmar transação"]
+    end
+
+    subgraph V4["Visitante"]
+        C5["Pagar no checkout do AbacatePay"]
+    end
+
+    subgraph G2["AbacatePay"]
+        F2["Enviar webhook com a situação do pagamento"]
+    end
+
+    subgraph S5["Anjo Nexus"]
+        D5{"Segredo do webhook válido?"}
+        E8["Recusar com 401"]
+        D6{"Pagamento aprovado?"}
+        E9["Ativar assinatura por 30 dias e liberar acesso no login"]
+        E10["Manter cadastro pendente (regularização pelo login; expurgo em 3 dias)"]
+    end
+
+    Fim1@{ shape: fr-circ, label: " " }
+    Fim2@{ shape: fr-circ, label: " " }
+    Fim3@{ shape: fr-circ, label: " " }
+    Fim4@{ shape: fr-circ, label: " " }
+    Fim5@{ shape: fr-circ, label: " " }
+
+    Inicio --> A1 --> A2 --> A3 --> B1 --> D1
+    D1 -- "não" --> B2 --> Fim1
+    D1 -- "sim" --> B3 --> C1 --> B4 --> D2
+    D2 -- "não" --> D3
+    D3 -- "sim" --> C1
+    D3 -- "não: bloqueado ou expirado" --> B3
+    D2 -- "sim" --> B5 --> C2 --> C3 --> C4 --> E1 --> E2 --> E3 --> E4 --> F1 --> D4
+    D4 -- "não" --> E5 --> Fim2
+    D4 -- "sim" --> E6 --> E7 --> C5 --> F2 --> D5
+    D5 -- "não" --> E8 --> Fim3
+    D5 -- "sim" --> D6
+    D6 -- "sim" --> E9 --> Fim4
+    D6 -- "não" --> E10 --> Fim5
+
+    %% Preto apenas para o nó inicial, como na notação UML.
+    classDef inicial fill:#000,stroke:#000
+    class Inicio inicial
