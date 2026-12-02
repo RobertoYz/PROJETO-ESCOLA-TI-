@@ -324,15 +324,19 @@ function exibirModalAtualizacaoApp(remoto, versaoInstalada) {
         <p style="font-size:0.88rem;color:#cbd5e1;line-height:1.45;margin:0;">${msg}</p>
         <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px;">
             ${remoto.obrigatoria ? '' : '<button type="button" id="btnAdiarAtualizacaoApp" style="background:transparent;border:1px solid #334155;color:#cbd5e1;padding:10px 14px;border-radius:10px;font-size:0.86rem;font-weight:600;cursor:pointer;">Agora não</button>'}
-            <button type="button" id="btnAtualizarAppAgora" style="background:#2563eb;border:none;color:#fff;padding:10px 18px;border-radius:10px;font-size:0.86rem;font-weight:700;cursor:pointer;flex:1;">Atualizar agora</button>
+            <a id="btnAtualizarAppAgora" href="${url}" target="_system" download="anjonexus.apk" style="background:#2563eb;border:none;color:#fff;padding:10px 18px;border-radius:10px;font-size:0.86rem;font-weight:700;cursor:pointer;flex:1;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Atualizar agora</a>
         </div>
     `;
 
     overlay.appendChild(card);
     document.body.appendChild(overlay);
 
-    card.querySelector('#btnAtualizarAppAgora')?.addEventListener('click', () => {
-        window.open(url, '_blank', 'noopener');
+    card.querySelector('#btnAtualizarAppAgora')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        const aberto = window.open(url, '_system');
+        if (!aberto) {
+            window.location.href = url;
+        }
     });
 
     card.querySelector('#btnAdiarAtualizacaoApp')?.addEventListener('click', () => {

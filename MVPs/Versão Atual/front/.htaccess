@@ -96,6 +96,7 @@
     # Pacotes Android (.apk): download imediato da versao mais recente
     <FilesMatch "\.apk$">
         Header set Cache-Control "no-cache, must-revalidate"
+        Header set Content-Disposition "attachment; filename=anjonexus.apk"
     </FilesMatch>
 
     # Arquivos HTML: revalidação a cada acesso para pegar sempre novos assets

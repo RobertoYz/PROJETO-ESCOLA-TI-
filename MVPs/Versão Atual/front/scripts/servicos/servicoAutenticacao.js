@@ -1,4 +1,4 @@
-﻿import { requisicaoApi } from './api.js?v=20261202';
+import { requisicaoApi } from './api.js?v=20261202b';
 
 const CHAVE_TOKEN = 'token_autenticacao';
 const CHAVE_TOKEN_PENDENCIA = 'token_pendencia';
