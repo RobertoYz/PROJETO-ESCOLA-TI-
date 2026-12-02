@@ -194,7 +194,7 @@ class EditalController extends Controller
     private function obterCatalogoPreFormatado(string $cacheVersion, ?string $fonteFiltro): array
     {
         $fonteKey = $fonteFiltro ?? 'ALL';
-        $cacheKey = "editais:catalog_v2:{$cacheVersion}:{$fonteKey}";
+        $cacheKey = "editais:catalog_v3:{$cacheVersion}:{$fonteKey}";
 
         return Cache::remember($cacheKey, 600, function () use ($fonteFiltro) {
             $query = Edital::query()->select([
@@ -279,11 +279,18 @@ class EditalController extends Controller
                 $isPast = false;
                 if (!empty($edital->deadline)) {
                     try {
-                        $isPast = \Carbon\Carbon::parse($edital->deadline)->isPast();
+                        $dtPrazo = \Carbon\Carbon::parse($edital->deadline);
+                        if ($dtPrazo->year >= 2000) {
+                            $isPast = $dtPrazo->format('H:i:s') === '00:00:00'
+                                ? $dtPrazo->copy()->endOfDay()->isPast()
+                                : $dtPrazo->isPast();
+                        }
                     } catch (\Throwable $e) {
                         $isPast = false;
                     }
                 }
+                $statusManualEncerrado = in_array(mb_strtolower((string) ($edital->status ?? '')), ['encerrado', 'fechado'], true);
+                $estaEncerrado = $isPast || $statusManualEncerrado;
 
                 $base = (int) ($edital->ai_match ?? 0);
                 if ($base > 0) {
@@ -320,8 +327,8 @@ class EditalController extends Controller
                         'org' => $edital->fonte ?? 'FINEP',
                         'budget' => $edital->max_budget ? 'R$ ' . number_format((float) $edital->max_budget, 2, ',', '.') : 'A definir',
                         'deadline' => $deadlineFormatada,
-                        'status' => 'Aberto',
-                        'statusClass' => 'badge-aberto',
+                        'status' => $estaEncerrado ? 'Encerrado' : 'Aberto',
+                        'statusClass' => $estaEncerrado ? 'badge-encerrado' : 'badge-aberto',
                         'match' => $baseScore,
                         'target' => $edital->publico ?? 'Startup / Empresa / Pesquisador',
                         'region' => $edital->regiao ?? 'Nacional',

@@ -1,4 +1,4 @@
-﻿import {
+import {
     consultarPagamentoAnterior,
     cancelarCadastroPendente,
     obterTokenPendencia,
@@ -264,3 +264,36 @@ copiarPix.addEventListener('click', async () => {
         exibirFeedback('Selecione a opção de copiar do seu dispositivo.', 'alerta');
     }
 });
+
+// Verificação automática ao retornar do checkout externo (especialmente no APK)
+let verificandoRetornoPagamento = false;
+async function verificarPagamentoAutomaticoRetorno() {
+    if (verificandoRetornoPagamento || (!tokenPendencia && !localStorage.getItem('token_autenticacao'))) return;
+    verificandoRetornoPagamento = true;
+    try {
+        const resposta = await consultarPagamentoAnterior();
+        if (resposta?.pago) {
+            exibirFeedback('Pagamento confirmado! Liberando seu acesso...', 'sucesso');
+            limparDadosPendencia();
+            const tokenPleno = resposta.token || resposta.access_token;
+            if (tokenPleno) {
+                salvarToken(tokenPleno);
+                setTimeout(() => { window.location.href = 'selecionar-startup.html'; }, 1000);
+            } else {
+                setTimeout(() => { window.location.href = 'login.html'; }, 1000);
+            }
+        }
+    } catch (_) {
+    } finally {
+        setTimeout(() => { verificandoRetornoPagamento = false; }, 3000);
+    }
+}
+
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) verificarPagamentoAutomaticoRetorno();
+});
+window.addEventListener('focus', verificarPagamentoAutomaticoRetorno);
+
+if (new URLSearchParams(window.location.search).get('aguardando') === '1') {
+    exibirFeedback('Finalize o pagamento na janela aberta. Ao retornar para o app, validaremos automaticamente — ou toque em "Já realizei o pagamento".', 'alerta');
+}

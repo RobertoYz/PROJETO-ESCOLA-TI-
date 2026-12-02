@@ -600,10 +600,36 @@ class RadarEditaisService
         return $edital->max_budget ? 'R$ ' . number_format($edital->max_budget, 2, ',', '.') : 'A definir';
     }
 
+    /** Calcula o status real do edital validando se a data de entrega já venceu. */
+    private function resolverStatusPrazo(Edital $edital): array
+    {
+        $isPast = false;
+        if (!empty($edital->deadline)) {
+            try {
+                $dtPrazo = Carbon::parse($edital->deadline);
+                if ($dtPrazo->year >= 2000) {
+                    $isPast = $dtPrazo->format('H:i:s') === '00:00:00'
+                        ? $dtPrazo->copy()->endOfDay()->isPast()
+                        : $dtPrazo->isPast();
+                }
+            } catch (\Throwable $e) {
+                $isPast = false;
+            }
+        }
+
+        $statusManualEncerrado = in_array(mb_strtolower((string) ($edital->status ?? '')), ['encerrado', 'fechado'], true);
+        if ($isPast || $statusManualEncerrado) {
+            return ['Encerrado', 'badge-encerrado'];
+        }
+
+        return ['Aberto', 'badge-aberto'];
+    }
+
     /** Só o que o card do Radar usa. */
     private function formatarItemListagem(Edital $edital, int $match, bool $favorito): array
     {
         $objetivo = $this->objetivoFormatado($edital);
+        [$statusTexto, $statusClasse] = $this->resolverStatusPrazo($edital);
 
         return [
             'id' => $edital->id,
@@ -611,8 +637,8 @@ class RadarEditaisService
             'org' => $edital->fonte ?? 'FINEP',
             'budget' => $this->orcamentoFormatado($edital),
             'deadline' => $this->prazoFormatado($edital),
-            'status' => 'Aberto',
-            'statusClass' => 'badge-aberto',
+            'status' => $statusTexto,
+            'statusClass' => $statusClasse,
             'match' => $match,
             'target' => $edital->publico ?? 'Startup / Empresa / Pesquisador',
             'region' => $edital->regiao ?? 'Nacional',
@@ -627,6 +653,7 @@ class RadarEditaisService
     private function formatarItemCompleto(Edital $edital, int $match, bool $favorito): array
     {
         $prazo = $this->prazoFormatado($edital);
+        [$statusTexto, $statusClasse] = $this->resolverStatusPrazo($edital);
 
         return [
             'id' => $edital->id,
@@ -634,8 +661,8 @@ class RadarEditaisService
             'org' => $edital->fonte ?? 'FINEP',
             'budget' => $this->orcamentoFormatado($edital),
             'deadline' => $prazo,
-            'status' => 'Aberto',
-            'statusClass' => 'badge-aberto',
+            'status' => $statusTexto,
+            'statusClass' => $statusClasse,
             'match' => $match,
             'target' => $edital->publico ?? 'Startup / Empresa / Pesquisador',
             'region' => $edital->regiao ?? 'Nacional',

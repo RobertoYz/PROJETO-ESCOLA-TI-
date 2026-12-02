@@ -1,4 +1,4 @@
-﻿import {
+import {
     registrarComPlano,
     obterTokenPendencia,
     obterEmailPendencia,
@@ -204,6 +204,22 @@ async function carregarSimulacao() {
     }
 }
 
+function abrirCheckoutAbacatePay(urlCheckout, fallbackTroca = false) {
+    const ehAppMobile = typeof window !== 'undefined' && (
+        window.Capacitor !== undefined ||
+        window.location.protocol === 'capacitor:' ||
+        /\bwv\b/i.test(navigator.userAgent || '')
+    );
+
+    if (ehAppMobile) {
+        window.open(urlCheckout, '_blank', 'noopener');
+        window.location.replace(fallbackTroca ? 'assinatura.html' : 'pagamento-pendente.html?aguardando=1');
+        return;
+    }
+
+    window.location.replace(urlCheckout);
+}
+
 if (modoTroca && planoSelecionado) carregarSimulacao();
 
 btnFinalizar?.addEventListener('click', async () => {
@@ -224,7 +240,7 @@ btnFinalizar?.addEventListener('click', async () => {
             sessionStorage.removeItem('plano_selecionado');
             if (resposta.url_checkout) {
                 if (!/^https?:\/\//i.test(resposta.url_checkout)) throw new Error('Link de pagamento inválido.');
-                window.location.assign(resposta.url_checkout);
+                abrirCheckoutAbacatePay(resposta.url_checkout, true);
             } else {
                 btnFinalizar.textContent = 'Downgrade agendado';
                 linkAlterarPlano.href = 'selecionar-startup.html';
@@ -245,7 +261,7 @@ btnFinalizar?.addEventListener('click', async () => {
                 });
                 sessionStorage.removeItem('dados_pre_cadastro');
                 sessionStorage.removeItem('plano_selecionado');
-                window.location.replace(urlCheckout);
+                abrirCheckoutAbacatePay(urlCheckout);
             } else {
                 throw new Error('Não foi possível gerar nova cobrança para este plano.');
             }
@@ -278,7 +294,7 @@ btnFinalizar?.addEventListener('click', async () => {
                 sessionStorage.removeItem('aceite_cadastro');
                 sessionStorage.removeItem('dados_pre_cadastro');
                 sessionStorage.removeItem('plano_selecionado');
-                window.location.replace(urlCheckout);
+                abrirCheckoutAbacatePay(urlCheckout);
             } else {
                 throw new Error('Gateway de pagamento não retornou o link de checkout.');
             }
