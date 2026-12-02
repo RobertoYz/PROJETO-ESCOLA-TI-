@@ -55,6 +55,11 @@ jobs:
           npx @capacitor/cli sync android
 
       - name: 5. Compilar APK com Gradle
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           SETTINGS_FILE=$(find . -path "*/Versão Atual/mobile/android/settings.gradle" | head -n 1)
           if [ -z "$SETTINGS_FILE" ]; then
@@ -66,6 +71,12 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
+
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > /tmp/anjonexus.jks
+            export ANDROID_KEYSTORE_PATH=/tmp/anjonexus.jks
+            echo "Keystore fixa configurada para assinatura consistente!"
+          fi
           
           # Executar Gradle
           ./gradlew assembleDebug --no-daemon --stacktrace > build.log 2>&1 || BUILD_FAILED=1
