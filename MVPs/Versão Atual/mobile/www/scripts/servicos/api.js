@@ -294,3 +294,85 @@ export async function requisicaoApi(endpoint, opcoes = {}) {
 }
 
 export const requisitarApi = requisicaoApi;
+
+// Verificação automática de atualização do APK (estilo Play Store)
+function exibirModalAtualizacaoApp(remoto, versaoInstalada) {
+    if (document.getElementById('anjo-modal-atualizacao-app')) return;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'anjo-modal-atualizacao-app';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(4,6,12,0.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:20000;padding:16px;';
+
+    const card = document.createElement('div');
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'true');
+    card.style.cssText = 'background:#111622;border:1px solid rgba(59,130,246,0.4);border-radius:16px;max-width:380px;width:100%;padding:22px;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.75);font-family:inherit;display:flex;flex-direction:column;gap:14px;';
+
+    const titulo = `Nova versão disponível (${remoto.versao || 'nova'})`;
+    const subtitulo = versaoInstalada ? `Versão instalada: ${versaoInstalada}` : 'Atualização do aplicativo';
+    const msg = remoto.mensagem || 'Atualize o aplicativo Anjo Nexus para receber as últimas melhorias.';
+    const url = remoto.url_download || 'https://anjonexus.com.br/downloads/anjonexus.apk';
+
+    card.innerHTML = `
+        <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:44px;height:44px;border-radius:12px;background:rgba(37,99,235,0.18);border:1px solid rgba(59,130,246,0.35);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🚀</div>
+            <div>
+                <div style="font-size:1rem;font-weight:700;color:#fff;line-height:1.25;">${titulo}</div>
+                <div style="font-size:0.78rem;color:#94a3b8;margin-top:2px;">${subtitulo}</div>
+            </div>
+        </div>
+        <p style="font-size:0.88rem;color:#cbd5e1;line-height:1.45;margin:0;">${msg}</p>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px;">
+            ${remoto.obrigatoria ? '' : '<button type="button" id="btnAdiarAtualizacaoApp" style="background:transparent;border:1px solid #334155;color:#cbd5e1;padding:10px 14px;border-radius:10px;font-size:0.86rem;font-weight:600;cursor:pointer;">Agora não</button>'}
+            <button type="button" id="btnAtualizarAppAgora" style="background:#2563eb;border:none;color:#fff;padding:10px 18px;border-radius:10px;font-size:0.86rem;font-weight:700;cursor:pointer;flex:1;">Atualizar agora</button>
+        </div>
+    `;
+
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+
+    card.querySelector('#btnAtualizarAppAgora')?.addEventListener('click', () => {
+        window.open(url, '_blank', 'noopener');
+    });
+
+    card.querySelector('#btnAdiarAtualizacaoApp')?.addEventListener('click', () => {
+        try { sessionStorage.setItem('app_update_dispensado', '1'); } catch (_) {}
+        overlay.remove();
+    });
+}
+
+async function verificarAtualizacaoApp() {
+    if (typeof window === 'undefined' || !ehCapacitorApp) return;
+    if (!window.Capacitor?.Plugins?.App?.getInfo) return;
+
+    try {
+        if (sessionStorage.getItem('app_update_dispensado') === '1') return;
+    } catch (_) {}
+
+    try {
+        const [info, resp] = await Promise.all([
+            window.Capacitor.Plugins.App.getInfo(),
+            fetch(`https://anjonexus.com.br/app-versao.json?t=${Date.now()}`, { cache: 'no-store' })
+        ]);
+
+        if (!resp.ok) return;
+        const remoto = await resp.json();
+        const buildAtual = Number(info?.build || 0);
+        const buildMinimo = Number(remoto?.build_minimo || 0);
+
+        if (buildAtual > 0 && buildMinimo > buildAtual) {
+            if (remoto.obrigatoria) {
+                try { sessionStorage.removeItem('app_update_dispensado'); } catch (_) {}
+            }
+            exibirModalAtualizacaoApp(remoto, info?.version);
+        }
+    } catch (_) {}
+}
+
+if (typeof window !== 'undefined' && ehCapacitorApp) {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => setTimeout(verificarAtualizacaoApp, 1500));
+    } else {
+        setTimeout(verificarAtualizacaoApp, 1500);
+    }
+}
