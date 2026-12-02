@@ -8,7 +8,7 @@
     salvarAgenciaPendencia,
     limparDadosPendencia,
     salvarUsuarioLogado
-} from '../servicos/servicoAutenticacao.js?v=20261218';
+} from '../servicos/servicoAutenticacao.js?v=20261202';
 import { inicializarTema } from '../componentes/tema.js?v=20261218';
 
 inicializarTema();

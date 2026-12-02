@@ -73,9 +73,14 @@
 # Cabecalhos HTTP refinados com mod_headers
 # ----------------------------------------------------------------------
 <IfModule mod_headers.c>
-    # CSS e JavaScript versionados (?v=): cache longo e imutavel
+    # CSS e JavaScript: revalidar para nao prender atualizacoes no WebView do APK
     <FilesMatch "\.(css|js)$">
-        Header set Cache-Control "max-age=31536000, public, immutable"
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+
+    # Manifesto de versao do APK: nunca cachear
+    <FilesMatch "^app-versao\.json$">
+        Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
     </FilesMatch>
 
     # Fontes: cache longo e imutavel

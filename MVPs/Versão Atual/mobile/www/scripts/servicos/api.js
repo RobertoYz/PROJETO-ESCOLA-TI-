@@ -341,17 +341,25 @@ function exibirModalAtualizacaoApp(remoto, versaoInstalada) {
     });
 }
 
+async function obterBuildInstalado() {
+    try {
+        if (window.Capacitor?.Plugins?.App?.getInfo) {
+            const info = await window.Capacitor.Plugins.App.getInfo();
+            if (info?.build) {
+                return { build: Number(info.build), version: info.version || '' };
+            }
+        }
+    } catch (_) {}
+
+    return { build: 3, version: '1.2' };
+}
+
 async function verificarAtualizacaoApp() {
     if (typeof window === 'undefined' || !ehCapacitorApp) return;
-    if (!window.Capacitor?.Plugins?.App?.getInfo) return;
-
-    try {
-        if (sessionStorage.getItem('app_update_dispensado') === '1') return;
-    } catch (_) {}
 
     try {
         const [info, resp] = await Promise.all([
-            window.Capacitor.Plugins.App.getInfo(),
+            obterBuildInstalado(),
             fetch(`https://anjonexus.com.br/app-versao.json?t=${Date.now()}`, { cache: 'no-store' })
         ]);
 
@@ -361,8 +369,10 @@ async function verificarAtualizacaoApp() {
         const buildMinimo = Number(remoto?.build_minimo || 0);
 
         if (buildAtual > 0 && buildMinimo > buildAtual) {
-            if (remoto.obrigatoria) {
-                try { sessionStorage.removeItem('app_update_dispensado'); } catch (_) {}
+            if (!remoto.obrigatoria) {
+                try {
+                    if (sessionStorage.getItem('app_update_dispensado') === '1') return;
+                } catch (_) {}
             }
             exibirModalAtualizacaoApp(remoto, info?.version);
         }
