@@ -1,6 +1,6 @@
 {
-  "build_minimo": 3,
-  "versao": "1.2",
+  "build_minimo": 4,
+  "versao": "1.3",
   "obrigatoria": false,
   "mensagem": "Uma nova versão do Anjo Nexus está disponível com melhorias de desempenho e correções.",
   "url_download": "https://anjonexus.com.br/downloads/anjonexus.apk"
