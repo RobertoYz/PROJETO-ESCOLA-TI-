@@ -311,7 +311,9 @@ function exibirModalAtualizacaoApp(remoto, versaoInstalada) {
     const titulo = `Nova versão disponível (${remoto.versao || 'nova'})`;
     const subtitulo = versaoInstalada ? `Versão instalada: ${versaoInstalada}` : 'Atualização do aplicativo';
     const msg = remoto.mensagem || 'Atualize o aplicativo Anjo Nexus para receber as últimas melhorias.';
-    const url = remoto.url_download || 'https://anjonexus.com.br/downloads/anjonexus.apk';
+    const urlOriginal = remoto.url_download || 'https://anjonexus.com.br/downloads/anjonexus.apk';
+    // Usar subdominio www. força o Capacitor WebView a abrir no navegador externo (Chrome) para baixar o APK
+    const url = urlOriginal.replace('https://anjonexus.com.br/', 'https://www.anjonexus.com.br/');
 
     card.innerHTML = `
         <div style="display:flex;align-items:center;gap:12px;">
@@ -324,7 +326,7 @@ function exibirModalAtualizacaoApp(remoto, versaoInstalada) {
         <p style="font-size:0.88rem;color:#cbd5e1;line-height:1.45;margin:0;">${msg}</p>
         <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px;">
             ${remoto.obrigatoria ? '' : '<button type="button" id="btnAdiarAtualizacaoApp" style="background:transparent;border:1px solid #334155;color:#cbd5e1;padding:10px 14px;border-radius:10px;font-size:0.86rem;font-weight:600;cursor:pointer;">Agora não</button>'}
-            <a id="btnAtualizarAppAgora" href="${url}" target="_system" download="anjonexus.apk" style="background:#2563eb;border:none;color:#fff;padding:10px 18px;border-radius:10px;font-size:0.86rem;font-weight:700;cursor:pointer;flex:1;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Atualizar agora</a>
+            <a id="btnAtualizarAppAgora" href="${url}" target="_blank" rel="noopener" style="background:#2563eb;border:none;color:#fff;padding:10px 18px;border-radius:10px;font-size:0.86rem;font-weight:700;cursor:pointer;flex:1;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Atualizar agora</a>
         </div>
     `;
 
@@ -333,10 +335,7 @@ function exibirModalAtualizacaoApp(remoto, versaoInstalada) {
 
     card.querySelector('#btnAtualizarAppAgora')?.addEventListener('click', (e) => {
         e.preventDefault();
-        const aberto = window.open(url, '_system');
-        if (!aberto) {
-            window.location.href = url;
-        }
+        window.location.href = url;
     });
 
     card.querySelector('#btnAdiarAtualizacaoApp')?.addEventListener('click', () => {
